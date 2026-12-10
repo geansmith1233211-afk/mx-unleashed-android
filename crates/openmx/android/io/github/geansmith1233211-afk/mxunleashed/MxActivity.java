@@ -1,4 +1,4 @@
-package io.github.fizl0.openmx;
+package io.github.geansmith1233211_afk.mxunleashed;
 
 import android.app.NativeActivity;
 import android.app.PendingIntent;
@@ -8,7 +8,6 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CombinedVibration;
-import android.os.ParcelFileDescriptor;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
@@ -24,22 +23,17 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** openMX's NativeActivity (P308, `tools/apk.sh`), opentennis's HstActivity but for its restart (the disc is copied
- *  in and the game goes on in the same window): what the native side can't do on its own, the system's file picker
- *  for the disc image (M99), Wi-Fi's multicast for the LAN's lobbies (B455), the updater's install (M140), and the
+/** The app's NativeActivity (P308, `tools/apk.sh`): what the native side can't do on its own, Wi-Fi's
+ *  multicast for the LAN's lobbies (B455), the updater's install (M140), and the
  *  back button and the vibrators (P311). Called from `crates/openmx-android/src/sys.rs`. */
 public class MxActivity extends NativeActivity {
-    private static final int PICK = 1;
-    /** The picked document's file descriptor (the native side owns it), -1 when the picker was cancelled, -2 when
-     *  there's nothing new. */
-    private volatile int picked = -2;
     /** B455: Wi-Fi drops multicast an app hasn't asked for, so mDNS (the LAN's lobbies, openmx-net) heard nothing:
      *  held while the game is in front. */
     private WifiManager.MulticastLock lan;
     /** M140: the update install's `PackageInstaller` status, -99 until the installer answers. */
     private volatile int installStatus = -99;
     /** M140: the action of the installer's answer, which comes back to this activity (singleTop: `onNewIntent`). */
-    private static final String INSTALLED = "io.github.fizl0.openmx.INSTALLED";
+    private static final String INSTALLED = "io.github.geansmith1233211_afk.mxunleashed.INSTALLED";
     /** P311: the back presses the native side hasn't taken yet (`backs`). */
     private final AtomicInteger backs = new AtomicInteger();
 
@@ -107,7 +101,7 @@ public class MxActivity extends NativeActivity {
         }
     }
 
-    /** The system brings the bars back after a dialog, the picker or a trip to another app: hidden again on return. */
+    /** The system brings the bars back after a dialog or a trip to another app: hidden again on return. */
     @Override
     public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
@@ -118,43 +112,6 @@ public class MxActivity extends NativeActivity {
     protected void onPause() {
         if (lan != null && lan.isHeld()) lan.release();
         super.onPause();
-    }
-
-    /** Opens the system's document picker (any file: a disc image has no MIME type of its own). */
-    public void pick() {
-        runOnUiThread(new Runnable() {
-            public void run() {
-                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("*/*");
-                startActivityForResult(i, PICK);
-            }
-        });
-    }
-
-    /** The picker's answer since the last call (see `picked`), then -2 again. */
-    public int taken() {
-        int fd = picked;
-        if (fd != -2) picked = -2;
-        return fd;
-    }
-
-    @Override
-    protected void onActivityResult(int request, int result, Intent data) {
-        if (request != PICK) {
-            super.onActivityResult(request, result, data);
-            return;
-        }
-        int fd = -1;
-        if (result == RESULT_OK && data != null && data.getData() != null) {
-            try {
-                ParcelFileDescriptor p = getContentResolver().openFileDescriptor(data.getData(), "r");
-                if (p != null) fd = p.detachFd();
-            } catch (Exception e) {
-                fd = -1;
-            }
-        }
-        picked = fd;
     }
 
     /** M140: whether Google Play installed the app (then only Play may update it). */

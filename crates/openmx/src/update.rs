@@ -24,19 +24,19 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 /// The latest release's page, which Download opens when there is no release to install.
-pub const RELEASES: &str = "https://github.com/FIZL0/openmx/releases/latest";
+pub const RELEASES: &str = "https://github.com/geansmith1233211-afk/mx-unleashed-android/releases/latest";
 
 /// The releases/latest JSON a release build asks, unless `OPENMX_UPDATE_API` names another.
-const LATEST_API: &str = "https://api.github.com/repos/FIZL0/openmx/releases/latest";
+const LATEST_API: &str = "https://api.github.com/repos/geansmith1233211-afk/mx-unleashed-android/releases/latest";
 
 /// This build's release tag (`v0.1.0`, `v1.1.0-rc.1`): only builds made by `tools/release.sh` have
 /// one, and only they check for and install newer releases. A debug build never does.
 const VERSION: Option<&str> = if cfg!(debug_assertions) { None } else { option_env!("OPENMX_TAG") };
 
 /// The minisign key `tools/release.sh` signs each release's `SHA256SUMS` with (its secret half stays
-/// with the maintainer, `~/.config/openmx/release.key`; release.sh reads this line to refuse a release
+/// with the maintainer, `~/.config/mx-unleashed-android/release.key`; release.sh reads this line to refuse a release
 /// the game would turn down).
-pub const PUBLIC_KEY: &str = "RWR5k+YX2ExPu+K20wH/sYFDvspA24up2ppnqRox43r5olE12STps2Xe";
+pub const PUBLIC_KEY: &str = "RWSaVQL6fnSPpI7A8QsmFMCshMhM8mfl3CI0vbww1wMI9ZB5mtlKL9LY";
 
 /// `--no-update-check`: no asking this run, whatever Settings says.
 pub static NO_CHECK: AtomicBool = AtomicBool::new(false);
@@ -48,7 +48,7 @@ const ASSET: Option<&str> = if cfg!(all(target_os = "linux", target_arch = "x86_
     Some("openmx-windows-x86_64.exe")
 } else if cfg!(target_os = "android") {
     // P308: one .apk for every Android phone (arm64, and x86_64 for the emulator), opentennis's M140.
-    Some("openmx-android.apk")
+    Some("mx-unleashed-android.apk")
 } else {
     // P351: a Mac's openMX.app is ad-hoc signed as a whole (tools/macos-app.sh): a swapped binary breaks the
     // signature and won't start, so Macs (and the iPhone) get the release page.
@@ -125,8 +125,8 @@ async fn json(url: &str) -> Result<serde_json::Value, String> {
     serde_json::from_slice(&fetch(url, 1 << 20).await?).map_err(|e| e.to_string())
 }
 
-/// `url`'s body, at most `cap` bytes.
-async fn fetch(url: &str, cap: u64) -> Result<Vec<u8>, String> {
+/// `url`'s body, at most `cap` bytes. [`crate::data`] fetches the data pack's manifest through this.
+pub(crate) async fn fetch(url: &str, cap: u64) -> Result<Vec<u8>, String> {
     let r = get(url).await?;
     if r.content_length().is_some_and(|n| n > cap) {
         return Err(format!("{url}: too big"));
@@ -486,9 +486,9 @@ IRD1/dIIR81+kXZO+KtiJjXG9biT1jhLFBvcihZw8cQjZbBXq5xLtwDJwMqeUI+v1tVwoJt17sI8NTAU
 
     /// The same sums signed with the release key (`tools/release.sh`'s, P191), which [`PUBLIC_KEY`] is.
     const RELEASE_SIG: &str = "untrusted comment: signature from minisign secret key
-RUR5k+YX2ExPu/D5XFdIUGyZehp1T39fNFqoHJd424w46O2XPGgyT8sSOlNkWnLZfROkfVhvmXpiwED4aTbFcA0g6n3mJdzdDwI=
+RUSaVQL6fnSPpBVOy88d4TRXv5ShiHRaayIZ9np5q8XaXow0FJcuGzYBgaHyNBIYfHh89yOL+ekoo12Ik0DHpgJNM5R6tO57CQ8=
 trusted comment: openMX test
-Hs5KaCqvNkJ1Vjp/bntiFqm0CkKzxeGJhK9L+76A3G/wL+xeLy8au+kcLCnYzhku/rp99xxUM9X1p8bbY19JDg==
+GWWjSgep8fDy7Akh7IxiwUiTsQrW3hkJ1y+fSVv8L71AvaqZkdpFUHa8maD4B8A1SbbYVb/oboj6+d/DKqjRBA==
 ";
 
     /// The key built in is the release key's: sums it signed verify, and the test key's don't.

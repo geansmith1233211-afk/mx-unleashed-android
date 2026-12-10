@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 # tools/apk.sh [--install] [--exact-sim] — the Android app (P308), as opentennis's tools/apk.sh builds its own:
-# dist/openmx.apk, a NativeActivity with no gradle. The shell is the `openmx` example built as a cdylib for each ABI
+# dist/mx-unleashed.apk, a NativeActivity with no gradle. The shell is the `openmx` example built as a cdylib for each ABI
 # with the NDK's clang (`android` and `ship` features, and the player builds' native sim unless --exact-sim, as
 # tools/build.sh); the activity's few lines of Java (crates/openmx/android/) go through javac and R8; aapt2, zipalign
-# and apksigner with ~/.android/debug.keystore do the rest. --install puts it on the phone (or emulator) adb sees.
+# and apksigner with the project's release keystore do the rest. --install puts it on the phone (or emulator) adb sees.
 # OPENMX_ABIS="arm64-v8a x86_64" adds the emulator's ABI (default: phones only, arm64-v8a). OPENMX_VERSION=v1.2.3
 # (tools/release.sh) names the version, and its versionCode keeps each release an upgrade.
 # Needs ~/Android/Sdk (build-tools, platforms/android-36, ndk), a JDK 17 or newer, rsvg-convert and magick, and
 # `rustup target add aarch64-linux-android x86_64-linux-android`.
-# The disc: picked on the phone on first start, or adb push "<ISO>" /sdcard/Android/data/io.github.fizl0.openmx/files/
-# No game data goes into the .apk.
+# The game data: downloaded inside the app on first start; nothing to push by hand. No game data goes into the .apk.
+# Signing: the release keystore at ${MX_KEYSTORE:-~/.config/mx-unleashed-android/release.keystore}, its passwords
+# from MX_KEYSTORE_PASS / MX_KEY_PASS, or from ${MX_KEYSTORE_PASS_FILE:-~/workspace/games/mx-unleashed/work/keystore-credentials.txt}.
+# Without any of those, a debug keystore signs instead (development only: updates need the same key).
+# The app's own package: a hyphen is not a legal Java package name, so the GitHub
+# account's hyphen becomes an underscore here (io.github.geansmith1233211_afk.mxunleashed).
+PKG=${MX_PACKAGE:-io.github.geansmith1233211_afk.mxunleashed}
 set -euo pipefail
 cd "$(dirname "$0")/.."
 install= features="--features android,ship,native-sim"
@@ -100,9 +105,9 @@ unzip -qo "$aar" classes.jar res/xml/network_security_config.xml -d "$out/rpv"
 # its network security config: cleartext only to the CAs' revocation-list hosts, which the verifier's checks fetch
 cp "$out/rpv/res/xml/network_security_config.xml" "$res/xml/"
 rm -f "$out/res.zip"; "$BT/aapt2" compile --dir "$res" -o "$out/res.zip"
-cat >"$out/AndroidManifest.xml" <<'EOF'
+cat >"$out/AndroidManifest.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.fizl0.openmx"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="${PKG}"
     android:versionCode="1" android:versionName="0.1">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
   <uses-feature android:glEsVersion="0x00030000"/>
@@ -113,11 +118,11 @@ cat >"$out/AndroidManifest.xml" <<'EOF'
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
   <!-- P311: a wreck's rumble through the controller's or the phone's vibrator (MxActivity.vibrate) -->
   <uses-permission android:name="android.permission.VIBRATE"/>
-  <application android:label="openMX" android:icon="@mipmap/ic_launcher"
+  <application android:label="MX Unleashed" android:icon="@mipmap/ic_launcher"
       android:roundIcon="@mipmap/ic_launcher_round" android:networkSecurityConfig="@xml/network_security_config" android:hasCode="true" android:extractNativeLibs="false"
       android:enableOnBackInvokedCallback="true"
       android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
-    <activity android:name="io.github.fizl0.openmx.MxActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:launchMode="singleTop"
+    <activity android:name="${PKG}.MxActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:launchMode="singleTop"
         android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode"
         android:resizeableActivity="true">
       <meta-data android:name="android.app.lib_name" android:value="openmx"/>
@@ -131,7 +136,7 @@ rm -rf "$out/classes" "$out/dex" && mkdir -p "$out/classes" "$out/dex"
 "${jdk}javac" -Xlint:all -Werror --release 17 -classpath "$JAR" -d "$out/classes" $(find crates/openmx/android -name '*.java')
 # R8 rather than d8: the activity's classes and the verifier's whole, of the Kotlin stdlib only what they use
 (cd "$out/classes" && "${jdk}jar" cf ../app.jar .)
-printf '%s\n' '-dontobfuscate' '-dontwarn org.jetbrains.annotations.**' '-keep class io.github.fizl0.openmx.** { *; }' \
+printf '%s\n' '-dontobfuscate' '-dontwarn org.jetbrains.annotations.**' "-keep class ${PKG}.** { *; }" \
     '-keep, includedescriptorclasses class org.rustls.platformverifier.** { *; }' >"$out/r8.pro"
 "${jdk}java" -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 26 --lib "$JAR" --pg-conf "$out/r8.pro" \
     --output "$out/dex" "$out/app.jar" "$out/rpv/classes.jar" "$kotlin"
@@ -143,10 +148,27 @@ vargs=()
 "$BT/aapt2" link -o "$out/base.apk" --manifest "$out/AndroidManifest.xml" -I "$JAR" "${vargs[@]}" "$out/res.zip"
 (cd "$out" && zip -q -0 -r base.apk lib && zip -q -j base.apk dex/classes.dex)
 "$BT/zipalign" -f -p 4 "$out/base.apk" "$out/aligned.apk"
-key=$HOME/.android/debug.keystore
-[ -f "$key" ] || { mkdir -p "${key%/*}"; "${jdk}keytool" -genkeypair -keystore "$key" -storepass android -alias androiddebugkey -keypass android \
-    -keyalg RSA -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null; }
-"$BT/apksigner" sign --ks "$key" --ks-pass pass:android --out dist/openmx.apk "$out/aligned.apk"
-echo "dist/openmx.apk ($(du -h dist/openmx.apk | cut -f1); ${OPENMX_ABIS:-arm64-v8a})"
-[ -z "$install" ] || "$SDK/platform-tools/adb" install -r dist/openmx.apk
+# Sign with the project's release keystore when its password is at hand (environment, or the
+# credentials file only this machine holds); without it, a debug keystore signs instead, for
+# development only — a phone takes an update only from the key that signed what is installed.
+keystore=${MX_KEYSTORE:-$HOME/.config/mx-unleashed-android/release.keystore}
+passfile=${MX_KEYSTORE_PASS_FILE:-$HOME/workspace/games/mx-unleashed/work/keystore-credentials.txt}
+if [ -z "${MX_KEYSTORE_PASS:-}" ] && [ -f "$passfile" ]; then
+    MX_KEYSTORE_PASS=$(sed -n 's/^storepass=//p' "$passfile" | head -1)
+    [ -z "${MX_KEY_PASS:-}" ] && MX_KEY_PASS=$(sed -n 's/^keypass=//p' "$passfile" | head -1)
+fi
+if [ -f "$keystore" ] && [ -n "${MX_KEYSTORE_PASS:-}" ]; then
+    "$BT/apksigner" sign --ks "$keystore" --ks-pass "pass:$MX_KEYSTORE_PASS" \
+        --ks-key-alias "${MX_KEY_ALIAS:-mxunleashed}" --key-pass "pass:${MX_KEY_PASS:-$MX_KEYSTORE_PASS}" \
+        --out dist/mx-unleashed.apk "$out/aligned.apk"
+    echo "signed with the release keystore ($keystore)"
+else
+    echo "tools/apk.sh: no release keystore password (MX_KEYSTORE_PASS or $passfile): signing with the debug keystore" >&2
+    key=$HOME/.android/debug.keystore
+    [ -f "$key" ] || { mkdir -p "${key%/*}"; "${jdk}keytool" -genkeypair -keystore "$key" -storepass android -alias androiddebugkey -keypass android \
+        -keyalg RSA -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null; }
+    "$BT/apksigner" sign --ks "$key" --ks-pass pass:android --out dist/mx-unleashed.apk "$out/aligned.apk"
+fi
+echo "dist/mx-unleashed.apk ($(du -h dist/mx-unleashed.apk | cut -f1); ${OPENMX_ABIS:-arm64-v8a})"
+[ -z "$install" ] || "$SDK/platform-tools/adb" install -r dist/mx-unleashed.apk
 exit 0

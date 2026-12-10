@@ -8,6 +8,8 @@ serial  = "SLUS-20000"        # the disc serial; PINE and SYSTEM.CNF must agree,
 region  = "US"                # free text: US / EU / JP …
 version = "1.00"              # free text: the disc's build, so notes say which one they describe
 iso     = "game.iso"          # your own dump, relative to the repo root (never committed)
+# data_dir = "data"            # instead of iso: a folder of extracted members with manifest.json
+                               # (what the Android app downloads); wins over iso when both are named
 
 [emu]
 pcsx2      = "pcsx2-qt"       # command on PATH, or an absolute path / AppImage

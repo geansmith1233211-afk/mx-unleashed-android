@@ -3,12 +3,12 @@
 //! ([`crate::gpuwin`], `android_gpu.rs`) and its pads the controllers Android lists and the
 //! on-screen [`TouchPad`], everything that takes JNI in `openmx-android`.
 //!
-//! * The disc, `settings.txt` and `mods/` live in the app's files folder on the shared storage
-//!   (`/sdcard/Android/data/io.github.fizl0.openmx/files`), which a computer sees over USB. The shell
-//!   looks for its disc through `kit.toml`, so the app works there and writes one naming the `.iso`
-//!   it finds. With none there yet, a page says which disc the game needs and a tap opens the
-//!   system's file picker (Downloads, an SD card, a cloud drive): the picked image is copied in, and
-//!   the game goes on to the main menu.
+//! * The game data, `settings.txt` and `mods/` live in the app's files folder on the shared storage
+//!   (`/sdcard/Android/data/io.github.geansmith1233211_afk.mxunleashed/files`), which a computer sees
+//!   over USB. The shell looks for its data through `kit.toml`, so the app works there and writes one
+//!   naming the `data/` folder it downloaded. With none there yet, a page says the game data
+//!   downloads inside the app and a tap starts it; the pack is checked file by file before the game
+//!   goes on to the main menu.
 //! * Everything the shell prints goes to `openmx-log.txt` there as well (M105), the launch before's
 //!   kept as `openmx-log-previous.txt`, and to logcat.
 //! * Pads are read as the iPhone's are: a [`PadNode`] puts a standard-mapping pad out as a js
@@ -19,6 +19,7 @@ use openmx_android::pad::Held;
 use std::collections::{HashMap, VecDeque};
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};
 use winit::platform::android::activity::AndroidApp;
 
@@ -33,9 +34,6 @@ pub const TOUCH_NAME: &str = "Touch pad";
 
 /// The log, in the files folder.
 const LOG: &str = "openmx-log.txt";
-
-/// The name a picked disc image is copied in under.
-const PICKED: &str = "disc.iso";
 
 /// The NativeActivity's entry (android-activity calls it on a thread of its own). The shell's crate
 /// forbids unsafe code but for this one symbol, which the activity looks up by name.
@@ -113,63 +111,49 @@ fn lifecycle(phase: winit::platform::android::lifecycle::Phase) {
     }
 }
 
-/// The shell, once there is a disc.
+/// The shell, once there is a data pack.
 async fn game(dir: &Path) -> Result<(), String> {
-    if find_iso(dir).is_none() {
-        wait_for_disc(dir)?;
+    if crate::data::validate(dir).is_err() {
+        wait_for_data(dir)?;
     }
     write_kit_toml(dir)?;
     crate::run().await
 }
 
-/// The first disc image in the folder, by name (one copied in whole, not a picker's half-copy).
-fn find_iso(dir: &Path) -> Option<PathBuf> {
-    let mut found: Vec<PathBuf> = std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("iso")))
-        .collect();
-    found.sort();
-    found.into_iter().next()
-}
-
-/// `kit.toml` naming the disc in the folder, unless one already names a disc that is there.
+/// `kit.toml` naming the data folder, unless one already names a folder that is there.
 fn write_kit_toml(dir: &Path) -> Result<(), String> {
     let path = dir.join("kit.toml");
     if let Ok(text) = std::fs::read_to_string(&path)
-        && text.lines().any(|l| l.trim_start().starts_with("iso"))
-        && game_render::disc::configured_image().is_ok_and(|p| p.is_file())
+        && text.lines().any(|l| l.trim_start().starts_with("data_dir"))
+        && game_render::disc::configured_path().is_ok_and(|p| p.is_dir())
     {
         return Ok(());
     }
-    let iso = find_iso(dir).ok_or("no .iso in the files folder")?;
-    let name = iso.file_name().and_then(|n| n.to_str()).ok_or("the disc's name is not text")?;
-    let text = format!("# Written by the app (P308): the disc it found in this folder.\n[game]\niso = \"{name}\"\n");
+    let text = format!(
+        "# Written by the app (P308): the game data it downloaded into this folder.\n[game]\ndata_dir = \"{}\"\n",
+        crate::data::DATA_DIR
+    );
     std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))?;
-    println!("disc: {name}");
+    println!("data: {}", crate::data::DATA_DIR);
     Ok(())
 }
 
-/// Where the disc page is.
+/// Where the data page is.
 enum Stage {
     /// Waiting for a tap; the last try's error, if any.
     Idle(Option<String>),
-    /// The system's picker is up.
-    Picking,
-    /// Copying the disc in: bytes so far, and the result once the thread is through.
-    Copying(std::sync::Arc<std::sync::atomic::AtomicU64>, std::sync::mpsc::Receiver<Result<(), String>>),
+    /// Downloading the pack: bytes so far, bytes in all, the status line, and the result once the
+    /// thread is through.
+    Downloading(std::sync::Arc<AtomicU64>, std::sync::Arc<AtomicU64>, std::sync::Arc<Mutex<String>>, std::sync::mpsc::Receiver<Result<(), String>>),
 }
 
-/// No disc yet: a page saying which disc the game needs, a tap for the system's file picker, and the
-/// picked image copied into `dir`. Also takes one put there by hand (`adb push`, USB).
-fn wait_for_disc(dir: &Path) -> Result<(), String> {
-    println!("disc: none in {}, asking", dir.display());
-    let mut window = crate::gpuwin::GpuWindow::open(None, 1, "openMX", true)?;
+/// No data pack yet: a page saying the game data downloads inside the app, a tap to start it, and
+/// the download with its progress. Also takes a pack put there by hand (`adb push`, USB).
+fn wait_for_data(dir: &Path) -> Result<(), String> {
+    println!("data: none in {}, asking", dir.display());
+    let mut window = crate::gpuwin::GpuWindow::open(None, 1, "MX Unleashed", true)?;
     let mut stage = Stage::Idle(None);
     let mut last = std::time::Instant::now();
-    let mut pushed = None;
     loop {
         window.poll();
         if window.closed() {
@@ -177,106 +161,72 @@ fn wait_for_disc(dir: &Path) -> Result<(), String> {
         }
         let tapped = !window.clicks().is_empty();
         stage = match stage {
-            Stage::Idle(_) if tapped => match openmx_android::pick() {
-                true => Stage::Picking,
-                false => Stage::Idle(Some("The file picker didn't open.".into())),
-            },
-            Stage::Picking => match openmx_android::taken() {
-                openmx_android::Picked::Waiting => Stage::Picking,
-                openmx_android::Picked::Cancelled => Stage::Idle(None),
-                openmx_android::Picked::File(file) => {
-                    let done = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
-                    let (tell, told) = std::sync::mpsc::channel();
-                    let (d, to) = (done.clone(), dir.to_path_buf());
-                    std::thread::spawn(move || drop(tell.send(copy_in(file, &to, &d))));
-                    Stage::Copying(done, told)
-                }
-            },
-            Stage::Copying(done, told) => match told.try_recv() {
+            Stage::Idle(_) if tapped => {
+                let done = std::sync::Arc::new(AtomicU64::new(0));
+                let total = std::sync::Arc::new(AtomicU64::new(0));
+                let status = std::sync::Arc::new(Mutex::new("Starting the download...".to_string()));
+                let (tell, told) = std::sync::mpsc::channel();
+                let (d, t, s, to) = (done.clone(), total.clone(), status.clone(), dir.to_path_buf());
+                std::thread::spawn(move || {
+                    let shown = |got: u64, all: u64| {
+                        d.store(got, Ordering::Relaxed);
+                        t.store(all, Ordering::Relaxed);
+                    };
+                    let said = |line: String| {
+                        if let Ok(mut s) = s.lock() {
+                            *s = line;
+                        }
+                    };
+                    drop(tell.send(crate::data::download_blocking(&to, &shown, &said)));
+                });
+                Stage::Downloading(done, total, status, told)
+            }
+            Stage::Downloading(done, total, status, told) => match told.try_recv() {
                 Ok(Ok(())) => return Ok(()),
                 Ok(Err(e)) => Stage::Idle(Some(e)),
-                Err(std::sync::mpsc::TryRecvError::Empty) => Stage::Copying(done, told),
-                Err(std::sync::mpsc::TryRecvError::Disconnected) => Stage::Idle(Some("The copy stopped.".into())),
+                Err(std::sync::mpsc::TryRecvError::Empty) => Stage::Downloading(done, total, status, told),
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => Stage::Idle(Some("The download stopped.".into())),
             },
             idle => idle,
         };
         if matches!(stage, Stage::Idle(_)) && last.elapsed().as_secs_f32() >= 1.0 {
             last = std::time::Instant::now();
-            // one pushed by hand is taken once its size holds for a look: not while adb still writes it
-            let size = find_iso(dir).and_then(|p| std::fs::metadata(p).ok()).map(|m| m.len()).filter(|&n| n > 0);
-            if size.is_some() && size == pushed {
+            // a pack put there by hand is taken once it validates
+            if crate::data::validate(dir).is_ok() {
                 return Ok(());
             }
-            pushed = size;
         }
         let (w, h) = (window.width.max(1), window.height.max(1));
-        let frame = disc_page(w, h, &stage);
+        let frame = data_page(w, h, &stage);
         window.present(&frame.color, w, h)?;
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
 }
 
-/// The ISO 9660 volume descriptor's mark, at byte 32769 of a disc image.
-const CD001: &[u8] = b"CD001";
-
-/// The picked file copied into `dir` as [`PICKED`], `done` counting the bytes: written under a name
-/// [`find_iso`] does not take until it is whole. A file that is not a disc image is refused.
-fn copy_in(mut file: std::fs::File, dir: &Path, done: &std::sync::atomic::AtomicU64) -> Result<(), String> {
-    use std::io::Write;
-    // F83: a phone that locked itself would stop the copy
-    let _awake = crate::keep_awake::AWAKE.keep();
-    let part = dir.join(format!("{PICKED}.part"));
-    let mut out = std::fs::File::create(&part).map_err(|e| format!("Couldn't write the copy: {e}"))?;
-    let mut buf = vec![0u8; 1 << 20];
-    let mut total = 0u64;
-    let r = (|| {
-        loop {
-            let n = file.read(&mut buf).map_err(|e| format!("Couldn't read the file: {e}"))?;
-            if n == 0 {
-                break;
-            }
-            if total < 32774 && total + n as u64 >= 32774 {
-                let at = (32769 - total) as usize;
-                if &buf[at..at + 5] != CD001 {
-                    return Err("That file isn't a disc image. Choose your MX Unleashed (USA) .iso.".to_string());
-                }
-            }
-            out.write_all(&buf[..n]).map_err(|e| format!("Couldn't write the copy: {e}"))?;
-            total += n as u64;
-            done.store(total, std::sync::atomic::Ordering::Relaxed);
-        }
-        if total < 32774 {
-            return Err("That file isn't a disc image. Choose your MX Unleashed (USA) .iso.".to_string());
-        }
-        out.sync_all().map_err(|e| format!("Couldn't write the copy: {e}"))?;
-        std::fs::rename(&part, dir.join(PICKED)).map_err(|e| format!("Couldn't write the copy: {e}"))
-    })();
-    if r.is_err() {
-        let _ = std::fs::remove_file(&part);
-    }
-    println!("disc: copied {} MB in: {r:?}", total >> 20);
-    r
-}
-
-/// The page [`wait_for_disc`] shows, drawn by the CPU into a frame of `w` by `h`.
-fn disc_page(w: usize, h: usize, stage: &Stage) -> game_render::raster::Frame {
+/// The page [`wait_for_data`] shows, drawn by the CPU into a frame of `w` by `h`.
+fn data_page(w: usize, h: usize, stage: &Stage) -> game_render::raster::Frame {
     use crate::menu::ink as art;
     let mut frame = game_render::raster::Frame::new(w, h, [0, 0, 0]);
     let ink = art::ink();
     let size = (w.min(h * 2) as f32 / 26.0).max(12.0);
     let status = match stage {
-        Stage::Idle(None) => "Tap anywhere to choose it.".to_string(),
-        Stage::Idle(Some(e)) => format!("{e} Tap to choose again."),
-        Stage::Picking => "Waiting for the file picker...".to_string(),
-        Stage::Copying(done, _) => {
-            format!("Copying the disc in: {} MB", done.load(std::sync::atomic::Ordering::Relaxed) >> 20)
+        Stage::Idle(None) => "Tap anywhere to download it.".to_string(),
+        Stage::Idle(Some(e)) => format!("{e} Tap to try again."),
+        Stage::Downloading(done, total, status, _) => {
+            let (done, total) = (done.load(Ordering::Relaxed), total.load(Ordering::Relaxed));
+            let line = status.lock().map(|s| s.clone()).unwrap_or_default();
+            if total > 0 {
+                format!("{line} {} / {} MB", done >> 20, total >> 20)
+            } else {
+                line
+            }
         }
     };
     let lines: [(art::Weight, &str, f32); 5] = [
-        (art::Weight::Heavy, "No disc yet", 1.6),
-        (art::Weight::Bold, "openMX plays from your own copy of the game:", 1.0),
-        (art::Weight::Bold, "MX Unleashed (USA), SLUS-20767, as a disc image (.iso).", 1.0),
-        (art::Weight::Bold, "It is copied into the app; then you can delete it.", 1.0),
+        (art::Weight::Heavy, "Game data needed", 1.6),
+        (art::Weight::Bold, "MX Unleashed plays from its game data, downloaded", 1.0),
+        (art::Weight::Bold, "inside the app, from the original disc (USA, SLUS-20767).", 1.0),
+        (art::Weight::Bold, "About 1.4 GB — check your connection and free space first.", 1.0),
         (art::Weight::Bold, &status, 1.0),
     ];
     // the widest line within nine tenths of the width (measure grows with the size)

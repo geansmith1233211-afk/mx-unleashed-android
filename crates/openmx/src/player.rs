@@ -84,8 +84,12 @@ pub fn remember(data: &Path, disc: &Path) -> Result<(), String> {
     std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// Whether `path` is a disc the shell can read: an ISO 9660 image with `MX.PSR` in it.
+/// Whether `path` is game data the shell can read: an ISO 9660 image with `MX.PSR` in it, or — on
+/// Android, where the app downloads the pack — a data folder with its manifest and `.complete`.
 fn opens(path: &Path) -> Result<(), String> {
+    if path.is_dir() {
+        return game_render::disc::Disc::open_folder(path).map(drop);
+    }
     Disc::open(path).map(drop)
 }
 
@@ -108,14 +112,25 @@ pub fn start_with(disc: Option<PathBuf>, kit: bool, data: PathBuf, ask: impl FnO
             Some(disc) => (disc, Source::Remembered),
             None => {
                 let disc = ask().ok_or_else(|| {
-                    format!(
-                        "no disc: start openMX with your own MX Unleashed (USA, SLUS-20767) image, \
-                         `openmx \"/path/to/MX Unleashed (USA).iso\"`, or drop the .iso on it. \
-                         It is remembered in {} after that.",
-                        dir.join(REMEMBERED).display()
-                    )
+                    #[cfg(target_os = "android")]
+                    {
+                        format!(
+                            "no game data: the app downloads it on first start. \
+                             It is kept in {} after that.",
+                            dir.display()
+                        )
+                    }
+                    #[cfg(not(target_os = "android"))]
+                    {
+                        format!(
+                            "no disc: start openMX with your own MX Unleashed (USA, SLUS-20767) image, \
+                             `openmx \"/path/to/MX Unleashed (USA).iso\"`, or drop the .iso on it. \
+                             It is remembered in {} after that.",
+                            dir.join(REMEMBERED).display()
+                        )
+                    }
                 })?;
-                opens(&disc).map_err(|e| format!("the disc picked won't open: {e}"))?;
+                opens(&disc).map_err(|e| format!("the game data picked won't open: {e}"))?;
                 (disc, Source::Picked)
             }
         }

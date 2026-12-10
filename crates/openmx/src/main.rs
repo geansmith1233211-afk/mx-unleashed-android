@@ -258,6 +258,9 @@ mod away;
 // The desktop updater (P191): a newer release found, downloaded, checked and swapped in.
 #[cfg(not(target_arch = "wasm32"))]
 mod update;
+// The game data pack (data/): downloaded inside the app, checked and put in place.
+#[cfg(not(target_arch = "wasm32"))]
+mod data;
 // F83: the phone's auto-lock off while anything downloads.
 mod keep_awake;
 // B84: started by Steam on Wayland, the window opens on XWayland so Steam applies its controller layout.
@@ -2754,7 +2757,7 @@ pub(crate) async fn run() -> Result<(), String> {
         if args.where_only {
             let disc = Disc::configured_path()?;
             let dir = menu::store_dir(Some(&disc));
-            println!("disc: {} (from {})", disc.display(), start.from.word());
+            println!("{}: {} (from {})", if disc.is_dir() { "data" } else { "disc" }, disc.display(), start.from.word());
             match &start.data {
                 Some(data) => println!("data: {}", data.display()),
                 None => println!("data: none, a dev checkout's kit.toml"),

@@ -6,8 +6,8 @@
 #   dist/windows/       openmx.exe (P192), its icon built in: drop the .iso on it the first time; settings, controls
 #                       and mods\ in %APPDATA%\openmx. Cross-compiled with MinGW, once (Arch):
 #                         sudo pacman -S mingw-w64-gcc && rustup target add x86_64-pc-windows-gnu
-#   dist/openmx.apk     P308: the Android app (tools/apk.sh, its SDK/NDK setup there; arm64 phones, OPENMX_ABIS adds
-#                       the emulator's x86_64): the player picks the ISO on first start. Not in `all`, as the iPhone
+#   dist/mx-unleashed.apk  P308: the Android app (tools/apk.sh, its SDK/NDK setup there; arm64 phones, OPENMX_ABIS adds
+#                       the emulator's x86_64): the game data downloads inside the app on first start. Not in `all`, as the iPhone
 #                       app is not: tools/release.sh builds it beside.
 #   dist/macos/openmx-macos-arm64.dmg  P351 (opentennis's M162): openMX.app for Apple Silicon (tools/macos-app.sh),
 #                       ad-hoc signed, not notarized (open it once with right-click → Open); the first start asks for

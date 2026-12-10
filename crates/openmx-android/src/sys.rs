@@ -189,28 +189,15 @@ pub fn tls() -> bool {
 
 // ---- the disc (M99) ---------------------------------------------------------------------------------
 
-/// Opens the system's document picker (`MxActivity.pick`: any file, a disc image has no MIME type).
-pub fn pick() -> bool {
-    call(jni_str!("pick"), jni_sig!("()V")).is_some()
-}
-
-/// What the picker answered since the last call.
-pub enum Picked {
-    /// Nothing yet.
-    Waiting,
-    /// The player backed out.
-    Cancelled,
-    /// The file, opened for reading.
-    File(std::fs::File),
-}
-
-/// The picker's answer (`MxActivity.taken`).
-pub fn taken() -> Picked {
-    match call(jni_str!("taken"), jni_sig!("()I")).and_then(|v| v.i().ok()) {
-        None | Some(-2) => Picked::Waiting,
-        Some(fd) if fd < 0 => Picked::Cancelled,
-        // SAFETY: `ParcelFileDescriptor.detachFd` handed this descriptor over to us
-        Some(fd) => Picked::File(unsafe { std::fs::File::from_raw_fd(fd) }),
+/// The bytes free for the caller on the filesystem `path` sits on, if the system says (`statvfs`):
+/// the data pack's download checks it before it starts.
+pub fn free_space(path: &Path) -> Option<u64> {
+    use std::os::unix::ffi::OsStrExt;
+    let c = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
+    // SAFETY: statvfs fills the struct it is handed, or says so.
+    unsafe {
+        let mut s: libc::statvfs = std::mem::zeroed();
+        (libc::statvfs(c.as_ptr(), &mut s) == 0).then(|| s.f_bavail as u64 * s.f_frsize as u64)
     }
 }
 

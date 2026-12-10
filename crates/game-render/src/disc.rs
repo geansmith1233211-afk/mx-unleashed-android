@@ -10,6 +10,11 @@
 //!    10 MB track inflates the one block it lives in.
 //!
 //! Nothing is cached to disk and nothing is copied into the repository: the disc stays the only source.
+//!
+//! A data folder is the same disc with its members as loose files: `Disc::open_folder` reads a folder
+//! whose `manifest.json` lists the members in the PSR's own order, and `member()` reads them off the
+//! disk instead of out of the image. A `data-patch/<version>/` folder beside it shadows members by
+//! name, patch first. The ISO path stays, for dev builds and tests.
 
 use game_sim::archive::{Entry, Psr};
 use std::io::{Read, Seek, SeekFrom};
@@ -17,18 +22,29 @@ use std::path::{Path, PathBuf};
 
 const SECTOR: u64 = 2048;
 
+/// The data pack's manifest, beside the extracted members in a data folder.
+const MANIFEST: &str = "manifest.json";
+
 /// Anything a disc image can be read out of by offset: a file on the desktop, or the browser's own
 /// storage behind the web shell's host calls (N4), where there is no file system to open a path in.
 /// `Send`, so a ride can be loaded on a thread of its own (P127).
 pub trait Image: Read + Seek + Send {}
 impl<T: Read + Seek + Send> Image for T {}
 
+/// Where a [`Disc`]'s members come from.
+enum Source {
+    /// An ISO 9660 image, with `MX.PSR` at `psr_at` in it.
+    Image { file: Box<dyn Image>, psr_at: u64 },
+    /// A folder of extracted members, listed by its manifest.
+    Folder { root: PathBuf },
+}
+
 /// An opened disc image, with `MX.PSR`'s directory in memory.
 pub struct Disc {
-    file: Box<dyn Image>,
-    /// Where `MX.PSR` starts in the image.
-    psr_at: u64,
+    source: Source,
     psr: Psr,
+    /// A patch folder shadowing the base members, by normalised name.
+    patch: Option<PathBuf>,
 }
 
 impl Disc {
@@ -60,14 +76,32 @@ impl Disc {
         let front = read_at(&mut file, psr_at, 64 << 10)?;
         let psr = Psr::parse(&front)?;
         Ok(Disc {
-            file,
-            psr_at,
+            source: Source::Image { file, psr_at },
             psr,
+            patch: None,
+        })
+    }
+
+    /// A folder of extracted members (`data/`): its `manifest.json` lists the members in the PSR's
+    /// own order, each a file under the folder named as [`Entry::path`] spells it. The manifest is
+    /// the directory; the folder is never walked, so the order is the disc's, not the filesystem's.
+    pub fn open_folder(root: &Path) -> Result<Disc, String> {
+        Disc::open_folder_patched(root, None)
+    }
+
+    /// The same, with a patch folder shadowing members by name (patch first, base after).
+    pub fn open_folder_patched(root: &Path, patch: Option<PathBuf>) -> Result<Disc, String> {
+        let entries = read_manifest_entries(&root.join(MANIFEST))?;
+        Ok(Disc {
+            source: Source::Folder { root: root.to_path_buf() },
+            psr: Psr { entries, dir_bytes: 0 },
+            patch: patch.filter(|p| p.is_dir()),
         })
     }
 
     /// The disc this crate's tools use when nothing else is said: `[game] iso` from `kit.toml`, looked
-    /// for in this directory and its parents. The error is the message a test should skip with.
+    /// for in this directory and its parents — or `[game] data_dir`, a folder of extracted members,
+    /// which wins over the image when both are named. The error is the message a test should skip with.
     pub fn open_configured() -> Result<Disc, String> {
         #[cfg(target_arch = "wasm32")]
         if let Some(open) = PAGE_DISC.get() {
@@ -75,6 +109,10 @@ impl Disc {
         }
         if let Some(path) = PLAYER_DISC.get() {
             return Disc::open(path);
+        }
+        if let Ok((root, data)) = configured_data_dir() {
+            let root = root.join(data);
+            return Disc::open_folder_patched(&root, latest_patch_dir(&root));
         }
         let (root, iso) = configured_iso()?;
         let path = root.join(iso);
@@ -88,11 +126,17 @@ impl Disc {
     }
 
     /// Where `open_configured` looks for the disc, whether or not it is there: the shell keeps its
-    /// settings beside it (P36).
+    /// settings beside it (P36). A data folder when one is configured, else the image.
     pub fn configured_path() -> Result<PathBuf, String> {
         #[cfg(target_arch = "wasm32")]
         if PAGE_DISC.get().is_some() {
             return Ok(PathBuf::from(PAGE_DISC_PATH));
+        }
+        if let Some(path) = PLAYER_DISC.get() {
+            return Ok(path.clone());
+        }
+        if let Ok((root, data)) = configured_data_dir() {
+            return Ok(root.join(data));
         }
         configured_image()
     }
@@ -103,6 +147,7 @@ impl Disc {
     }
 
     /// One member's bytes, by name (`tracks\sx01.res`), matched without regard to case or slash style.
+    /// A patch member wins over the base one.
     pub fn member(&mut self, name: &str) -> Result<Vec<u8>, String> {
         let want = normalise(name);
         let e = self
@@ -110,9 +155,17 @@ impl Disc {
             .entries
             .iter()
             .find(|e| normalise(&e.name) == want)
-            .ok_or_else(|| format!("MX.PSR has no member {name}"))?;
-        let (at, size) = (self.psr_at + e.at, e.size as usize);
-        read_at(&mut self.file, at, size)
+            .ok_or_else(|| format!("the game data has no member {name}"))?;
+        if let Some(bytes) = self.patched(e)? {
+            return Ok(bytes);
+        }
+        match &mut self.source {
+            Source::Image { file, psr_at } => read_at(file, *psr_at + e.at, e.size as usize),
+            Source::Folder { root } => {
+                let path = root.join(e.path());
+                std::fs::read(&path).map_err(|err| format!("{}: {err}", path.display()))
+            }
+        }
     }
 
     /// Part of one member: `len` bytes from `at` into it, for a member too big to read whole (the
@@ -124,12 +177,33 @@ impl Disc {
             .entries
             .iter()
             .find(|e| normalise(&e.name) == want)
-            .ok_or_else(|| format!("MX.PSR has no member {name}"))?;
+            .ok_or_else(|| format!("the game data has no member {name}"))?;
         if at >= e.size as u64 {
             return Err(format!("{name} has no byte {at}"));
         }
         let len = len.min((e.size as u64 - at) as usize);
-        read_at(&mut self.file, self.psr_at + e.at + at, len)
+        if let Some(patch) = &self.patch {
+            let path = patch.join(e.path());
+            if path.is_file() {
+                return read_file_part(&path, at, len);
+            }
+        }
+        match &mut self.source {
+            Source::Image { file, psr_at } => read_at(file, *psr_at + e.at + at, len),
+            Source::Folder { root } => read_file_part(&root.join(e.path()), at, len),
+        }
+    }
+
+    /// A patch member's whole bytes for `e`, when the patch layer has one.
+    fn patched(&self, e: &Entry) -> Result<Option<Vec<u8>>, String> {
+        let Some(patch) = &self.patch else {
+            return Ok(None);
+        };
+        let path = patch.join(e.path());
+        if !path.is_file() {
+            return Ok(None);
+        }
+        std::fs::read(&path).map_err(|err| format!("{}: {err}", path.display())).map(Some)
     }
 
     /// One `.res` archive, unpacked far enough to read members out of it.
@@ -437,8 +511,9 @@ pub fn set_page_disc(open: fn() -> Result<Box<dyn Image>, String>) {
     let _ = PAGE_DISC.set(open);
 }
 
-/// `(repo root, iso path as written)` from the nearest `kit.toml`.
-fn configured_iso() -> Result<(PathBuf, String), String> {
+/// `(repo root, value as written)` for `key = "..."` in the nearest `kit.toml`, looked for in this
+/// directory and its parents. Comment lines never count.
+fn kit_value(key: &str) -> Result<(PathBuf, String), String> {
     let mut dir = std::env::current_dir().map_err(|e| e.to_string())?;
     loop {
         let toml = dir.join("kit.toml");
@@ -446,22 +521,36 @@ fn configured_iso() -> Result<(PathBuf, String), String> {
             let text = std::fs::read_to_string(&toml).map_err(|e| format!("{}: {e}", toml.display()))?;
             for line in text.lines() {
                 let line = line.trim();
-                if let Some(rest) = line.strip_prefix("iso") {
-                    if let Some(rest) = rest.trim_start().strip_prefix('=') {
-                        let v = rest.split('#').next().unwrap_or("").trim();
-                        let v = v.trim_matches('"').trim_matches('\'');
-                        if !v.is_empty() {
-                            return Ok((dir, v.to_string()));
-                        }
+                if line.starts_with('#') {
+                    continue;
+                }
+                if let Some(rest) = line.strip_prefix(key)
+                    && let Some(rest) = rest.trim_start().strip_prefix('=')
+                {
+                    let v = rest.split('#').next().unwrap_or("").trim();
+                    let v = v.trim_matches('"').trim_matches('\'');
+                    if !v.is_empty() {
+                        return Ok((dir, v.to_string()));
                     }
                 }
             }
-            return Err(format!("{}: no [game] iso = ... line", toml.display()));
+            return Err(format!("{}: no [game] {key} = ... line", toml.display()));
         }
         if !dir.pop() {
             return Err("no kit.toml in this directory or any above it".to_string());
         }
     }
+}
+
+/// `(repo root, iso path as written)` from the nearest `kit.toml`.
+fn configured_iso() -> Result<(PathBuf, String), String> {
+    kit_value("iso")
+}
+
+/// `(repo root, data folder as written)` from the nearest `kit.toml`, when it names a data folder
+/// instead of an image.
+fn configured_data_dir() -> Result<(PathBuf, String), String> {
+    kit_value("data_dir")
 }
 
 /// Scan one ISO 9660 directory extent for a file, returning its byte offset in the image.
@@ -512,6 +601,115 @@ fn read_at(file: &mut Box<dyn Image>, at: u64, len: usize) -> Result<Vec<u8>, St
     Ok(buf)
 }
 
+/// `len` bytes from `at` into a loose file, short at its end.
+fn read_file_part(path: &Path, at: u64, len: usize) -> Result<Vec<u8>, String> {
+    crate::tally::read();
+    let mut file = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    file.seek(SeekFrom::Start(at)).map_err(|e| e.to_string())?;
+    let mut buf = vec![0u8; len];
+    let mut got = 0;
+    while got < len {
+        match file.read(&mut buf[got..]) {
+            Ok(0) => break,
+            Ok(n) => got += n,
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    buf.truncate(got);
+    if buf.is_empty() {
+        return Err(format!("read {len} bytes at {at} of {}: nothing there", path.display()));
+    }
+    Ok(buf)
+}
+
+/// A data folder's manifest (`manifest.json`) as the disc's directory: its `files` array, in order,
+/// each `{"path": "Tracks/sx01.res", "size": 123}`. A small parser, no serde: this crate takes no
+/// third-party dependencies, and the manifest is machine-written by the packager. Two paths that
+/// differ only in case or slash style are an error, since every lookup folds both.
+fn read_manifest_entries(path: &Path) -> Result<Vec<Entry>, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    parse_manifest_entries(&text).ok_or_else(|| format!("{}: not a data manifest", path.display()))
+}
+
+fn parse_manifest_entries(text: &str) -> Option<Vec<Entry>> {
+    let mut entries = Vec::new();
+    let mut seen = std::collections::HashMap::new();
+    let mut rest = text;
+    while let Some(at) = find_json_key(rest, "path") {
+        let (path, after) = json_string(&rest[at..])?;
+        let size_at = find_json_key(after, "size")?;
+        let (size, after_size) = json_number(&after[size_at..])?;
+        let name = path.replace('/', "\\");
+        if let Some(was) = seen.insert(normalise(&name), name.clone()) {
+            // two members the lookups cannot tell apart: refuse, as Res::folder does
+            let _ = was;
+            return None;
+        }
+        entries.push(Entry { name, at: entries.len() as u64, size });
+        rest = after_size;
+    }
+    (!entries.is_empty()).then_some(entries)
+}
+
+/// The offset just past `"key":` in `s`, if `s` holds that key.
+fn find_json_key<'a>(s: &'a str, key: &str) -> Option<usize> {
+    let want = format!("\"{key}\"");
+    let mut at = s.find(&want)?;
+    loop {
+        let after = s[at + want.len()..].trim_start();
+        if let Some(rest) = after.strip_prefix(':') {
+            return Some(s.len() - rest.trim_start().len());
+        }
+        at = s[at + want.len()..].find(&want).map(|n| at + want.len() + n)?;
+    }
+}
+
+/// A JSON string at the start of `s` (after whitespace), and what follows it.
+fn json_string(s: &str) -> Option<(String, &str)> {
+    let s = s.trim_start().strip_prefix('"')?;
+    let mut out = String::new();
+    let mut chars = s.char_indices();
+    while let Some((i, c)) = chars.next() {
+        match c {
+            '"' => return Some((out, &s[i + 1..])),
+            '\\' => match chars.next()?.1 {
+                '"' => out.push('"'),
+                '\\' => out.push('\\'),
+                '/' => out.push('/'),
+                'n' => out.push('\n'),
+                't' => out.push('\t'),
+                'u' => return None, // the packager writes plain ASCII paths
+                _ => return None,
+            },
+            c => out.push(c),
+        }
+    }
+    None
+}
+
+/// A JSON number at the start of `s` (after whitespace), and what follows it.
+fn json_number(s: &str) -> Option<(u32, &str)> {
+    let s = s.trim_start();
+    let digits: usize = s.char_indices().take_while(|(_, c)| c.is_ascii_digit()).map(|(i, _)| i + 1).last().unwrap_or(0);
+    if digits == 0 {
+        return None;
+    }
+    s[..digits].parse().ok().map(|n| (n, &s[digits..]))
+}
+
+/// The newest `data-patch/<version>/` beside a data folder, by version name, if there is one.
+fn latest_patch_dir(data: &Path) -> Option<PathBuf> {
+    let dir = data.parent()?.join("data-patch");
+    let mut versions: Vec<PathBuf> = std::fs::read_dir(&dir)
+        .ok()?
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.is_dir())
+        .collect();
+    versions.sort();
+    versions.into_iter().next_back()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -554,5 +752,175 @@ mod tests {
         let names: Vec<(&str, u32)> = res.entries().iter().map(|e| (e.name.as_str(), e.size)).collect();
         assert_eq!(names, [("tracks\\free09\\free09.toy", 5), ("tracks\\free09\\free09.scn", 24)], "in its place, its new size");
         assert!(res.with_member("free09.trn", Vec::new()).is_err(), "no member to swap");
+    }
+
+    fn scratch(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("openmx-disc-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    /// A folder of extracted members with a manifest, in PSR order.
+    fn folder_fixture(name: &str, members: &[(&str, &[u8])]) -> PathBuf {
+        let root = scratch(name).join("data");
+        for (path, bytes) in members {
+            let p = root.join(path.replace('\\', "/"));
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, bytes).unwrap();
+        }
+        let files: Vec<String> = members
+            .iter()
+            .map(|(p, b)| format!("{{\"path\": \"{}\", \"size\": {}}}", p.replace('\\', "/"), b.len()))
+            .collect();
+        let manifest = format!("{{\"package\": \"test\", \"serial\": \"SLUS-20767\", \"files\": [{}]}}", files.join(", "));
+        std::fs::write(root.join(MANIFEST), manifest).unwrap();
+        root
+    }
+
+    /// A `MX.PSR` holding `members`, directory first, each member on its own sector.
+    fn psr_bytes(members: &[(&str, &[u8])]) -> Vec<u8> {
+        let dir_len: usize = members.iter().map(|(n, _)| 12 + n.len()).sum();
+        let mut sector = ((0x18 + dir_len) as u64 + 2047) / 2048;
+        let mut sectors = Vec::new();
+        for (_, bytes) in members {
+            sectors.push(sector);
+            sector += (bytes.len() as u64 + 2047) / 2048;
+        }
+        let mut out = Vec::new();
+        out.extend_from_slice(&2u32.to_le_bytes());
+        out.extend_from_slice(&(members.len() as u32).to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&(dir_len as u32).to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        for ((name, bytes), s) in members.iter().zip(&sectors) {
+            out.extend_from_slice(&(name.len() as u32).to_le_bytes());
+            out.extend_from_slice(name.as_bytes());
+            out.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
+            out.extend_from_slice(&(*s as u32).to_le_bytes());
+        }
+        for ((_, bytes), s) in members.iter().zip(&sectors) {
+            let at = (*s * 2048) as usize;
+            if out.len() < at {
+                out.resize(at, 0);
+            }
+            out.extend_from_slice(bytes);
+        }
+        out
+    }
+
+    /// A minimal ISO 9660 image holding `psr` as `MX.PSR;1` in its root directory.
+    fn iso_bytes(psr: &[u8]) -> Vec<u8> {
+        let psr_sector = 20u64;
+        let mut iso = vec![0u8; (psr_sector * 2048) as usize];
+        let pvd = &mut iso[(16 * 2048) as usize..(17 * 2048) as usize];
+        pvd[0] = 1;
+        pvd[1..6].copy_from_slice(b"CD001");
+        pvd[6] = 1;
+        let root = &mut pvd[156..156 + 34];
+        root[0] = 34;
+        root[2..6].copy_from_slice(&17u32.to_le_bytes());
+        root[6..10].copy_from_slice(&17u32.to_be_bytes());
+        root[10..14].copy_from_slice(&2048u32.to_le_bytes());
+        root[14..18].copy_from_slice(&2048u32.to_be_bytes());
+        root[32] = 1;
+        let dir = &mut iso[(17 * 2048) as usize..(18 * 2048) as usize];
+        dir[0] = 42;
+        dir[2..6].copy_from_slice(&(psr_sector as u32).to_le_bytes());
+        dir[6..10].copy_from_slice(&(psr_sector as u32).to_be_bytes());
+        dir[10..14].copy_from_slice(&(psr.len() as u32).to_le_bytes());
+        dir[14..18].copy_from_slice(&(psr.len() as u32).to_be_bytes());
+        dir[32] = 8;
+        dir[33..41].copy_from_slice(b"MX.PSR;1");
+        iso.extend_from_slice(psr);
+        iso
+    }
+
+    #[test]
+    fn a_folder_reads_members_in_manifest_order_whatever_the_case() {
+        let members: &[(&str, &[u8])] = &[
+            ("Tracks\\sx01.res", b"track one"),
+            ("Aud\\audio.res", b"sound sound sound"),
+            ("appstart.res", b"menu"),
+        ];
+        let root = folder_fixture("folder", members);
+        let mut disc = Disc::open_folder(&root).unwrap();
+        let names: Vec<(&str, u32)> = disc.entries().iter().map(|e| (e.name.as_str(), e.size)).collect();
+        assert_eq!(names, [("Tracks\\sx01.res", 9), ("Aud\\audio.res", 17), ("appstart.res", 4)]);
+        assert_eq!(disc.member("tracks/sx01.res").unwrap(), b"track one");
+        assert_eq!(disc.member("TRACKS\\SX01.RES").unwrap(), b"track one");
+        assert_eq!(disc.member_part("Aud\\audio.res", 6, 5).unwrap(), b"sound");
+        assert_eq!(disc.member_part("aud/audio.res", 0, 99).unwrap(), b"sound sound sound", "short at the end");
+        assert!(disc.member("nope.res").is_err());
+        assert!(disc.member_part("appstart.res", 4, 1).is_err(), "past the end");
+        let _ = std::fs::remove_dir_all(root.parent().unwrap());
+    }
+
+    #[test]
+    fn a_folder_and_an_iso_agree_member_for_member() {
+        let members: &[(&str, &[u8])] = &[
+            ("Tracks\\sx01.res", b"track one"),
+            ("Aud\\audio.res", &[7u8; 5000]),
+            ("appstart.res", b"menu"),
+        ];
+        let psr = psr_bytes(members);
+        let dir = scratch("iso-equiv");
+        let iso_path = dir.join("game.iso");
+        std::fs::write(&iso_path, iso_bytes(&psr)).unwrap();
+        let folder = folder_fixture("folder-equiv", members);
+        let mut from_iso = Disc::open(&iso_path).unwrap();
+        let mut from_folder = Disc::open_folder(&folder).unwrap();
+        let names = |d: &Disc| d.entries().iter().map(|e| (e.name.clone(), e.size)).collect::<Vec<_>>();
+        assert_eq!(names(&from_iso), names(&from_folder), "same members, same order, same sizes");
+        for (name, bytes) in members {
+            assert_eq!(from_iso.member(name).unwrap(), from_folder.member(name).unwrap(), "{name}");
+            assert_eq!(from_folder.member(name).unwrap(), *bytes);
+            assert_eq!(
+                from_iso.member_part(name, 1, 4).unwrap(),
+                from_folder.member_part(name, 1, 4).unwrap(),
+                "{name} part"
+            );
+        }
+        let _ = std::fs::remove_dir_all(dir);
+        let _ = std::fs::remove_dir_all(folder.parent().unwrap());
+    }
+
+    #[test]
+    fn a_patch_shadows_its_members_and_nothing_else() {
+        let members: &[(&str, &[u8])] = &[("Tracks\\sx01.res", b"old track"), ("appstart.res", b"menu")];
+        let root = folder_fixture("patch", members);
+        let patch = root.parent().unwrap().join("data-patch").join("v1");
+        let p = patch.join("Tracks/sx01.res");
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, b"new track").unwrap();
+        let mut disc = Disc::open_folder_patched(&root, Some(patch)).unwrap();
+        assert_eq!(disc.member("tracks/sx01.res").unwrap(), b"new track");
+        assert_eq!(disc.member_part("tracks/sx01.res", 4, 5).unwrap(), b"track");
+        assert_eq!(disc.member("appstart.res").unwrap(), b"menu");
+        let _ = std::fs::remove_dir_all(root.parent().unwrap());
+    }
+
+    #[test]
+    fn a_manifest_with_two_names_differing_only_in_case_is_refused() {
+        let root = scratch("case").join("data");
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("a.txt"), b"a").unwrap();
+        std::fs::write(root.join("A.txt"), b"A").unwrap();
+        std::fs::write(
+            root.join(MANIFEST),
+            "{\"files\": [{\"path\": \"a.txt\", \"size\": 1}, {\"path\": \"A.txt\", \"size\": 1}]}",
+        )
+        .unwrap();
+        assert!(Disc::open_folder(&root).is_err());
+        let _ = std::fs::remove_dir_all(root.parent().unwrap());
+    }
+
+    #[test]
+    fn a_folder_without_a_manifest_is_refused() {
+        let root = scratch("nomanifest").join("data");
+        std::fs::create_dir_all(&root).unwrap();
+        assert!(Disc::open_folder(&root).is_err());
+        let _ = std::fs::remove_dir_all(root.parent().unwrap());
     }
 }
