@@ -93,7 +93,7 @@ const LINES_KEPT: usize = 4096;
 /// The characters the atlas holds: printable ASCII, and the few others the menus say, where the
 /// fonts have them.
 fn charset() -> impl Iterator<Item = char> + Clone {
-    (' '..='~').chain(['·', '°', '…', '–', '—', '×', '✓'])
+    (' '..='~').chain('\u{a0}'..='\u{ff}').chain(['·', '°', '…', '–', '—', '×', '✓'])
 }
 
 /// The type, made once a process.

@@ -280,8 +280,8 @@ pub fn next_path(dir: &std::path::Path) -> std::path::PathBuf {
 pub fn save(dir: &std::path::Path, width: usize, height: usize, rgb: &[u8]) -> String {
     let wrote = std::fs::create_dir_all(dir).map_err(|e| e.to_string()).map(|()| next_path(dir));
     match wrote.and_then(|path| game_render::png::write_rgb(&path, width, height, rgb).map(|()| path)) {
-        Ok(path) => format!("Photo saved: {}", path.display()),
-        Err(e) => format!("Photo not saved: {e}"),
+        Ok(path) => format!("Foto salva: {}", path.display()),
+        Err(e) => format!("Foto não salva: {e}"),
     }
 }
 

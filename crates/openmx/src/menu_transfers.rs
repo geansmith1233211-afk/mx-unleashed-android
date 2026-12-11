@@ -14,12 +14,12 @@
 use super::*;
 
 /// The popup's two rows, and the Play rows' ask's.
-pub const RELOAD_ROWS: [&str; 2] = ["Reload", "Later"];
-pub const PLAY_ROWS: [&str; 2] = ["Reload now", "Play without them"];
+pub const RELOAD_ROWS: [&str; 2] = ["Recarregar", "Depois"];
+pub const PLAY_ROWS: [&str; 2] = ["Recarregar agora", "Jogar sem eles"];
 /// What the popup asks.
-pub const RELOAD_ASK: &str = "Load the new mods?";
+pub const RELOAD_ASK: &str = "Carregar os novos mods?";
 /// What a store card's bar says while it waits its turn (`modstore::Store::install`'s line too).
-const WAITING: &str = "Waiting";
+const WAITING: &str = "Aguardando";
 
 /// The batches and the reload's state, kept in [`Shop`].
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -105,7 +105,7 @@ impl Shop {
         let done = all - flight.len();
         let share: f32 = flight.iter().filter_map(|&i| bar(i).map(|b| b.0.clamp(0.0, 1.0))).sum();
         let now = &self.cards[going.first().copied().unwrap_or(first)].name;
-        Some(Strip { verb: "Downloading", now: named(now, going.len()), done, going: going.len(), all, share: (done as f32 + share) / all.max(1) as f32 })
+        Some(Strip { verb: "Baixando", now: named(now, going.len()), done, going: going.len(), all, share: (done as f32 + share) / all.max(1) as f32 })
     }
 
     /// The uploads' strip, while any is queued or going: one going counts half done (packed or
@@ -120,9 +120,9 @@ impl Shop {
         let now = match going.last() {
             Some(&i) => named(&self.locals[i].name, going.len()),
             None if flight.len() == 1 => self.locals[first].name.clone(),
-            None => "waiting its turn".into(),
+            None => "aguardando a vez".into(),
         };
-        Some(Strip { verb: "Uploading", now, done, going: going.len(), all, share: (done as f32 + 0.5 * going.len() as f32) / all.max(1) as f32 })
+        Some(Strip { verb: "Enviando", now, done, going: going.len(), all, share: (done as f32 + 0.5 * going.len() as f32) / all.max(1) as f32 })
     }
 
     /// Both directions' strips, downloads first: the pill's.
@@ -209,7 +209,7 @@ impl Menu {
     fn reload_mods(&mut self) {
         self.store.asks.push(StoreAsk::Reload);
         self.mods_reloaded();
-        self.note = Some("Mods reloaded".into());
+        self.note = Some("Mods recarregados".into());
     }
 
     /// The main menu's Free Ride, Local Game or Online (`row`) with new mods waiting and nothing
@@ -287,13 +287,13 @@ impl Menu {
                     ..Card::default()
                 };
                 self.store.cards.extend([
-                    card("sample/nat01", "Nat 01", Some((0.4, "Downloading 12 / 30 MB"))),
-                    card("sample/nat02", "Nat 02", Some((0.0, "Waiting to download Nat 02"))),
-                    card("sample/sx03", "SX 03", Some((0.0, "Waiting to download SX 03"))),
+                    card("sample/nat01", "Nat 01", Some((0.4, "Baixando 12 / 30 MB"))),
+                    card("sample/nat02", "Nat 02", Some((0.0, "Aguardando para baixar Nat 02"))),
+                    card("sample/sx03", "SX 03", Some((0.0, "Aguardando para baixar SX 03"))),
                 ]);
                 self.store.t.all = 5;
-                let up = |id: &str, line: &str| Upload { id: id.into(), name: id.into(), kind: "Tracks".into(), status: Some((Phase::Busy, line.into())) };
-                self.store.locals.extend([up("my_track", "Packing my_track"), up("my_tricks", "Waiting to upload")]);
+                let up = |id: &str, line: &str| Upload { id: id.into(), name: id.into(), kind: "Pistas".into(), status: Some((Phase::Busy, line.into())) };
+                self.store.locals.extend([up("my_track", "Compactando my_track"), up("my_tricks", "Aguardando para enviar")]);
                 self.store.t.up_all = 3;
             }
         }
@@ -313,13 +313,13 @@ mod tests {
             if !m.store.cards.iter().any(|c| c.key == *k) {
                 m.store.cards.push(card(k));
             }
-            m.store.cards.iter_mut().find(|c| c.key == *k).unwrap().progress = Some((0.0, "Waiting to download".into()));
+            m.store.cards.iter_mut().find(|c| c.key == *k).unwrap().progress = Some((0.0, "Aguardando para baixar".into()));
         }
         m.store.queued(keys.len());
     }
 
     fn going(m: &mut Menu, key: &str, share: f32) {
-        m.store.cards.iter_mut().find(|c| c.key == key).unwrap().progress = Some((share, "Downloading 1 / 2 MB".into()));
+        m.store.cards.iter_mut().find(|c| c.key == key).unwrap().progress = Some((share, "Baixando 1 / 2 MB".into()));
     }
 
     #[test]
@@ -329,15 +329,15 @@ mod tests {
         ask(&mut m, &["x", "y", "z"]);
         going(&mut m, "x", 0.5);
         let s = &m.store.strips()[0];
-        assert_eq!((s.line().as_str(), s.done, s.all), ("Downloading 1/3: X", 0, 3));
+        assert_eq!((s.line().as_str(), s.done, s.all), ("Baixando 1/3: X", 0, 3));
         assert!((s.share - 0.5 / 3.0).abs() < 1e-6, "{}", s.share);
         m.store_installed("x", true);
         going(&mut m, "y", 0.0);
         let s = &m.store.strips()[0];
-        assert_eq!(s.line(), "Downloading 2/3: Y");
+        assert_eq!(s.line(), "Baixando 2/3: Y");
         // side by side
         going(&mut m, "z", 0.1);
-        assert_eq!(m.store.strips()[0].line(), "Downloading 2-3/3: Y +1");
+        assert_eq!(m.store.strips()[0].line(), "Baixando 2-3/3: Y +1");
         // one more asked mid-batch joins it
         ask(&mut m, &["w"]);
         assert_eq!(m.store.strips()[0].all, 4);
@@ -347,20 +347,20 @@ mod tests {
         assert!(m.store.strips().is_empty() && m.store.idle());
         // the next batch counts from its own start
         ask(&mut m, &["v"]);
-        assert_eq!(m.store.strips()[0].line(), "Downloading 1/1: V");
+        assert_eq!(m.store.strips()[0].line(), "Baixando 1/1: V");
     }
 
     #[test]
     fn an_upload_batch_counts_down() {
         let mut m = Menu::new(Settings::default(), Controls::default());
-        let up = |id: &str, line: &str| Upload { id: id.into(), name: id.into(), kind: "Tracks".into(), status: Some((Phase::Busy, line.into())) };
-        m.store.locals = vec![up("a", "Packing a"), up("b", "Waiting to upload")];
+        let up = |id: &str, line: &str| Upload { id: id.into(), name: id.into(), kind: "Pistas".into(), status: Some((Phase::Busy, line.into())) };
+        m.store.locals = vec![up("a", "Compactando a"), up("b", "Aguardando para enviar")];
         m.store.up_queued(2);
         let s = &m.store.strips()[0];
-        assert_eq!((s.line().as_str(), s.share), ("Uploading 1/2: a", 0.25));
-        m.store.locals[0].status = Some((Phase::Done, "Uploaded a".into()));
-        m.store.locals[1].status = Some((Phase::Busy, "Packing b".into()));
-        assert_eq!(m.store.strips()[0].line(), "Uploading 2/2: b");
+        assert_eq!((s.line().as_str(), s.share), ("Enviando 1/2: a", 0.25));
+        m.store.locals[0].status = Some((Phase::Done, "Enviado a".into()));
+        m.store.locals[1].status = Some((Phase::Busy, "Compactando b".into()));
+        assert_eq!(m.store.strips()[0].line(), "Enviando 2/2: b");
         m.store.locals[1].status = Some((Phase::Failed, "no".into()));
         assert!(m.store.strips().is_empty());
     }

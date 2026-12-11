@@ -243,11 +243,11 @@ pub fn missed(code: &str, last: Result<Option<i64>, String>) -> String {
     match last {
         Ok(Some(seq)) => {
             let m = unix_micros().saturating_sub(seq) / 60_000_000;
-            let ago = if m < 2 { "about a minute".into() } else if m < 120 { format!("{m} minutes") } else { "hours".into() };
-            format!("The lobby {code} stopped answering {ago} ago: the host left it. Ask for the code their lobby shows now.")
+            let ago = if m < 2 { "cerca de um minuto".into() } else if m < 120 { format!("{m} minutos") } else { "horas".into() };
+            format!("O lobby {code} parou de responder há {ago}: o anfitrião saiu. Peça o código que o lobby dele mostra agora.")
         }
-        Ok(None) => format!("No open lobby has the code {code}: check it against the host's screen."),
-        Err(e) => format!("Couldn't look up {code}: {e}."),
+        Ok(None) => format!("Nenhum lobby aberto tem o código {code}: confira com a tela do anfitrião."),
+        Err(e) => format!("Não deu para procurar {code}: {e}."),
     }
 }
 
@@ -269,7 +269,7 @@ mod tests {
         assert!(is_short(&new_short()));
         assert_ne!(code_key("AAAA").public(), code_key("AAAB").public());
         assert!(fresh(unix_micros() - 140_000_000) && !fresh(unix_micros() - 160_000_000));
-        assert!(missed("K7QX", Ok(None)).starts_with("No open lobby has the code K7QX"));
-        assert!(missed("K7QX", Ok(Some(unix_micros() - 5 * 60_000_000))).contains("5 minutes ago"));
+        assert!(missed("K7QX", Ok(None)).starts_with("Nenhum lobby aberto tem o código K7QX"));
+        assert!(missed("K7QX", Ok(Some(unix_micros() - 5 * 60_000_000))).contains("há 5 minutos"));
     }
 }

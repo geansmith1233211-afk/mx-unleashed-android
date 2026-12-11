@@ -1,6 +1,6 @@
 {
   "id": "world_mxu_nat",
-  "name": "MX Unleashed: every national",
+  "name": "MX Unleashed: todas as nacionais",
   "wrap": "xz",
   "tiles": [
     "mxu_nat01", "mxu_nat02", "mxu_nat03", "mxu_nat04", "mxu_nat05", "mxu_nat06", "mxu_nat07",

@@ -781,7 +781,7 @@ impl Online {
         // its pack has gone: every machine's switch takes the ride's own plane on it now.
         for o in self.fliers.offer.iter_mut().filter(|o| o.open()) {
             if self.fliers.templates.iter().any(|t| t.byte == o.byte && t.closed) {
-                o.why = "Closed when a machine without its pack joined the ride".to_string();
+                o.why = "Fechado quando uma máquina sem o pacote entrou na partida".to_string();
             }
         }
         self.fliers.closed = self.fliers.templates.iter().filter(|t| t.closed).count();
@@ -1051,7 +1051,7 @@ impl Online {
                             kept.push(e);
                         }
                         Event::Room(ref r) if !r.riding => {
-                            end.get_or_insert_with(|| "the host ended the ride".to_string());
+                            end.get_or_insert_with(|| "o anfitrião encerrou a partida".to_string());
                             kept.push(e);
                         }
                         // a peer into the opened ride: the session takes it on once it hears it

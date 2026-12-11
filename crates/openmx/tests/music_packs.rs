@@ -194,7 +194,7 @@ fn levels() -> audio::Levels {
 }
 
 fn audio_tab() -> usize {
-    menu::SETTINGS_TABS.iter().position(|t| *t == "Audio").unwrap()
+    menu::SETTINGS_TABS.iter().position(|t| *t == "Áudio").unwrap()
 }
 
 #[test]
@@ -232,7 +232,7 @@ fn the_settings_choose_which_games_music_plays() {
     music.set_source(Arc::new(audio::FolderMusic::scan(&own)));
     let games = music.games();
     let named: Vec<(&str, usize)> = games.iter().map(|g| (g.name.as_str(), g.songs)).collect();
-    assert_eq!(named, [("MX Unleashed", 1), ("MX vs. ATV Unleashed", 1), ("MX vs. ATV Untamed", 1), ("Music Folder", 1)]);
+    assert_eq!(named, [("MX Unleashed", 1), ("MX vs. ATV Unleashed", 1), ("MX vs. ATV Untamed", 1), ("Pasta de Músicas", 1)]);
     assert_eq!(ids(&music.tracks()), ["disc:breakdown", "mod:mxvatv_music/a", "mod:untamed_music/b", "folder:mine.wav"], "the folder's songs after the packs'");
     let mut m = Menu::new(Settings::default(), Controls::default());
     m.music_games = games.iter().map(|g| menu::MusicGame { key: g.key.clone(), pack: g.pack, name: g.name.clone(), songs: g.songs }).collect();
@@ -240,20 +240,20 @@ fn the_settings_choose_which_games_music_plays() {
     m.open_tab(Screen::Settings, audio_tab());
     let row = |m: &Menu, key: Key| m.page().into_iter().find(|r| r.key == key).unwrap();
     let page = m.page();
-    let from = page.iter().position(|r| r.label == "Songs From").unwrap();
+    let from = page.iter().position(|r| r.label == "Músicas de").unwrap();
     let keys: Vec<Key> = page[from + 1..from + 7].iter().map(|r| r.key).collect();
     assert_eq!(keys, [Key::MusicGame(0), Key::MusicGame(1), Key::MusicGame(2), Key::MusicGame(3), Key::Heading, Key::MusicPlays]);
-    assert_eq!(row(&m, Key::MusicGame(0)).label, "MX Unleashed \u{b7} 1 song");
-    assert_eq!(row(&m, Key::MusicGame(2)).label, "MX vs. ATV Untamed \u{b7} 1 song");
-    assert!((0..4).all(|i| row(&m, Key::MusicGame(i)).value == "On"));
+    assert_eq!(row(&m, Key::MusicGame(0)).label, "MX Unleashed \u{b7} 1 música");
+    assert_eq!(row(&m, Key::MusicGame(2)).label, "MX vs. ATV Untamed \u{b7} 1 música");
+    assert!((0..4).all(|i| row(&m, Key::MusicGame(i)).value == "Ligado"));
     assert!(page.iter().all(|r| r.label != "Music From" && r.value != "A Mix"), "no Music From row any more");
     // The Song row's list under game headings: a heading line naming each game over its first song (P317a).
     let song = row(&m, Key::Song);
-    assert_eq!(song.heads, ["MX Unleashed", "MX vs. ATV Unleashed", "MX vs. ATV Untamed", "Music Folder"]);
+    assert_eq!(song.heads, ["MX Unleashed", "MX vs. ATV Unleashed", "MX vs. ATV Untamed", "Pasta de Músicas"]);
     assert_eq!(song.choices[0], "Breakdown - Disc Band", "the heading names the game, not the song");
     // Open on One Song, the list's headings are lines the cursor and a click pass by.
     m.settings.music = "disc:breakdown".into();
-    m.point_at_row("Song");
+    m.point_at_row("Faixa");
     m.open_list();
     let size = (1280, 720);
     let at = m.cursor(Screen::Settings);
@@ -307,9 +307,9 @@ fn the_settings_choose_which_games_music_plays() {
     press(&mut m, Key::MusicGame(1));
     assert!(m.no_music_games());
     let plays = row(&m, Key::MusicPlays);
-    assert_eq!(plays.value, "Off");
-    assert!(plays.off.as_deref().unwrap().contains("the music is off"));
-    assert_eq!(row(&m, Key::SkipSong).off.as_deref(), Some("The music is off"));
+    assert_eq!(plays.value, "Desligado");
+    assert!(plays.off.as_deref().unwrap().contains("a música está desligada"));
+    assert_eq!(row(&m, Key::SkipSong).off.as_deref(), Some("A música está desligada"));
     hear(&mut music, &m);
     assert!(music.tracks().is_empty());
     music.next();
@@ -327,7 +327,7 @@ fn the_settings_choose_which_games_music_plays() {
 
     // The mods folder off dims the packs' rows, and leaves the disc's and the folder's.
     m.settings.mods = false;
-    assert_eq!(row(&m, Key::MusicGame(1)).off.as_deref(), Some("The mods folder is off"));
+    assert_eq!(row(&m, Key::MusicGame(1)).off.as_deref(), Some("A pasta de mods está desligada"));
     assert_eq!(row(&m, Key::MusicGame(0)).off, None);
 
     // No songs listed yet: no Songs From.

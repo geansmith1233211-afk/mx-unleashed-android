@@ -383,7 +383,7 @@ fn the_index_is_read_only_where_it_is_current() {
 fn report_prefills_the_id() {
     let z = zip(&track("a_track", b"x"));
     let url = report_url(&entry(meta("a_track", Kind::Track, &z), "refs/pr/3", None));
-    assert!(url.starts_with("https://huggingface.co/datasets/FIZL0/openmx-mods/discussions/new?title=Report%3A%20Test%20a_track%20%28a_track%29&description=Mod%20id%3A%20a_track%0A"), "{url}");
+    assert!(url.starts_with("https://huggingface.co/datasets/FIZL0/openmx-mods/discussions/new?title=Den%C3%BAncia%3A%20Test%20a_track%20%28a_track%29&description=ID%20do%20mod%3A%20a_track%0A"), "{url}");
 }
 
 // ---- a fake store on localhost ------------------------------------------------------------------
@@ -734,13 +734,13 @@ fn a_failed_meta_fails_the_listing() {
     s.list(true);
     let got = until(&s, |e| matches!(e, Event::Note(_)));
     assert!(got.contains(&Event::Listing(Ok(first.clone()))), "{got:?}");
-    assert!(got.iter().any(|e| matches!(e, Event::Note(n) if n.starts_with("Showing the last listing: can't reach the store"))), "{got:?}");
+    assert!(got.iter().any(|e| matches!(e, Event::Note(n) if n.starts_with("Mostrando a última listagem: não foi possível alcançar a loja"))), "{got:?}");
     let (dir2, mods2) = scratch("metafail-none");
     let s2 = Store::new(&fake.base, &dir2, &mods2);
     drop(2);
     s2.list(true);
     let got = until(&s2, |e| matches!(e, Event::Listing(_)));
-    assert!(got.iter().any(|e| matches!(e, Event::Listing(Err(m)) if m.starts_with("Can't read the mod store: "))), "{got:?}");
+    assert!(got.iter().any(|e| matches!(e, Event::Listing(Err(m)) if m.starts_with("Não foi possível ler a loja de mods: "))), "{got:?}");
 
     fake.set(&b, 404, b"{}".to_vec());
     assert_eq!(ids(&listing(&s, true)), ["meta_a"]);
@@ -847,7 +847,7 @@ fn png_of(r: u8) -> Vec<u8> {
 /// PNG, refused and leaving nothing.
 #[test]
 fn a_texture_pack_round_trips() {
-    assert_eq!((Kind::Textures.word(), Kind::Textures.folder(), Kind::Textures.tab().map(|t| TABS[t])), ("textures", Some("textures"), Some("Texture Packs")));
+    assert_eq!((Kind::Textures.word(), Kind::Textures.folder(), Kind::Textures.tab().map(|t| TABS[t])), ("textures", Some("textures"), Some("Pacotes de Texturas")));
     let fake = Fake::start();
     let (dir, mods) = scratch("textures");
     let (a, b) = ("00000000000000aa", "0123456789abcdef");
@@ -923,7 +923,7 @@ fn psg() -> Vec<u8> {
 /// and leaving nothing.
 #[test]
 fn a_machine_pack_round_trips() {
-    assert_eq!((Kind::Machine.word(), Kind::Machine.folder(), Kind::Machine.tab().map(|t| TABS[t])), ("machine", Some("machines"), Some("Machines")));
+    assert_eq!((Kind::Machine.word(), Kind::Machine.folder(), Kind::Machine.tab().map(|t| TABS[t])), ("machine", Some("machines"), Some("Máquinas")));
     let fake = Fake::start();
     let (dir, mods) = scratch("machines");
     let pack = zip(&machine("my_fliers", ""));
@@ -1022,7 +1022,7 @@ fn a_machine_pack_round_trips() {
 /// `mods/handling/<id>/`, listed for its bike, removed; one with no bike file refused.
 #[test]
 fn a_handling_mod_round_trips() {
-    assert_eq!((Kind::Handling.word(), Kind::Handling.folder(), Kind::Handling.tab().map(|t| TABS[t])), ("handling", Some("handling"), Some("Handling")));
+    assert_eq!((Kind::Handling.word(), Kind::Handling.folder(), Kind::Handling.tab().map(|t| TABS[t])), ("handling", Some("handling"), Some("Comportamento")));
     let fake = Fake::start();
     let (dir, mods) = scratch("handling");
     let saved = crate::phy_editor::Editor::new("Bike\\Race125P.phy", b"[Engine]\r\n").save(&dir.join("made"), "Moon").unwrap();
@@ -1071,7 +1071,7 @@ fn a_world_mod_json_of_500_kb_is_taken_and_over_1_mib_is_not() {
     let huge = world_json(id, 11_500);
     assert!(huge.len() as u64 > MAX_MOD_JSON, "{}", huge.len());
     let z = zip(&[put("mod.json", &huge), put("terrain/t00000.trn", b"trn")]);
-    assert_eq!(unpack(&z, &meta(id, Kind::World, &z)).unwrap_err(), "`mod.json` is too big");
+    assert_eq!(unpack(&z, &meta(id, Kind::World, &z)).unwrap_err(), "`mod.json` é grande demais");
 }
 
 /// MD68: the store's `meta.json` keeps its 64 KiB cap: one padded past it is not listed, one padded
@@ -1123,7 +1123,7 @@ fn a_cut_download_carries_on_from_where_it_stopped() {
     s.install(&e);
     let got = until(&s, |ev| matches!(ev, Event::Installed(..)));
     assert!(got.iter().any(|ev| matches!(ev, Event::Installed(_, Ok(_)))), "{got:?}");
-    assert_eq!(got.iter().filter(|ev| matches!(ev, Event::Progress(_, _, l) if l.contains("carrying on from"))).count(), 2, "{got:?}");
+    assert_eq!(got.iter().filter(|ev| matches!(ev, Event::Progress(_, _, l) if l.contains("continuando de"))).count(), 2, "{got:?}");
     assert_eq!(ranges(), [None, Some(1000), Some(2000)], "the first try asks no Range (B242)");
     assert_eq!(std::fs::read(mods.join("tracks/big_track/big.dat")).unwrap(), files[3].data);
     assert_eq!(partials(), Vec::<String>::new());
@@ -1133,7 +1133,7 @@ fn a_cut_download_carries_on_from_where_it_stopped() {
     until(&s, |ev| matches!(ev, Event::Removed(..)));
     fake.routes.lock().unwrap().cuts = vec![500, 500, 500];
     let why = install(&s, &e).unwrap_err();
-    assert!(why.contains("3 times: Install again to carry on"), "{why}");
+    assert!(why.contains("3 vezes: instale de novo para continuar"), "{why}");
     let kept = partials();
     assert_eq!(kept.len(), 1, "{kept:?}");
     assert_eq!(std::fs::metadata(mods.join(&kept[0])).unwrap().len(), 1500);

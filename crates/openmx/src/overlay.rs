@@ -284,7 +284,7 @@ pub fn stunt_points(points: f32, tricks: usize) -> String {
 /// The line a landed chain of two or more holds over its banked points (P68): `%d %s` of the
 /// chain's length and "Stunt Combo Total".
 pub fn combo_total(tricks: usize) -> String {
-    format!("{tricks} Stunt Combo Total")
+    format!("Total do combo de {tricks} manobras")
 }
 
 /// The Stunt movie as it stands (P68): its two lines, the whole movie's scale and alpha (its play
@@ -894,7 +894,7 @@ const OFFER_BUTTON: (f32, f32) = (278.0, 395.0);
 const OFFER_BUTTON_SIZE: f32 = 16.0;
 /// The nav buttons' 64-pixel canvas over the button inked in its middle.
 const NAV_CANVAS: f32 = 4.0;
-const OFFER_ANSWER: &str = "Accept";
+const OFFER_ANSWER: &str = "Aceitar";
 const OFFER_ANSWER_AT: (f32, f32) = (299.0, 395.0);
 /// and the text's grey, both lines' and the word's: 198 at its brightest.
 const OFFER_TEXT: [u8; 4] = [200, 200, 200, 255];
@@ -1061,14 +1061,14 @@ impl Art {
         pen.corner = Corner::TopLeft;
         let (x, y, w, h) = SCORE_BAR;
         pen.capsule((x, y, w, h), [0, 0, 0, SCORE_LABEL_SHADE], SCORE_LABEL_END, [0, 0, 0, SCORE_SHADE]);
-        pen.text((&self.label, LABEL), "SCORE", SCORE_LABEL.0, SCORE_LABEL.1, false, SCORE_COLOUR);
+        pen.text((&self.label, LABEL), "PONTOS", SCORE_LABEL.0, SCORE_LABEL.1, false, SCORE_COLOUR);
         let score = score_text(gauges.score);
         pen.text((&self.small, SMALL), &score, SCORE_TEXT.0, SCORE_TEXT.1, false, SCORE_COLOUR);
         drawn.score = score;
         // A modified ride says so under the score, in the label's face: the original has no such
         // thing, so where it goes is the port's.
         if gauges.modified {
-            pen.text((&self.label, LABEL), "MODIFIED", SCORE_LABEL.0, SCORE_LABEL.1 + MODIFIED_DROP, false, SCORE_COLOUR);
+            pen.text((&self.label, LABEL), "MODIFICADO", SCORE_LABEL.0, SCORE_LABEL.1 + MODIFIED_DROP, false, SCORE_COLOUR);
             drawn.modified = true;
         }
         if let Some(tag) = self.tags.get(v).map(Tag::text).filter(|t| !t.is_empty()) {

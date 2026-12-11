@@ -155,7 +155,7 @@ fn the_pop_up_offers_as_the_originals_trigger_does() {
     assert_eq!(Answer::default().take(true, false, Some(Machine::Monster)), Some(Kind::Monster));
     // And the plane is not offered to its own pilot.
     assert_eq!(vehicle::offer(&bays, Kind::Biplane, at(100.0, 0.0, 10.0), 0.0, false), None);
-    assert_eq!(vehicle::offer_text(Machine::Biplane), "Would you like to switch to the Biplane?");
+    assert_eq!(vehicle::offer_text(Machine::Biplane), "Quer trocar para o Biplano?");
 }
 
 /// Circle answers the pop-up on the frame it goes down: one press, one switch, and the switch is

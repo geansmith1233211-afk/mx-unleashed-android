@@ -43,12 +43,12 @@ pub const STAMP: &str = "store.json";
 const INSTALLED: &str = "mods-store-installed.json";
 
 /// M116: what a 429 or 5xx from the store says.
-pub const BUSY: &str = "The mod store is busy, try again in a minute.";
+pub const BUSY: &str = "A loja de mods está ocupada, tente de novo em um minuto.";
 
 /// P241: what the browser says of a world, which it lists and does not download: its mods folder is
 /// not read by its Free Ride yet, and a world is hundreds of MB.
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-pub const WEB_WORLDS: &str = "Worlds ride in the desktop and iPhone games; the browser can't ride one yet, so it doesn't download it";
+pub const WEB_WORLDS: &str = "Mundos só rodam nos jogos de PC e iPhone; o navegador ainda não consegue rodar um, então não baixa.";
 
 /// B339: installs at once — fewer in the browser, which a phone runs.
 pub const PARALLEL: usize = if cfg!(target_arch = "wasm32") { 2 } else { 3 };
@@ -127,7 +127,7 @@ pub enum Kind {
 }
 
 /// Browse's tabs, by [`Kind::tab`].
-pub const TABS: [&str; 6] = ["Tracks", "Trick Packs", "Music", "Texture Packs", "Machines", "Handling"];
+pub const TABS: [&str; 6] = ["Pistas", "Pacotes de Manobras", "Música", "Pacotes de Texturas", "Máquinas", "Comportamento"];
 /// The kinds' folders under `mods/`, by [`Kind::folder`].
 pub const FOLDERS: [&str; 6] = ["tracks", "tricks", "music", "textures", "machines", "handling"];
 
@@ -433,8 +433,8 @@ fn query(s: &str) -> String {
 
 /// Report: a new Community discussion on the store, prefilled with the mod's id, author and rev.
 pub fn report_url(e: &Entry) -> String {
-    let title = format!("Report: {} ({})", e.meta.name, e.meta.id);
-    let body = format!("Mod id: {}\nAuthor: {}\nRevision: {}\nsha256: {}\n\nWhat is wrong with it:\n", e.meta.id, e.meta.author, e.rev, e.meta.sha256);
+    let title = format!("Denúncia: {} ({})", e.meta.name, e.meta.id);
+    let body = format!("ID do mod: {}\nAutor: {}\nRevisão: {}\nsha256: {}\n\nO que há de errado com ele:\n", e.meta.id, e.meta.author, e.rev, e.meta.sha256);
     format!("{HF}/datasets/{REPO}/discussions/new?title={}&description={}", query(&title), query(&body))
 }
 
@@ -455,11 +455,11 @@ pub fn plain(n: &str) -> bool {
 }
 
 fn u16_at(d: &[u8], at: usize) -> Result<usize, String> {
-    d.get(at..at + 2).map(|b| u16::from_le_bytes([b[0], b[1]]) as usize).ok_or_else(|| "the zip is cut short".into())
+    d.get(at..at + 2).map(|b| u16::from_le_bytes([b[0], b[1]]) as usize).ok_or_else(|| "o zip está cortado".into())
 }
 
 fn u32_at(d: &[u8], at: usize) -> Result<u32, String> {
-    d.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])).ok_or_else(|| "the zip is cut short".into())
+    d.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])).ok_or_else(|| "o zip está cortado".into())
 }
 
 fn crc32(d: &[u8]) -> u32 {
@@ -504,53 +504,53 @@ pub struct ZipDir {
 impl ZipDir {
     pub fn read(len: u64, read: &mut ReadAt) -> Result<ZipDir, String> {
         if len > MAX_ZIP {
-            return Err("the zip is too big".into());
+            return Err("o zip é grande demais".into());
         }
-        let mut at = |from: u64, n: usize| if from.checked_add(n as u64).is_some_and(|e| e <= len) { read(from, n) } else { Err("the zip is cut short".into()) };
+        let mut at = |from: u64, n: usize| if from.checked_add(n as u64).is_some_and(|e| e <= len) { read(from, n) } else { Err("o zip está cortado".into()) };
         // the end of central directory record: the last one, within its comment's 64 KB of the end
         let from = len.saturating_sub(22 + 0xffff);
         let tail = at(from, (len - from) as usize)?;
-        let end = (0..=tail.len().saturating_sub(22)).rev().find(|&i| tail[i..].starts_with(b"PK\x05\x06")).ok_or("not a zip file")?;
+        let end = (0..=tail.len().saturating_sub(22)).rev().find(|&i| tail[i..].starts_with(b"PK\x05\x06")).ok_or("não é um arquivo zip")?;
         let (n, size, dir_at) = (u16_at(&tail, end + 10)?, u32_at(&tail, end + 12)?, u32_at(&tail, end + 16)?);
         if u16_at(&tail, end + 4)? != 0 || u16_at(&tail, end + 6)? != 0 || u16_at(&tail, end + 8)? != n || n == 0xffff || dir_at == u32::MAX {
-            return Err("split and zip64 archives aren't taken".into());
+            return Err("arquivos divididos e zip64 não são aceitos".into());
         }
         if n > MAX_ENTRIES {
-            return Err(format!("more than {MAX_ENTRIES} files"));
+            return Err(format!("mais de {MAX_ENTRIES} arquivos"));
         }
         if size as usize > n * (46 + 3 * 0xffff) {
-            return Err("a damaged zip directory".into());
+            return Err("um diretório do zip danificado".into());
         }
         let dir = at(dir_at as u64, size as usize)?;
         let (mut i, mut seen, mut files) = (0, std::collections::HashSet::new(), Vec::new());
         for _ in 0..n {
             if u32_at(&dir, i)? != 0x0201_4b50 {
-                return Err("a damaged zip directory".into());
+                return Err("um diretório do zip danificado".into());
             }
             let (made, flags, method) = (u16_at(&dir, i + 4)?, u16_at(&dir, i + 8)?, u16_at(&dir, i + 10)?);
             let (crc, packed, size) = (u32_at(&dir, i + 16)?, u32_at(&dir, i + 20)?, u32_at(&dir, i + 24)?);
             let (nlen, xlen, clen) = (u16_at(&dir, i + 28)?, u16_at(&dir, i + 30)?, u16_at(&dir, i + 32)?);
             let (attrs, local) = (u32_at(&dir, i + 38)?, u32_at(&dir, i + 42)? as u64);
-            let raw = dir.get(i + 46..i + 46 + nlen).ok_or("the zip is cut short")?;
+            let raw = dir.get(i + 46..i + 46 + nlen).ok_or("o zip está cortado")?;
             i += 46 + nlen + xlen + clen;
-            let name = std::str::from_utf8(raw).map_err(|_| "a file name that isn't UTF-8")?;
+            let name = std::str::from_utf8(raw).map_err(|_| "um nome de arquivo que não é UTF-8")?;
             if !plain(name) {
-                return Err(format!("`{name}`: not a plain path inside the mod"));
+                return Err(format!("`{name}`: não é um caminho simples dentro do mod"));
             }
             // the Unix file type (made on Unix or macOS): plain files and folders only
             let kind = attrs >> 16 & 0o170000;
             if matches!(made >> 8, 3 | 19) && !matches!(kind, 0 | 0o100000 | 0o040000) {
-                return Err(format!("`{name}`: a link or special file"));
+                return Err(format!("`{name}`: um link ou arquivo especial"));
             }
             if !seen.insert(name.trim_end_matches('/').to_lowercase()) {
-                return Err(format!("`{name}` is in the zip twice"));
+                return Err(format!("`{name}` está no zip duas vezes"));
             }
             if flags & 1 != 0 {
-                return Err(format!("`{name}` is encrypted"));
+                return Err(format!("`{name}` está criptografado"));
             }
             if name.ends_with('/') || attrs & 0x10 != 0 || kind == 0o040000 {
                 if size != 0 {
-                    return Err(format!("`{name}`: a folder with data"));
+                    return Err(format!("`{name}`: uma pasta com dados"));
                 }
                 continue;
             }
@@ -560,13 +560,13 @@ impl ZipDir {
             }
             let ext = file.rsplit_once('.').map(|e| e.1.to_ascii_lowercase()).unwrap_or_default();
             if !EXTENSIONS.contains(&ext.as_str()) {
-                return Err(format!("`{name}`: a .{ext} file, and a mod is data only"));
+                return Err(format!("`{name}`: um arquivo .{ext}, e um mod é só dados"));
             }
             if !matches!(method, 0 | 8) {
-                return Err(format!("`{name}`: packed with a method other than stored or deflate"));
+                return Err(format!("`{name}`: compactado com um método que não é stored nem deflate"));
             }
             if packed as u64 + local > len {
-                return Err(format!("`{name}`: damaged in the zip"));
+                return Err(format!("`{name}`: danificado no zip"));
             }
             files.push(ZipFile { name: name.to_string(), method, crc, packed: packed as u64, size: size as u64, local, whole: name.to_string() });
         }
@@ -574,9 +574,9 @@ impl ZipDir {
         let top = if files.iter().any(|f| f.name == "mod.json") {
             String::new()
         } else {
-            let top = files.first().and_then(|f| f.name.split_once('/')).map(|t| format!("{}/", t.0)).ok_or("no mod.json in the zip")?;
+            let top = files.first().and_then(|f| f.name.split_once('/')).map(|t| format!("{}/", t.0)).ok_or("sem mod.json no zip")?;
             if !files.iter().all(|f| f.name.starts_with(&top)) || !files.iter().any(|f| f.name == format!("{top}mod.json")) {
-                return Err("no mod.json in the zip (at the top, or in the one folder everything is in)".into());
+                return Err("sem mod.json no zip (no topo, ou na única pasta onde está tudo)".into());
             }
             top
         };
@@ -584,7 +584,7 @@ impl ZipDir {
             f.name = f.name[top.len()..].to_string();
         }
         if files.iter().any(|f| f.name.eq_ignore_ascii_case(STAMP)) {
-            return Err(format!("`{STAMP}` is the store's own, and a mod cannot bring one"));
+            return Err(format!("`{STAMP}` é da própria loja, e um mod não pode trazer um"));
         }
         Ok(ZipDir { len, files })
     }
@@ -594,28 +594,28 @@ impl ZipDir {
         let name = &f.whole;
         let cap = cap.min(MAX_FILE);
         if f.size > cap || (f.method == 0 && f.packed > cap) {
-            return Err(format!("`{}` is too big", f.name));
+            return Err(format!("`{}` é grande demais", f.name));
         }
         let start = 30 + name.len() as u64;
         if f.local + start > self.len {
-            return Err(format!("`{}`: damaged in the zip", f.name));
+            return Err(format!("`{}`: danificado no zip", f.name));
         }
         let head = read(f.local, start as usize)?;
         if u32_at(&head, 0)? != 0x0403_4b50 || &head[30..] != name.as_bytes() {
-            return Err(format!("`{}`: damaged in the zip", f.name));
+            return Err(format!("`{}`: danificado no zip", f.name));
         }
         let from = f.local + start + u16_at(&head, 28)? as u64;
         if from + f.packed > self.len {
-            return Err(format!("`{}`: damaged in the zip", f.name));
+            return Err(format!("`{}`: danificado no zip", f.name));
         }
         let data = read(from, f.packed as usize)?;
         let bytes = match f.method {
             0 => data,
             // never more out than the directory says is in: a bomb stops at its own claim
-            _ => miniz_oxide::inflate::decompress_to_vec_with_limit(&data, f.size as usize).map_err(|_| format!("`{}`: damaged in the zip", f.name))?,
+            _ => miniz_oxide::inflate::decompress_to_vec_with_limit(&data, f.size as usize).map_err(|_| format!("`{}`: danificado no zip", f.name))?,
         };
         if bytes.len() as u64 != f.size || crc32(&bytes) != f.crc {
-            return Err(format!("`{}`: damaged in the zip", f.name));
+            return Err(format!("`{}`: danificado no zip", f.name));
         }
         Ok(bytes)
     }
@@ -634,26 +634,26 @@ impl ZipDir {
     /// Its `mod.json`, checked against what the store says the mod is: the standard's fields this
     /// build reads, its id and kind the store's.
     pub fn check_mod_json(&self, read: &mut ReadAt, meta: &Meta) -> Result<(), String> {
-        let f = self.files.iter().find(|f| f.name == "mod.json").ok_or("no mod.json in the zip")?;
+        let f = self.files.iter().find(|f| f.name == "mod.json").ok_or("sem mod.json no zip")?;
         check_mod_json(&self.file(f, MAX_MOD_JSON, read)?, meta)
     }
 }
 
 /// A mod's `mod.json` against its store [`Meta`].
 pub fn check_mod_json(b: &[u8], meta: &Meta) -> Result<(), String> {
-    let text = std::str::from_utf8(b).map_err(|_| "mod.json is not UTF-8")?;
+    let text = std::str::from_utf8(b).map_err(|_| "mod.json não é UTF-8")?;
     let json = Json::parse(text).map_err(|e| format!("mod.json: {e}"))?;
-    let string = |key: &str| json.get(key).and_then(Json::str).ok_or_else(|| format!("mod.json has no {key}"));
-    let standard = json.get("standard").and_then(Json::num).and_then(|n| n.parse::<u64>().ok()).ok_or("mod.json: standard is not a whole number")?;
+    let string = |key: &str| json.get(key).and_then(Json::str).ok_or_else(|| format!("mod.json não tem {key}"));
+    let standard = json.get("standard").and_then(Json::num).and_then(|n| n.parse::<u64>().ok()).ok_or("mod.json: standard não é um número inteiro")?;
     if standard > track_mods::STANDARD {
-        return Err(format!("mod.json is standard {standard}, and this build reads {}", track_mods::STANDARD));
+        return Err(format!("mod.json é standard {standard}, e esta versão lê {}", track_mods::STANDARD));
     }
     let (id, kind) = (string("id")?, string("kind")?);
     if id != meta.id {
-        return Err(format!("mod.json's id is {id}, and the store lists it as {}", meta.id));
+        return Err(format!("o id do mod.json é {id}, e a loja o lista como {}", meta.id));
     }
     if kind != meta.kind.word() {
-        return Err(format!("mod.json's kind is {kind}, and the store lists it as {}", meta.kind.word()));
+        return Err(format!("o kind do mod.json é {kind}, e a loja o lista como {}", meta.kind.word()));
     }
     Ok(())
 }
@@ -668,15 +668,15 @@ pub fn parse_check(stage: &Path, kind: Kind, id: &str) -> Result<(), String> {
         Kind::Track => track_mods::find(stage, id).map(|_| ()),
         Kind::World => crate::worlds::find(stage, id).map(|_| ()),
         Kind::Tricks => crate::trick_packs::by_id(stage, id).map(|_| ()),
-        Kind::Music => track_mods::music_packs(stage).iter().any(|p| p.0 == id).then_some(()).ok_or_else(|| "not a music pack the shell reads".into()),
+        Kind::Music => track_mods::music_packs(stage).iter().any(|p| p.0 == id).then_some(()).ok_or_else(|| "não é um pacote de música que o jogo lê".into()),
         Kind::Textures => crate::textures::pack_at(&stage.join("textures").join(id), &format!("textures/{id}")).map(|_| ()),
         Kind::Machine => crate::machine_packs::check(stage, id),
         Kind::Handling => match crate::phy_editor::load(&stage.join("handling").join(id))? {
-            s if s.id != id => Err(format!("mod.json's id is {}, in the folder {id}", s.id)),
-            s if !crate::files::is_file(stage.join("handling").join(id).join(&s.bike)) => Err(format!("no {}, the bike file its mod.json names", s.bike)),
+            s if s.id != id => Err(format!("o id do mod.json é {}, na pasta {id}", s.id)),
+            s if !crate::files::is_file(stage.join("handling").join(id).join(&s.bike)) => Err(format!("falta {}, o arquivo da moto que o mod.json dele nomeia", s.bike)),
             _ => Ok(()),
         },
-        Kind::Other => Err("a kind this build does not know".into()),
+        Kind::Other => Err("um tipo que esta versão não conhece".into()),
     }
 }
 
@@ -874,25 +874,25 @@ impl Store {
 
     /// GET `url` of the store: its answer, unless it says it is more than `cap` bytes.
     async fn answer(&self, url: &str, cap: u64) -> Result<reqwest::Response, String> {
-        let r = self.client.get(url).send().await.map_err(|e| format!("can't reach the store: {e}"))?;
+        let r = self.client.get(url).send().await.map_err(|e| format!("não foi possível alcançar a loja: {e}"))?;
         // M116: Hugging Face rate-limits by address (429), and a 5xx passes too
         if r.status().as_u16() == 429 || r.status().is_server_error() {
             return Err(BUSY.into());
         }
         if !r.status().is_success() {
-            return Err(format!("the store said {}", r.status().as_u16()));
+            return Err(format!("a loja respondeu {}", r.status().as_u16()));
         }
         if r.content_length().is_some_and(|n| n > cap) {
-            return Err("too big".into());
+            return Err("grande demais".into());
         }
         Ok(r)
     }
 
     /// GET `url` of the store, at most `cap` bytes.
     async fn get(&self, url: &str, cap: u64) -> Result<Vec<u8>, String> {
-        let b = self.answer(url, cap).await?.bytes().await.map_err(|e| format!("download cut short: {e}"))?;
+        let b = self.answer(url, cap).await?.bytes().await.map_err(|e| format!("download interrompido: {e}"))?;
         if b.len() as u64 > cap {
-            return Err("too big".into());
+            return Err("grande demais".into());
         }
         Ok(b.to_vec())
     }
@@ -901,7 +901,7 @@ impl Store {
     async fn ids(&self, rev: &str) -> Result<Vec<String>, String> {
         match self.get(&format!("{}/api/datasets/{REPO}/tree/{}/mods", self.base, rev_part(rev)), 4 << 20).await {
             Ok(b) => Ok(ids_in(&b)),
-            Err(e) if e.starts_with("the store said 404") => Ok(Vec::new()),
+            Err(e) if e.starts_with("a loja respondeu 404") => Ok(Vec::new()),
             Err(e) => Err(e),
         }
     }
@@ -945,7 +945,7 @@ impl Store {
             tries += 1;
             match self.get(&url, MAX_META).await {
                 Ok(b) => return Ok(meta_of(&b, id)),
-                Err(e) if e.starts_with("the store said 404") || e == "too big" => return Ok(None),
+                Err(e) if e.starts_with("a loja respondeu 404") || e == "grande demais" => return Ok(None),
                 Err(e) if e == BUSY || tries == 2 => return Err(e),
                 Err(_) => {}
             }
@@ -995,9 +995,9 @@ impl Store {
                 Err(e) => match cached.filter(|c| !c.entries.is_empty()) {
                     Some(c) => {
                         s.send(Event::Listing(Ok(c.entries)));
-                        s.send(Event::Note(if e == BUSY { e } else { format!("Showing the last listing: {e}") }));
+                        s.send(Event::Note(if e == BUSY { e } else { format!("Mostrando a última listagem: {e}") }));
                     }
-                    None => s.send(Event::Listing(Err(if e == BUSY { e } else { format!("Can't read the mod store: {e}") }))),
+                    None => s.send(Event::Listing(Err(if e == BUSY { e } else { format!("Não foi possível ler a loja de mods: {e}") }))),
                 },
             }
         });
@@ -1048,7 +1048,7 @@ impl Store {
                         b
                     }
                     // none in the store: kept as none, till the zip changes
-                    Err(e) if e.starts_with("the store said 404") => {
+                    Err(e) if e.starts_with("a loja respondeu 404") => {
                         let _ = crate::files::create_dir_all(s.dir.join(PREVIEWS)).and_then(|_| crate::files::write(&kept, b""));
                         Vec::new()
                     }
@@ -1141,7 +1141,7 @@ impl Store {
         j.busy.push(e.key());
         j.queue.push_back((e.clone(), self.awake.keep()));
         drop(j);
-        self.send(Event::Progress(e.key(), 0.0, format!("Waiting to download {}", e.meta.name)));
+        self.send(Event::Progress(e.key(), 0.0, format!("Aguardando para baixar {}", e.meta.name)));
         self.pump();
     }
 
@@ -1178,20 +1178,20 @@ impl Store {
 
     /// `e` downloaded, checked and installed: its name, or why not (and nothing kept).
     async fn install_now(&self, e: &Entry) -> Result<String, String> {
-        let folder = e.meta.kind.folder().ok_or("a kind this build has no folder for")?;
+        let folder = e.meta.kind.folder().ok_or("um tipo para o qual esta versão não tem pasta")?;
         #[cfg(target_arch = "wasm32")]
         if e.meta.kind == Kind::World {
             return Err(WEB_WORLDS.into());
         }
         let id = &e.meta.id;
         if !track_mods::valid_id(id) {
-            return Err(format!("`{id}` is not a mod id"));
+            return Err(format!("`{id}` não é um id de mod"));
         }
         if self.present(e.meta.kind, id) && !self.stamps().iter().any(|s| s.id == *id && s.kind.folder() == Some(folder)) {
-            return Err(format!("{folder}/{id} is in your mods folder already, and not from the store: Install leaves it alone"));
+            return Err(format!("{folder}/{id} já está na sua pasta de mods e não veio da loja: a instalação não mexe nele"));
         }
         let got = self.download(e).await?;
-        self.send(Event::Progress(e.key(), 0.92, format!("Checking {}", e.meta.name)));
+        self.send(Event::Progress(e.key(), 0.92, format!("Verificando {}", e.meta.name)));
         let stamp = Stamp { id: id.clone(), kind: e.meta.kind, sha256: e.meta.sha256.clone(), rev: e.rev.clone(), verified: e.verified, author: e.meta.author.clone(), version: e.meta.version.clone() };
         self.unpack(&got, e, folder, &stamp).await?;
         Ok(e.meta.name.clone())
@@ -1203,11 +1203,11 @@ impl Store {
         let (key, id) = (key.to_string(), id.to_string());
         let Some(folder) = kind.folder() else { return };
         if !track_mods::valid_id(&id) || !self.stamps().iter().any(|s| s.id == id && s.kind.folder() == Some(folder)) {
-            return self.send(Event::Removed(key, Err(format!("{folder}/{id} is not a store mod"))));
+            return self.send(Event::Removed(key, Err(format!("{folder}/{id} não é um mod da loja"))));
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
-            let got = std::fs::remove_dir_all(self.mods.join(folder).join(&id)).map(|_| id.clone()).map_err(|e| format!("can't remove {folder}/{id}: {e}"));
+            let got = std::fs::remove_dir_all(self.mods.join(folder).join(&id)).map(|_| id.clone()).map_err(|e| format!("não foi possível remover {folder}/{id}: {e}"));
             self.send(Event::Removed(key, got));
         }
         #[cfg(target_arch = "wasm32")]
@@ -1226,7 +1226,7 @@ impl Store {
 
 /// "12 / 340 MB".
 fn progress_line(got: u64, size: u64) -> String {
-    format!("Downloading {} / {} MB", got >> 20, (size >> 20).max(1))
+    format!("Baixando {} / {} MB", got >> 20, (size >> 20).max(1))
 }
 
 /// B61: a preview's turn of [`PREVIEWS_AT_ONCE`], given back when its job ends, and the next started.
@@ -1296,7 +1296,7 @@ impl Store {
     /// times, then kept for the next Install to carry on; the first try asks no Range (B242), and a
     /// store that sends the whole zip to a later one is read from the start.
     async fn download(&self, e: &Entry) -> Result<Download, String> {
-        std::fs::create_dir_all(&self.mods).map_err(|err| format!("can't make {}: {err}", self.mods.display()))?;
+        std::fs::create_dir_all(&self.mods).map_err(|err| format!("não foi possível criar {}: {err}", self.mods.display()))?;
         let stem = format!(".download-{}-{}-", safe(&e.meta.author), e.meta.id);
         let name = format!("{stem}{}.zip", &e.meta.sha256[..16.min(e.meta.sha256.len())]);
         // another zip's download of this mod, cut short, is no use now
@@ -1313,12 +1313,12 @@ impl Store {
                 Err(Fetch::Cut(why)) if tries + 1 < TRIES => {
                     tries += 1;
                     let have = std::fs::metadata(&at.path).map_or(0, |m| m.len());
-                    self.send(Event::Progress(e.key(), have as f32 / e.meta.size.max(1) as f32 * 0.9, format!("{why}: carrying on from {} MB", have >> 20)));
+                    self.send(Event::Progress(e.key(), have as f32 / e.meta.size.max(1) as f32 * 0.9, format!("{why}: continuando de {} MB", have >> 20)));
                 }
                 Err(Fetch::Cut(why)) => {
                     at.keep = true;
                     let have = std::fs::metadata(&at.path).map_or(0, |m| m.len());
-                    return Err(format!("{why}, {TRIES} times: Install again to carry on from {} MB", have >> 20));
+                    return Err(format!("{why}, {TRIES} vezes: instale de novo para continuar de {} MB", have >> 20));
                 }
                 Err(Fetch::Bad(why)) => return Err(why),
             }
@@ -1337,11 +1337,11 @@ impl Store {
         // what is there already, hashed again
         let mut hash = Sha256::new();
         if have > 0 {
-            let mut f = std::fs::File::open(path).map_err(|err| bad(format!("can't read {}: {err}", path.display())))?;
+            let mut f = std::fs::File::open(path).map_err(|err| bad(format!("não foi possível ler {}: {err}", path.display())))?;
             let (mut left, mut b) = (have, vec![0; 4 << 20]);
             while left > 0 {
                 let n = left.min(b.len() as u64) as usize;
-                f.read_exact(&mut b[..n]).map_err(|err| bad(format!("can't read {}: {err}", path.display())))?;
+                f.read_exact(&mut b[..n]).map_err(|err| bad(format!("não foi possível ler {}: {err}", path.display())))?;
                 hash.update(&b[..n]);
                 left -= n as u64;
             }
@@ -1352,22 +1352,22 @@ impl Store {
             if have > 0 {
                 ask = ask.header("Range", format!("bytes={have}-"));
             }
-            let mut r = ask.send().await.map_err(|err| Fetch::Cut(format!("can't reach the store: {err}")))?;
+            let mut r = ask.send().await.map_err(|err| Fetch::Cut(format!("não foi possível alcançar a loja: {err}")))?;
             if r.status().as_u16() == 429 || r.status().is_server_error() {
                 return Err(bad(BUSY.into()));
             }
             if !r.status().is_success() {
-                return Err(bad(format!("the store said {}", r.status().as_u16())));
+                return Err(bad(format!("a loja respondeu {}", r.status().as_u16())));
             }
             // a store that sends the whole zip for a Range: from the start
             if have > 0 && r.status().as_u16() != 206 {
                 (have, hash) = (0, Sha256::new());
             }
             if r.content_length().is_some_and(|n| n > cap - have) {
-                return Err(bad("too big".into()));
+                return Err(bad("grande demais".into()));
             }
             let file = std::fs::OpenOptions::new().create(true).write(true).append(have > 0).truncate(have == 0).open(path);
-            let mut file = std::io::BufWriter::new(file.map_err(|err| bad(format!("can't write {}: {err}", path.display())))?);
+            let mut file = std::io::BufWriter::new(file.map_err(|err| bad(format!("não foi possível escrever em {}: {err}", path.display())))?);
             let mut got = have;
             let mut cut = None;
             loop {
@@ -1375,33 +1375,33 @@ impl Store {
                     Ok(Some(c)) => c,
                     Ok(None) => break,
                     Err(err) => {
-                        cut = Some(format!("download cut short: {err}"));
+                        cut = Some(format!("download interrompido: {err}"));
                         break;
                     }
                 };
                 let mb = got >> 20;
                 got += c.len() as u64;
                 if got > cap {
-                    return Err(bad(format!("the download is more than the {cap} bytes the store says")));
+                    return Err(bad(format!("o download tem mais que os {cap} bytes que a loja diz")));
                 }
                 hash.update(&c);
-                file.write_all(&c).map_err(|err| bad(format!("can't write {}: {err}", path.display())))?;
+                file.write_all(&c).map_err(|err| bad(format!("não foi possível escrever em {}: {err}", path.display())))?;
                 if got >> 20 != mb {
                     self.send(Event::Progress(e.key(), got as f32 / cap as f32 * 0.9, progress_line(got, cap)));
                 }
             }
-            file.flush().map_err(|err| bad(format!("can't write {}: {err}", path.display())))?;
+            file.flush().map_err(|err| bad(format!("não foi possível escrever em {}: {err}", path.display())))?;
             if let Some(why) = cut {
                 return Err(Fetch::Cut(why));
             }
             // a body that ended whole (a cut one is an error above) is all the store has
             if got < cap {
-                return Err(bad(format!("the download is {got} bytes, less than the {cap} the store says")));
+                return Err(bad(format!("o download tem {got} bytes, menos que os {cap} que a loja diz")));
             }
         }
         if hex(&hash.finalize()) != e.meta.sha256 {
             // a bad zip is not taken up again: the next Install starts afresh
-            return Err(bad("the download doesn't match its sha256 (damaged or changed)".into()));
+            return Err(bad("o download não bate com o sha256 dele (danificado ou alterado)".into()));
         }
         Ok(())
     }
@@ -1415,11 +1415,11 @@ impl Store {
         let stage = self.mods.join(format!(".store-{id}"));
         let _ = std::fs::remove_dir_all(&stage);
         let got = (|| {
-            let mut f = std::fs::File::open(&zip.path).map_err(|err| format!("can't read the download: {err}"))?;
+            let mut f = std::fs::File::open(&zip.path).map_err(|err| format!("não foi possível ler o download: {err}"))?;
             let len = f.metadata().map_err(|err| err.to_string())?.len();
             let mut read = |at: u64, n: usize| -> Result<Vec<u8>, String> {
                 let mut b = vec![0; n];
-                f.seek(SeekFrom::Start(at)).and_then(|_| f.read_exact(&mut b)).map_err(|_| "the zip is cut short".to_string())?;
+                f.seek(SeekFrom::Start(at)).and_then(|_| f.read_exact(&mut b)).map_err(|_| "o zip está cortado".to_string())?;
                 Ok(b)
             };
             let dir = ZipDir::read(len, &mut read)?;
@@ -1427,10 +1427,10 @@ impl Store {
             let inside = stage.join(folder).join(id);
             dir.each(&mut read, |name, b| {
                 let to = inside.join(name);
-                to.parent().map(std::fs::create_dir_all).transpose().and_then(|_| std::fs::write(&to, b)).map_err(|err| format!("can't write {name}: {err}"))
+                to.parent().map(std::fs::create_dir_all).transpose().and_then(|_| std::fs::write(&to, b)).map_err(|err| format!("não foi possível escrever {name}: {err}"))
             })?;
             parse_check(&stage, e.meta.kind, id)?;
-            std::fs::write(inside.join(STAMP), serde_json::to_vec_pretty(stamp).unwrap_or_default()).map_err(|err| format!("can't write {STAMP}: {err}"))?;
+            std::fs::write(inside.join(STAMP), serde_json::to_vec_pretty(stamp).unwrap_or_default()).map_err(|err| format!("não foi possível escrever {STAMP}: {err}"))?;
             let target = self.mods.join(folder).join(id);
             std::fs::create_dir_all(self.mods.join(folder)).map_err(|err| err.to_string())?;
             // the old copy aside until the new one is in, so a failed swap puts it back
@@ -1438,13 +1438,13 @@ impl Store {
             let _ = std::fs::remove_dir_all(&old);
             let had = target.exists();
             if had {
-                std::fs::rename(&target, &old).map_err(|err| format!("can't move the old {folder}/{id} aside: {err}"))?;
+                std::fs::rename(&target, &old).map_err(|err| format!("não foi possível tirar o antigo {folder}/{id} do caminho: {err}"))?;
             }
             if let Err(err) = std::fs::rename(&inside, &target) {
                 if had {
                     let _ = std::fs::rename(&old, &target);
                 }
-                return Err(format!("can't put {folder}/{id} in place: {err}"));
+                return Err(format!("não foi possível colocar {folder}/{id} no lugar: {err}"));
             }
             let _ = std::fs::remove_dir_all(&old);
             Ok(())
@@ -1493,7 +1493,7 @@ impl Store {
         self.shared.jobs.lock().unwrap().fetching.retain(|f| f.1 != name);
         d.1 = got?;
         if d.1 != e.meta.size {
-            return Err(format!("the download is {} bytes, the store says {}", d.1, e.meta.size));
+            return Err(format!("o download tem {} bytes, a loja diz {}", d.1, e.meta.size));
         }
         let (mut hash, mut at) = (Sha256::new(), 0u64);
         while at < d.1 {
@@ -1502,7 +1502,7 @@ impl Store {
             at += n as u64;
         }
         if hex(&hash.finalize()) != e.meta.sha256 {
-            return Err("the download doesn't match its sha256 (damaged or changed)".into());
+            return Err("o download não bate com o sha256 dele (danificado ou alterado)".into());
         }
         Ok(d)
     }

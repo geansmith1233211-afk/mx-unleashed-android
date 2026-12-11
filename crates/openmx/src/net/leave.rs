@@ -7,7 +7,7 @@
 //! settled state with it as a restart — [`super::recover`]'s, as a silent peer's seats are emptied
 //! there, and as [`super::admit`] takes a joiner on — so every machine, the leaver too, takes the
 //! same state and line-up at the same tick. A leaver whose every seat went is then out of the ride
-//! ("you left the ride"); one with seats left (a second local player leaving) rides on in them.
+//! ("você saiu da pilotagem"); one with seats left (a second local player leaving) rides on in them.
 //!
 //! **The host leaving** empties its own seats the same way, and the restart's line-up then has
 //! another host: the peer in the first taken seat ([`super::Lineup::host`]). That peer is the host
@@ -60,7 +60,7 @@ pub(super) fn ask<S: Clone + 'static>(np: &mut Netplay<S>, seats: &[usize]) -> R
     // the last machine in the ride: nobody to carry on, nothing to agree
     if all && np.lineup.peers().len() == 1 {
         np.leave.mine = Some((seats, 0.0));
-        np.finish("you left the ride".into());
+        np.finish("você saiu da pilotagem".into());
         return Ok(());
     }
     if np.host() {
@@ -105,7 +105,7 @@ pub(super) fn tick<S: Clone + 'static>(np: &mut Netplay<S>, dt: f32) {
                 np.leave.mine = Some((seats, WAIT));
                 // nothing owed that will be taken: out now
                 np.leave.since = WAIT;
-                return np.finish("you left the ride (the host did not answer)".into());
+                return np.finish("você saiu da pilotagem (o anfitrião não respondeu)".into());
             }
             np.say(format!("online: the host did not answer: seat {} is still in the ride", words(&seats)));
         }
@@ -124,8 +124,8 @@ pub(super) fn tick<S: Clone + 'static>(np: &mut Netplay<S>, dt: f32) {
         }
     }
     if lineup.seats.iter().all(Option::is_none) {
-        np.tell(Msg::End("everyone left the ride".into()));
-        return np.finish("everyone left the ride".into());
+        np.tell(Msg::End("todo mundo saiu da pilotagem".into()));
+        return np.finish("todo mundo saiu da pilotagem".into());
     }
     // the tick is the restart's, once it is made (`recover::restarted`)
     for (peer, seats) in who {

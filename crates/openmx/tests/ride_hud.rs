@@ -242,7 +242,7 @@ fn the_hud_prompts_draw_each_styles_buttons() {
         let mut frame = Frame::new(1920, 1080, [0, 0, 0]);
         let d = ride_hud::draw(&mut frame, &shown, &t, now);
         let join = d.join.expect("a join cue");
-        assert_eq!(join.text, format!("Press {word} {}", ride_hud::JOIN_WORDS), "{style:?}");
+        assert_eq!(join.text, format!("Aperte {word} {}", ride_hud::JOIN_WORDS), "{style:?}");
         let green = count(&frame, [join.rect[0], join.rect[1] - 30.0, join.rect[2], join.rect[3] + 30.0], [0x46, 0xaa, 0x3c, 255]);
         assert_eq!(green > 20, style == Style::Xbox, "{style:?}: {green} green pixels round the join cue");
         pills.push(d.prompts[0].rect[2] - d.prompts[0].rect[0]);
@@ -559,7 +559,7 @@ fn count(frame: &Frame, r: [f32; 4], colour: [u8; 4]) -> usize {
         .count()
 }
 
-/// A landed chain shows its total in the land colour, as the original's "2 Stunt Combo Total", a
+/// A landed chain shows its total in the land colour, as the original's "Total do combo de 2 manobras", a
 /// bailed one plays out in the bail colour with its points as they were; neither says LANDED or
 /// BAILED, and both go when their play-out is through. The original plays both out in the orange
 /// they were (research/oracle.txt, and the filmed playback in the P121 journal).
@@ -578,7 +578,7 @@ fn a_landed_and_a_bailed_chain_play_out_in_their_colours_without_a_word() {
         assert_eq!(p.colour, colour);
         assert_eq!(p.points, "500");
         assert_eq!(p.mult, if landed { None } else { Some(2) });
-        let newest = if landed { "2 Stunt Combo Total" } else { "Trick 7" };
+        let newest = if landed { "Total do combo de 2 manobras" } else { "Trick 7" };
         assert_eq!(p.names.last().map(String::as_str), Some(newest));
         let mut frame = Frame::new(w, h, [0, 0, 0]);
         let mut shown = shown(&g, &[], &[], None);
@@ -700,10 +700,10 @@ fn the_marker_menu_follows_every_slot_and_player_and_its_hold_fills() {
         let filled: Vec<bool> = p.slots.iter().map(|s| s.3).collect();
         assert_eq!(filled, [true, false, true, false, false]);
         let want = match pick {
-            Pick::Spawn => "Spawn".into(),
-            Pick::Slot(s) => format!("Marker {} {}", s + 1, if [0, 2].contains(&s) { "set" } else { "empty" }),
-            Pick::Player(1) => "to Ann P2".into(),
-            Pick::Player(s) => format!("to P{}", s + 1),
+            Pick::Spawn => "Início".into(),
+            Pick::Slot(s) => format!("Marcador {} {}", s + 1, if [0, 2].contains(&s) { "marcado" } else { "vazio" }),
+            Pick::Player(1) => "para Ann P2".into(),
+            Pick::Player(s) => format!("para P{}", s + 1),
             Pick::More => unreachable!("no + with two slots empty"),
         };
         assert_eq!(p.label, want);
@@ -1035,7 +1035,7 @@ fn sixty_four_markers_scroll_short_of_the_score_bar_with_the_selection_in_view()
                     Pick::More => {
                         let (c, r, sel) = m.more.unwrap_or_else(|| panic!("{at}: no + drawn"));
                         assert!(sel && inside(c[0] - r, c[0] + r), "{at}: + at {c:?} outside {:?}", m.rect);
-                        assert_eq!(m.label, format!("Marker {} new", n + 1), "{at}");
+                        assert_eq!(m.label, format!("Marcador {} novo", n + 1), "{at}");
                     }
                     Pick::Player(s) => {
                         let q = m.players.iter().find(|q| q.0 == s).unwrap_or_else(|| panic!("{at}: pill not drawn"));
@@ -1455,7 +1455,7 @@ fn the_race_warning_says_off_track_or_wrong_way_in_orange_under_the_lap() {
         (frame, d)
     };
     assert_eq!(draw(None).1.warning, None);
-    for (w, text) in [(RaceWarning::WrongWay, "Wrong Way!"), (RaceWarning::OffTrack, "Off Track")] {
+    for (w, text) in [(RaceWarning::WrongWay, "Sentido Errado!"), (RaceWarning::OffTrack, "Fora da Pista")] {
         let (frame, d) = draw(Some(w));
         let (got, line) = d.warning.clone().expect("the warning is drawn");
         assert_eq!((got, line.text.as_str()), (w, text));

@@ -73,7 +73,7 @@ fn a_held_load_keeps_the_frames_turning_and_a_cancel_leaves_no_thread() {
                 held_frames += 1;
                 assert_eq!(loading::workers(), 1, "the load's thread runs while it is held");
                 assert_eq!(progress.stage(), Stage::Props);
-                assert_eq!(progress.line(), "Props");
+                assert_eq!(progress.line(), "Objetos");
             }
             std::thread::sleep(Duration::from_millis(2));
             // Back, after thirty frames of the held load.
@@ -116,7 +116,7 @@ fn a_load_that_ends_hands_back_what_it_built_and_the_bar_fills() {
     assert!(seen.windows(2).all(|w| w[1] >= w[0]), "the bar only fills: {seen:?}");
     // Five of the six stages, the ground counted, and the upload the window's to do.
     assert!((progress.done() - 5.0 / 6.0).abs() < 1e-6, "{}", progress.done());
-    assert_eq!(progress.line(), "Ground 10 of 10");
+    assert_eq!(progress.line(), "Solo 10 de 10");
     assert_eq!(loading::workers(), 0);
 }
 
@@ -265,7 +265,7 @@ fn a_cancelled_load_goes_back_to_the_pick_with_nothing_running() {
         &["--headless", "--menu", "--screen", "pause", "--seconds", "20", "--no-sound"],
     );
     line(&said, "loading: held at models");
-    assert_eq!(line(&said, "loading: cancelled"), "loading: cancelled at Models, back on Some(Tracks)");
+    assert_eq!(line(&said, "loading: cancelled"), "loading: cancelled at Modelos, back on Some(Tracks)");
     assert!(line(&said, "loading: stopped").ends_with(", the load's thread is gone (0 running)"), "{said}");
     assert!(!said.contains("ride hash") && !said.contains("ride:"), "no ride ran:\n{said}");
 }
@@ -312,12 +312,12 @@ fn back_while_a_worlds_joins_build_returns_to_the_pick_promptly() {
     // --seconds 1: the front end ends as soon as it is back from the cancelled load.
     let said = shell(
         &dir,
-        &[(loading::CANCEL, "5:Joining the maps, pass")],
+        &[(loading::CANCEL, "5:Juntando os mapas, etapa")],
         &["--headless", "--menu", "--screen", "pause", "--seconds", "1", "--no-sound"],
     );
     let took = at.elapsed().as_secs_f32();
     let cancelled = line(&said, "loading: cancelled at ");
-    assert!(cancelled.starts_with("loading: cancelled at Joining the maps, pass ") && cancelled.ends_with("back on Some(Tracks)"), "{said}");
+    assert!(cancelled.starts_with("loading: cancelled at Juntando os mapas, etapa ") && cancelled.ends_with("back on Some(Tracks)"), "{said}");
     let stopped = stopped_in(&said);
     assert!(stopped < 5.0, "the build took {stopped} s to see the cancel");
     assert!(line(&said, "loading: stopped").ends_with("(0 running)"), "{said}");
@@ -334,9 +334,9 @@ fn closing_the_window_while_a_worlds_joins_build_ends_the_shell_promptly() {
     let Some(dir) = world_store("world-close", id) else { return };
     let at = Instant::now();
     // No --seconds or --frames: only the close ends this shell.
-    let said = shell(&dir, &[(loading::CLOSE, "5:Joining the maps, pass")], &["--headless", "--menu", "--screen", "pause", "--no-sound"]);
+    let said = shell(&dir, &[(loading::CLOSE, "5:Juntando os mapas, etapa")], &["--headless", "--menu", "--screen", "pause", "--no-sound"]);
     let took = at.elapsed().as_secs_f32();
-    assert!(line(&said, "loading: the window was closed at ").starts_with("loading: the window was closed at Joining the maps, pass "), "{said}");
+    assert!(line(&said, "loading: the window was closed at ").starts_with("loading: the window was closed at Juntando os mapas, etapa "), "{said}");
     let stopped = stopped_in(&said);
     assert!(stopped < 5.0, "the build took {stopped} s to see the close");
     assert!(!said.contains("ride hash"), "no ride ran:\n{said}");
@@ -353,10 +353,10 @@ fn a_cancel_aimed_at_one_step_of_a_worlds_joins_is_caught() {
     let Some(dir) = world_store("world-step", id) else { return };
     let said = shell(
         &dir,
-        &[(loading::CANCEL, "5:Joining the maps, pass 1 17 of")],
+        &[(loading::CANCEL, "5:Juntando os mapas, etapa 1 17 de")],
         &["--headless", "--menu", "--screen", "pause", "--seconds", "1", "--no-sound"],
     );
-    assert!(line(&said, "loading: cancelled at ").starts_with("loading: cancelled at Joining the maps, pass 1 17 of "), "{said}");
+    assert!(line(&said, "loading: cancelled at ").starts_with("loading: cancelled at Juntando os mapas, etapa 1 17 de "), "{said}");
     assert!(stopped_in(&said) < 5.0, "{said}");
     assert!(!said.contains("ride hash"), "no ride ran:\n{said}");
     assert_eq!(cache_left(&dir, id), Vec::<String>::new(), "nothing half-built is kept");
@@ -368,18 +368,18 @@ fn a_cancel_aimed_at_one_step_of_a_worlds_joins_is_caught() {
 fn a_stage_says_what_it_is_doing_and_the_bar_never_goes_back() {
     let p = Progress::default();
     p.reach(Stage::Scene).unwrap();
-    assert_eq!(p.line(), "Scene");
-    p.doing("Joining the maps, pass 1", 0, 0).unwrap();
-    assert_eq!(p.line(), "Joining the maps, pass 1");
-    p.doing("Joining the maps, pass 1", 30, 40).unwrap();
-    assert_eq!(p.line(), "Joining the maps, pass 1 30 of 40");
+    assert_eq!(p.line(), "Cena");
+    p.doing("Juntando os mapas, etapa 1", 0, 0).unwrap();
+    assert_eq!(p.line(), "Juntando os mapas, etapa 1");
+    p.doing("Juntando os mapas, etapa 1", 30, 40).unwrap();
+    assert_eq!(p.line(), "Juntando os mapas, etapa 1 30 de 40");
     let high = p.done();
     assert!(high > 0.0);
-    p.doing("Joining the maps, pass 2", 1, 40).unwrap();
-    assert_eq!(p.line(), "Joining the maps, pass 2 1 of 40");
+    p.doing("Juntando os mapas, etapa 2", 1, 40).unwrap();
+    assert_eq!(p.line(), "Juntando os mapas, etapa 2 1 de 40");
     assert_eq!(p.done(), high, "the bar held where it was");
     p.reach(Stage::Tiles).unwrap();
-    assert_eq!(p.line(), "Tiles", "a new stage says its own word");
+    assert_eq!(p.line(), "Chão", "a new stage says its own word");
     assert!(p.done() > high);
     p.cancel();
     assert_eq!(p.doing("Reading the world", 1, 2), Err(loading::CANCELLED.to_string()));

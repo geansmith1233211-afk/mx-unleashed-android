@@ -920,7 +920,7 @@ pub fn pack_of_song(id: &str) -> Option<&str> {
 }
 
 /// What the music folder's songs are listed as among the games (P317): they are no game's.
-pub const FOLDER_GAME: &str = "Music Folder";
+pub const FOLDER_GAME: &str = "Pasta de Músicas";
 
 /// **One game the songs come from** (P317), as Settings, Audio's Songs From lists it: the disc, a
 /// music pack, or the music folder, with how many songs it has. Read off the sources, so a new pack

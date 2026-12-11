@@ -49,7 +49,7 @@ pub struct Panel {
     asks: Vec<Ask>,
 }
 
-const TAKES: &str = "100% is the bike's own file. The ride takes a change on its next tick, from where it is.";
+const TAKES: &str = "100% é o arquivo original da moto. A alteração vale já no próximo tick da corrida, de onde ela estiver.";
 
 impl Menu {
     /// Open the physics editor page on its first knob, from the Ride tab.
@@ -69,16 +69,16 @@ impl Menu {
         let on = self.settings.physics_editor;
         let mut rows = vec![Row::on_off(
             Key::PhysicsEditor,
-            "Physics Editor",
+            "Editor de Física",
             on,
-            "Edit the bike's physics file as you ride it: grip, suspension, engine, gears, weight and the rest, saved as handling mods. Off is the original game. An edited bike can only ride online where every rider has the same handling mod.",
+            "Edite o arquivo de física da moto enquanto pilota: aderência, suspensão, motor, marchas, peso e o resto, salvo como mods de comportamento. Desligado é o jogo original. Uma moto editada só pilota online onde todos os pilotos têm o mesmo mod de comportamento.",
         )];
         if on {
-            let mut open = Row::new(Key::PhysicsPage, Kind::Opens, "Edit Physics", "The ridden bike's knobs. Cross opens them.");
+            let mut open = Row::new(Key::PhysicsPage, Kind::Opens, "Editar Física", "Os ajustes da moto pilotada. Xis abre.");
             let changed = self.physics.knobs.iter().filter(|k| k.pct != 100).count();
             open.value = match changed {
-                0 => "Stock".into(),
-                n => format!("{n} Changed"),
+                0 => "Original".into(),
+                n => format!("{n} Alterações"),
             };
             rows.push(open);
         }
@@ -103,22 +103,22 @@ impl Menu {
             let meter = f32::from(k.pct) / 200.0;
             let mut r = Row::slider(Key::PhyKnob(i), k.label, value, meter, k.about);
             r.note = Some(TAKES.into());
-            rows.push(r.off_if(k.value.is_none(), "This bike's file has none of it").off_if(held.is_some(), held.unwrap_or("")));
+            rows.push(r.off_if(k.value.is_none(), "O arquivo desta moto não tem isso").off_if(held.is_some(), held.unwrap_or("")));
         }
-        rows.push(Row::heading("Handling Mods"));
+        rows.push(Row::heading("Mods de Comportamento"));
         let none = p.knobs.is_empty();
-        let mut save = Row::action(Key::PhySave, "Save as Mod", "Name and keep these knobs as a handling mod in the mods folder, for this bike. A lobby rides it only where every rider has it.");
+        let mut save = Row::action(Key::PhySave, "Salvar como Mod", "Dê um nome e guarde estes ajustes como um mod de comportamento na pasta de mods, para esta moto. Uma sala só pilota com ele se todos os pilotos o tiverem.");
         save.note = p.said.clone();
-        rows.push(save.off_if(none, held.unwrap_or("Nothing to save")));
+        rows.push(save.off_if(none, held.unwrap_or("Nada para salvar")));
         let names: Vec<&str> = p.saved.iter().map(String::as_str).collect();
         let mut load = if names.is_empty() {
-            Row::action(Key::PhyLoad, "Load Mod", "Put a saved handling mod's knobs on this bike.").off_if(true, "None saved for this bike")
+            Row::action(Key::PhyLoad, "Carregar Mod", "Aplique nesta moto os ajustes de um mod de comportamento salvo.").off_if(true, "Nenhum salvo para esta moto")
         } else {
-            Row::choice(Key::PhyLoad, "Load Mod", &names, p.at.min(names.len() - 1), "Left and right pick a saved handling mod; Cross puts its knobs on this bike.")
+            Row::choice(Key::PhyLoad, "Carregar Mod", &names, p.at.min(names.len() - 1), "Esquerda e direita escolhem um mod de comportamento salvo; Xis aplica os ajustes dele nesta moto.")
         };
-        load.note = Some(format!("handling/ in the mods folder{}", if p.bike.is_empty() { String::new() } else { format!(", {}", p.bike) }));
+        load.note = Some(format!("handling/ na pasta de mods{}", if p.bike.is_empty() { String::new() } else { format!(", {}", p.bike) }));
         rows.push(load.off_if(held.is_some(), held.unwrap_or("")));
-        rows.push(Row::action(Key::PhyReset, "Reset All", "Every knob back to the bike's own file.").off_if(none || held.is_some(), held.unwrap_or("Nothing to reset")));
+        rows.push(Row::action(Key::PhyReset, "Restaurar Tudo", "Todos os ajustes de volta ao arquivo original da moto.").off_if(none || held.is_some(), held.unwrap_or("Nada para restaurar")));
         rows
     }
 

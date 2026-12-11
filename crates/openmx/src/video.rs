@@ -28,8 +28,8 @@ impl Detail {
 
     pub fn label(self) -> &'static str {
         match self {
-            Detail::Full => "Full",
-            Detail::Reduced => "Reduced",
+            Detail::Full => "Completo",
+            Detail::Reduced => "Reduzido",
         }
     }
 
@@ -136,11 +136,11 @@ impl Preset {
 
     pub fn label(self) -> &'static str {
         match self {
-            Preset::High => "High",
-            Preset::Medium => "Medium",
-            Preset::Low => "Low",
+            Preset::High => "Alto",
+            Preset::Medium => "Médio",
+            Preset::Low => "Baixo",
             Preset::Deck => "Steam Deck",
-            Preset::Phone => "Phone",
+            Preset::Phone => "Celular",
         }
     }
 
@@ -202,7 +202,7 @@ impl Look {
 /// The Preset row's choices: Auto, each preset, and Custom last (shown, never picked: a press from it
 /// goes on to Auto).
 pub fn row_labels() -> Vec<&'static str> {
-    std::iter::once("Auto").chain(Preset::ALL.map(Preset::label)).chain(std::iter::once("Custom")).collect()
+    std::iter::once("Automático").chain(Preset::ALL.map(Preset::label)).chain(std::iter::once("Personalizado")).collect()
 }
 
 /// The Preset row's choice for `s`: 0 Auto, 1.. a preset, the last Custom.

@@ -70,12 +70,12 @@ impl MarkerBanner {
 /// player by their name — `P1`, `P2`… for a seat with none; on the + (P139) the slot it would add.
 pub fn marker_label(pick: Pick, filled: &[bool], names: &[Option<String>]) -> String {
     match pick {
-        Pick::Spawn => "spawn".into(),
-        Pick::Slot(s) => format!("marker {} {}", s + 1, if filled.get(s).copied().unwrap_or(false) { "set" } else { "empty" }),
-        Pick::More => format!("marker {} new", filled.len() + 1),
+        Pick::Spawn => "início".into(),
+        Pick::Slot(s) => format!("marcador {} {}", s + 1, if filled.get(s).copied().unwrap_or(false) { "marcado" } else { "vazio" }),
+        Pick::More => format!("marcador {} novo", filled.len() + 1),
         Pick::Player(p) => match names.get(p).and_then(|n| n.as_deref()).filter(|n| !n.trim().is_empty()) {
-            Some(name) => format!("to {name}"),
-            None => format!("to P{}", p + 1),
+            Some(name) => format!("para {name}"),
+            None => format!("para P{}", p + 1),
         },
     }
 }
@@ -137,7 +137,7 @@ impl MarkerBar {
     /// its Down has cleared.
     pub fn label(&self, names: &[Option<String>]) -> String {
         match self.pick {
-            Pick::Spawn if self.cleared => "cleared".into(),
+            Pick::Spawn if self.cleared => "limpos".into(),
             pick => marker_label(pick, &self.filled, names),
         }
     }
@@ -288,7 +288,7 @@ fn moved(r: &[f32; 4], by: [f32; 2]) -> [f32; 4] {
 }
 
 /// What the iPhone's overlay says while [`NeedsTap`] is up (P233).
-pub const NEEDS_TAP_TEXT: &str = "Tap screen to resume controller";
+pub const NEEDS_TAP_TEXT: &str = "Toque na tela para retomar o controle";
 
 /// **"Tap screen to resume controller"** (P233), opentennis's `needs_tap.rs`: after a screenshot iOS
 /// keeps event focus, and GameController reports every button up and the sticks centred until a

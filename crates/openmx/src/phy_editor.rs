@@ -49,34 +49,43 @@ const ENGINE: &str = "Engine";
 
 /// Every knob, in the order the panel lists them, grouped as MXA's Physics Studio groups its own.
 pub const KNOBS: [Knob; 24] = [
-    Knob { group: "Tires", label: "Tire Grip", about: "How hard each tire holds the ground before it spins or slides: every surface's wheel friction.", keys: &[(FRONT, "WheelFriction", true), (REAR, "WheelFriction", true)] },
-    Knob { group: "Tires", label: "Rolling Drag", about: "How much the tires drag as they roll.", keys: &[(FRONT, "WheelDrag", true), (REAR, "WheelDrag", true)] },
-    Knob { group: "Tires", label: "Tire Size", about: "Both wheels' radius.", keys: &[(FRONT, "TireRadius", false), (REAR, "TireRadius", false)] },
-    Knob { group: "Suspension", label: "Front Spring", about: "The fork's spring, riding and stopped.", keys: &[(FRONT, "Spring", false), (FRONT, "SpringWhenStopped", false)] },
-    Knob { group: "Suspension", label: "Rear Spring", about: "The shock's spring, riding and stopped.", keys: &[(REAR, "Spring", false), (REAR, "SpringWhenStopped", false)] },
-    Knob { group: "Suspension", label: "Damping", about: "How quickly both ends settle, compressing and rebounding.", keys: &[(FRONT, "BounceDampingRatio", false), (FRONT, "ReboundDampingRatio", false), (REAR, "BounceDampingRatio", false), (REAR, "ReboundDampingRatio", false)] },
-    Knob { group: "Suspension", label: "Travel", about: "How far both ends compress.", keys: &[(FRONT, "StrutCompression", false), (REAR, "StrutCompression", false)] },
-    Knob { group: "Crashes", label: "Crash Speed", about: "How fast a hit has to be to throw the rider off: front, back, side and coming down.", keys: &[("Wrecks", "FrontWreckSpeedLimit", false), ("Wrecks", "BackWreckSpeedLimit", false), ("Wrecks", "SideWreckSpeedLimit", false), ("Wrecks", "RacingDownWreckSpeedLimit", false), ("Wrecks", "FreestyleDownWreckSpeedLimit", false)] },
-    Knob { group: "Crashes", label: "Crash Angles", about: "How far the bike may pitch and roll, on the ground and in the air, before the rider is thrown off.", keys: &[("Wrecks", "GroundPitchDownWreckAngle", false), ("Wrecks", "GroundPitchUpWreckAngle", false), ("Wrecks", "AirbornePitchDownWreckAngle", false), ("Wrecks", "AirbornePitchUpWreckAngle", false), ("Wrecks", "AirborneRollWreckAngle", false)] },
-    Knob { group: "Engine", label: "Engine Power", about: "The horsepower at every point of the engine's curve.", keys: &[(ENGINE, "HP", true)] },
-    Knob { group: "Engine", label: "Rev Range", about: "Every rev the engine's curve, idle and shift points name.", keys: &[(ENGINE, "RPM", true), (ENGINE, "MinRPM", false), (ENGINE, "UpShiftRPM", false), (ENGINE, "DownShiftRPM", false)] },
-    Knob { group: "Engine", label: "Engine Braking", about: "How hard the engine slows the bike off the throttle.", keys: &[(ENGINE, "EngineBraking", false)] },
-    Knob { group: "Engine", label: "Clutch", about: "How much the clutch grips, slipping and locked.", keys: &[(ENGINE, "ClutchStaticFriction", false), (ENGINE, "ClutchKineticFriction", false)] },
-    Knob { group: "Drivetrain", label: "Final Drive", about: "The final gear ratio: higher pulls harder and tops out sooner.", keys: &[(ENGINE, "FinalGearRatio", false)] },
-    Knob { group: "Drivetrain", label: "Gears", about: "Every gear's ratio.", keys: &[(ENGINE, "GearRatio", true)] },
-    Knob { group: "Controls", label: "Throttle", about: "How quickly the throttle opens and how open it idles.", keys: &[("Joystick", "GasRateLimit", false), (ENGINE, "IdleThrottle", false)] },
-    Knob { group: "Controls", label: "Steering Lock", about: "How far the bars turn.", keys: &[(FRONT, "MaxSteerAngle", false)] },
-    Knob { group: "Controls", label: "Steering Response", about: "How quickly the bars follow the stick.", keys: &[(FRONT, "SteeringTorque", false), ("Joystick", "XAxisRateLimit", false)] },
-    Knob { group: "Controls", label: "Lean Speed", about: "How quickly the bike leans into a turn.", keys: &[("Roll Control", "MaxRollRateCommand", false), ("Roll Control", "RollGain", false)] },
-    Knob { group: "Body", label: "Gravity", about: "The bike's gravity, as a share of the world's.", keys: &[(MASS, "Gravity", false)] },
-    Knob { group: "Body", label: "Weight", about: "The bike and rider's weight.", keys: &[(MASS, "Weight", false)] },
-    Knob { group: "Body", label: "Inertia", about: "How hard the bike is to turn, pitch and roll.", keys: &[(MASS, "Inertia", false)] },
-    Knob { group: "Body", label: "Air Drag", about: "How much the air holds the bike back.", keys: &[("Aerodynamics", "Drag", false)] },
-    Knob { group: "Grip", label: "Traction", about: "How much drive and side force the tires take before they skid.", keys: &[(FRONT, "MaxDriveForce", true), (FRONT, "SkidDriveForce", true), (FRONT, "MaxSideForce", true), (FRONT, "SkidSideForce", true), (REAR, "MaxDriveForce", true), (REAR, "SkidDriveForce", true), (REAR, "MaxSideForce", true), (REAR, "SkidSideForce", true)] },
+    Knob { group: "Pneus", label: "Aderência do Pneu", about: "O quanto cada pneu segura no chão antes de patinar ou deslizar: o atrito da roda em cada superfície.", keys: &[(FRONT, "WheelFriction", true), (REAR, "WheelFriction", true)] },
+    Knob { group: "Pneus", label: "Arrasto de Rolamento", about: "O quanto os pneus arrastam ao rolar.", keys: &[(FRONT, "WheelDrag", true), (REAR, "WheelDrag", true)] },
+    Knob { group: "Pneus", label: "Tamanho do Pneu", about: "O raio das duas rodas.", keys: &[(FRONT, "TireRadius", false), (REAR, "TireRadius", false)] },
+    Knob { group: "Suspensão", label: "Mola Dianteira", about: "A mola da suspensão dianteira, em movimento e parado.", keys: &[(FRONT, "Spring", false), (FRONT, "SpringWhenStopped", false)] },
+    Knob { group: "Suspensão", label: "Mola Traseira", about: "A mola do amortecedor traseiro, em movimento e parado.", keys: &[(REAR, "Spring", false), (REAR, "SpringWhenStopped", false)] },
+    Knob { group: "Suspensão", label: "Amortecimento", about: "A rapidez com que as duas pontas assentam, comprimindo e retornando.", keys: &[(FRONT, "BounceDampingRatio", false), (FRONT, "ReboundDampingRatio", false), (REAR, "BounceDampingRatio", false), (REAR, "ReboundDampingRatio", false)] },
+    Knob { group: "Suspensão", label: "Curso", about: "O quanto as duas pontas comprimem.", keys: &[(FRONT, "StrutCompression", false), (REAR, "StrutCompression", false)] },
+    Knob { group: "Quedas", label: "Velocidade de Queda", about: "A força que uma batida precisa ter para derrubar o piloto: de frente, de costas, de lado e na aterrissagem.", keys: &[("Wrecks", "FrontWreckSpeedLimit", false), ("Wrecks", "BackWreckSpeedLimit", false), ("Wrecks", "SideWreckSpeedLimit", false), ("Wrecks", "RacingDownWreckSpeedLimit", false), ("Wrecks", "FreestyleDownWreckSpeedLimit", false)] },
+    Knob { group: "Quedas", label: "Ângulos de Queda", about: "O quanto a moto pode inclinar para frente e para trás e para os lados, no chão e no ar, antes de derrubar o piloto.", keys: &[("Wrecks", "GroundPitchDownWreckAngle", false), ("Wrecks", "GroundPitchUpWreckAngle", false), ("Wrecks", "AirbornePitchDownWreckAngle", false), ("Wrecks", "AirbornePitchUpWreckAngle", false), ("Wrecks", "AirborneRollWreckAngle", false)] },
+    Knob { group: "Motor", label: "Potência do Motor", about: "A potência em cada ponto da curva do motor.", keys: &[(ENGINE, "HP", true)] },
+    Knob { group: "Motor", label: "Faixa de Giros", about: "Todos os giros nomeados pela curva do motor, pela marcha lenta e pelos pontos de troca de marcha.", keys: &[(ENGINE, "RPM", true), (ENGINE, "MinRPM", false), (ENGINE, "UpShiftRPM", false), (ENGINE, "DownShiftRPM", false)] },
+    Knob { group: "Motor", label: "Freio Motor", about: "O quanto o motor segura a moto ao soltar o acelerador.", keys: &[(ENGINE, "EngineBraking", false)] },
+    Knob { group: "Motor", label: "Embreagem", about: "O quanto a embreagem agarra, patinando e travada.", keys: &[(ENGINE, "ClutchStaticFriction", false), (ENGINE, "ClutchKineticFriction", false)] },
+    Knob { group: "Transmissão", label: "Relação Final", about: "A relação final das marchas: quanto maior, mais força e menor a velocidade final.", keys: &[(ENGINE, "FinalGearRatio", false)] },
+    Knob { group: "Transmissão", label: "Marchas", about: "A relação de cada marcha.", keys: &[(ENGINE, "GearRatio", true)] },
+    Knob { group: "Controles", label: "Acelerador", about: "A rapidez com que o acelerador abre e o quanto fica aberto na marcha lenta.", keys: &[("Joystick", "GasRateLimit", false), (ENGINE, "IdleThrottle", false)] },
+    Knob { group: "Controles", label: "Ângulo de Direção", about: "O quanto o guidão vira.", keys: &[(FRONT, "MaxSteerAngle", false)] },
+    Knob { group: "Controles", label: "Resposta da Direção", about: "A rapidez com que o guidão acompanha o analógico.", keys: &[(FRONT, "SteeringTorque", false), ("Joystick", "XAxisRateLimit", false)] },
+    Knob { group: "Controles", label: "Velocidade de Inclinação", about: "A rapidez com que a moto inclina na curva.", keys: &[("Roll Control", "MaxRollRateCommand", false), ("Roll Control", "RollGain", false)] },
+    Knob { group: "Chassi", label: "Gravidade", about: "A gravidade da moto, como fração da do mundo.", keys: &[(MASS, "Gravity", false)] },
+    Knob { group: "Chassi", label: "Peso", about: "O peso da moto e do piloto.", keys: &[(MASS, "Weight", false)] },
+    Knob { group: "Chassi", label: "Inércia", about: "O quanto é difícil virar, empinar e inclinar a moto.", keys: &[(MASS, "Inertia", false)] },
+    Knob { group: "Chassi", label: "Arrasto do Ar", about: "O quanto o ar segura a moto.", keys: &[("Aerodynamics", "Drag", false)] },
+    Knob { group: "Aderência", label: "Tração", about: "Quanta força de tração e lateral os pneus aguentam antes de derrapar.", keys: &[(FRONT, "MaxDriveForce", true), (FRONT, "SkidDriveForce", true), (FRONT, "MaxSideForce", true), (FRONT, "SkidSideForce", true), (REAR, "MaxDriveForce", true), (REAR, "SkidDriveForce", true), (REAR, "MaxSideForce", true), (REAR, "SkidSideForce", true)] },
 ];
 
 /// Brakes is its own knob after the rest, so the panel ends on it as MXA's list does.
-pub const BRAKES: Knob = Knob { group: "Grip", label: "Brakes", about: "Each tire's braking torque.", keys: &[(FRONT, "MaxBrakingTorque", true), (REAR, "MaxBrakingTorque", true)] };
+pub const BRAKES: Knob = Knob { group: "Aderência", label: "Freios", about: "O torque de frenagem de cada pneu.", keys: &[(FRONT, "MaxBrakingTorque", true), (REAR, "MaxBrakingTorque", true)] };
+
+/// The knobs' labels before the pt-BR translation, in [`knobs`]' order: a handling mod saved
+/// then keys its `mod.json` knobs by them, and [`load`] still reads those.
+const OLD_LABELS: [&str; COUNT] = [
+    "Tire Grip", "Rolling Drag", "Tire Size", "Front Spring", "Rear Spring", "Damping", "Travel",
+    "Crash Speed", "Crash Angles", "Engine Power", "Rev Range", "Engine Braking", "Clutch",
+    "Final Drive", "Gears", "Throttle", "Steering Lock", "Steering Response", "Lean Speed",
+    "Gravity", "Weight", "Inertia", "Air Drag", "Traction", "Brakes",
+];
 
 /// Every knob with Brakes last.
 pub fn knobs() -> impl Iterator<Item = &'static Knob> {
@@ -245,7 +254,7 @@ impl Editor {
         crate::files::write(&path, self.ini().text()).map_err(|e| format!("{}: {e}", path.display()))?;
         let knobs: Vec<String> = knobs().zip(self.edits.0).filter(|(_, p)| *p != STOCK).map(|(k, p)| format!("{}: {p}", quote(k.label))).collect();
         let json = format!(
-            "{{\n  \"standard\": 1,\n  \"kind\": {},\n  \"id\": {},\n  \"name\": {},\n  \"version\": \"1.0.0\",\n  \"author\": \"openmx physics editor\",\n  \"bike\": {},\n  \"knobs\": {{{}}}\n}}\n",
+            "{{\n  \"standard\": 1,\n  \"kind\": {},\n  \"id\": {},\n  \"name\": {},\n  \"version\": \"1.0.0\",\n  \"author\": \"editor de física do openmx\",\n  \"bike\": {},\n  \"knobs\": {{{}}}\n}}\n",
             quote(KIND),
             quote(&id),
             quote(name),
@@ -280,13 +289,13 @@ pub fn load(folder: &Path) -> Result<Saved, String> {
     let json = Json::parse(&text).map_err(|e| format!("{}: {e}", manifest.display()))?;
     let said = |key: &str| json.get(key).and_then(Json::str).map(str::to_string);
     if said("kind").as_deref() != Some(KIND) {
-        return Err(format!("{}: not a handling mod", manifest.display()));
+        return Err(format!("{}: não é um mod de comportamento", manifest.display()));
     }
-    let bike = said("bike").filter(|b| !b.is_empty() && !b.contains(['/', '\\']) && b != "..").ok_or_else(|| format!("{}: no bike", manifest.display()))?;
+    let bike = said("bike").filter(|b| !b.is_empty() && !b.contains(['/', '\\']) && b != "..").ok_or_else(|| format!("{}: nenhuma moto indicada", manifest.display()))?;
     let mut edits = Edits::default();
     if let Some(Json::Obj(knobs)) = json.get("knobs") {
         for (label, v) in knobs {
-            let Some(i) = self::knobs().position(|k| k.label == label) else { continue };
+            let Some(i) = self::knobs().position(|k| k.label == label).or_else(|| OLD_LABELS.iter().position(|old| old == label)) else { continue };
             if let Some(p) = v.f64() {
                 edits.0[i] = (p.round() as i64).clamp(i64::from(MIN), i64::from(MAX)) as u16;
             }
@@ -320,12 +329,12 @@ pub fn mod_id(name: &str) -> String {
 /// pack laid over it is no file the knobs edit.
 pub fn held(online: bool, tape: bool, stock: &Phy, bytes: &[u8], curve: &CurveTable) -> Option<&'static str> {
     if online {
-        return Some("Online rides keep the bike's own file: an edited bike can't ride online.");
+        return Some("Corridas online mantêm o arquivo original da moto: uma moto editada não pode pilotar online.");
     }
     if tape {
-        return Some("A tape rides the bike's own file.");
+        return Some("A gravação usa o arquivo original da moto.");
     }
-    (format!("{stock:?}") != format!("{:?}", Phy::read_bytes(bytes, curve))).then_some("Only on the original's handling, with no trick pack laid over the bike.")
+    (format!("{stock:?}") != format!("{:?}", Phy::read_bytes(bytes, curve))).then_some("Só no comportamento original, sem pacote de manobras sobre a moto.")
 }
 
 /// A bike file's own name off its member (`Bike\Race125P.phy` is `race125p.phy`), as a saved mod
@@ -356,11 +365,11 @@ pub fn matching(mods: &Path, bike: &str, edits: &Edits) -> Option<Saved> {
 /// the pick; an error where `mods` lacks it or it edits another bike's file.
 pub fn seat_phy(mods: Option<&Path>, packs: &str, member: &str, bytes: &[u8], curve: &CurveTable) -> Result<Option<Phy>, String> {
     let Some(id) = picked(packs) else { return Ok(None) };
-    let mods = mods.ok_or_else(|| format!("a rider is on the handling mod {id}, and the mods folder is off"))?;
+    let mods = mods.ok_or_else(|| format!("um piloto está com o mod de comportamento {id}, e a pasta de mods está desligada"))?;
     let saved = load(&mods.join(HANDLING_DIR).join(id))?;
     let mut editor = Editor::new(member, bytes);
     if !saved.bike.eq_ignore_ascii_case(&editor.file_name()) {
-        return Err(format!("the handling mod {id} edits {}, not {}", saved.bike, editor.file_name()));
+        return Err(format!("o mod de comportamento {id} edita {}, não {}", saved.bike, editor.file_name()));
     }
     editor.take(&saved);
     Ok(Some(editor.phy(curve)))

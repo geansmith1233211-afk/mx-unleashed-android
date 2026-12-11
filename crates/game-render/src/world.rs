@@ -975,10 +975,10 @@ impl Graphics {
     pub fn label(self) -> &'static str {
         match self {
             Graphics::Original => "Original",
-            Graphics::Full => "Whole map",
-            Graphics::Far => "Far fog",
-            Graphics::Farther => "Farther fog",
-            Graphics::Times(_) => "Farther fog",
+            Graphics::Full => "Mapa inteiro",
+            Graphics::Far => "Névoa distante",
+            Graphics::Farther => "Névoa mais distante",
+            Graphics::Times(_) => "Névoa mais distante",
         }
     }
 

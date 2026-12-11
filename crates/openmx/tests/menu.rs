@@ -125,7 +125,7 @@ fn tab_to(m: &mut Menu, r: &mut Reader, tab: &str) {
         tap(m, r, Control::Circle);
     }
     if tab == "Original" {
-        tab_to(m, r, "Ride");
+        tab_to(m, r, "Pilotagem");
         down_to(m, r, menu::Key::OriginalPage);
         tap(m, r, Control::Cross);
         assert_eq!(m.screen(), Some(Screen::Original));
@@ -147,7 +147,7 @@ fn main_to(m: &mut Menu, r: &mut Reader, row: &str) {
 
 /// Settings from the main menu by pad alone (P118), on the tab named `tab`.
 fn settings_at(m: &mut Menu, r: &mut Reader, tab: &str) {
-    main_to(m, r, "Settings");
+    main_to(m, r, "Configurações");
     assert_eq!(m.screen(), Some(Screen::Settings));
     tab_to(m, r, tab);
 }
@@ -417,7 +417,7 @@ fn the_pause_lists_the_tricks() {
         (0..SLOTS).map(|i| Stunt { display_name: format!("Trick{i}"), duration: F(1.0), ..Stunt::default() }).collect();
     m.trick_rows = menu::trick_list::rows(&Set::new(stunts), None);
     m.pause();
-    let tricks = m.pause_rows().iter().position(|row| row == "Tricks").expect("a Tricks row");
+    let tricks = m.pause_rows().iter().position(|row| row == "Manobras").expect("a Tricks row");
     for _ in 0..tricks {
         tap(&mut m, &mut r, Control::Down);
     }
@@ -446,8 +446,8 @@ fn the_pause_opens_photo_mode() {
     let (mut m, mut r) = fresh();
     m.pause();
     let rows = m.pause_rows();
-    let photo = rows.iter().position(|row| row == "Photo Mode").expect("a Photo Mode row");
-    assert_eq!(rows[photo + 1], "Tricks");
+    let photo = rows.iter().position(|row| row == "Modo Foto").expect("a Photo Mode row");
+    assert_eq!(rows[photo + 1], "Manobras");
     for _ in 0..photo {
         tap(&mut m, &mut r, Control::Down);
     }
@@ -478,7 +478,7 @@ fn the_pause_opens_photo_mode() {
     let (mut m, _) = fresh();
     m.session = true;
     m.pause();
-    assert!(!m.pause_rows().iter().any(|row| row == "Photo Mode"), "{:?}", m.pause_rows());
+    assert!(!m.pause_rows().iter().any(|row| row == "Modo Foto"), "{:?}", m.pause_rows());
     let (mut m, mut r) = fresh();
     m.riders = 2;
     m.pause();
@@ -487,7 +487,7 @@ fn the_pause_opens_photo_mode() {
     }
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Pause));
-    assert!(m.note.as_deref().is_some_and(|n| n.contains("one rider")), "{:?}", m.note);
+    assert!(m.note.as_deref().is_some_and(|n| n.contains("um piloto só")), "{:?}", m.note);
     // `--screen photo` is photo mode over the pause.
     let (mut m, _) = fresh();
     m.open(Screen::Photo);
@@ -511,7 +511,7 @@ fn over_a_split_the_tricks_page_is_the_pausers() {
     let idle = Press::default();
     let (cross, down) = (press(|p| p.ok = true), press(|p| p.down = true));
     m.pause_for(1);
-    while m.view(1).pause_rows()[m.view(1).cursor(Screen::Pause)] != "Tricks" {
+    while m.view(1).pause_rows()[m.view(1).cursor(Screen::Pause)] != "Manobras" {
         m.step_seats(&[idle, down]);
     }
     m.step_seats(&[idle, cross]);
@@ -758,10 +758,10 @@ fn the_settings_offer_the_hud_and_none_alone() {
     std::fs::remove_dir_all(dir).ok();
 
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Display");
+    settings_at(&mut m, &mut r, "Tela");
     down_to(&mut m, &mut r, menu::Key::Hud);
     let row = m.page()[m.cursor(Screen::Settings)].clone();
-    assert_eq!(row.choices, ["HUD", "None"]);
+    assert_eq!(row.choices, ["HUD", "Nenhum"]);
     let mut seen = vec![m.settings.overlay];
     for press in [Control::Right, Control::Right, Control::Left, Control::Left, Control::Cross, Control::Cross] {
         tap(&mut m, &mut r, press);
@@ -782,13 +782,13 @@ fn the_fog_slider_runs_from_the_originals_to_the_whole_map() {
     let (mut m, mut r) = fresh();
     // Auto's High on the desktop: its far fog (P268).
     assert_eq!(m.settings.graphics, Graphics::Farther, "High's far fog unless asked");
-    settings_at(&mut m, &mut r, "Graphics");
+    settings_at(&mut m, &mut r, "Gráficos");
     down_to(&mut m, &mut r, menu::Key::DrawDistance);
     let row = |m: &Menu| m.page()[m.cursor(Screen::Settings)].clone();
-    assert_eq!(row(&m).label, "Fog");
+    assert_eq!(row(&m).label, "Névoa");
     assert_eq!(row(&m).kind, menu::Kind::Slider);
     assert_eq!(row(&m).value, "8x");
-    assert_eq!(row(&m).note.as_deref(), Some("8 times as far as the original's."));
+    assert_eq!(row(&m).note.as_deref(), Some("8 vezes mais longe que a original."));
     let eight = row(&m).meter.unwrap();
     assert!(eight > 0.0 && eight < 1.0, "{eight}");
     // Left to the original's, where it stops.
@@ -812,7 +812,7 @@ fn the_fog_slider_runs_from_the_originals_to_the_whole_map() {
         ])
     );
     assert_eq!(row(&m).meter, Some(0.0));
-    assert_eq!(row(&m).note.as_deref(), Some("The original game's fog."));
+    assert_eq!(row(&m).note.as_deref(), Some("A névoa do jogo original."));
     assert!(m.is_original(menu::Departure::Fog));
     assert!(m.take_changed());
     // Right out past Farther to sixteen times, the whole map, and no further.
@@ -828,9 +828,9 @@ fn the_fog_slider_runs_from_the_originals_to_the_whole_map() {
             (Graphics::Farther, "8x"),
             (Graphics::Times(12), "12x"),
             (Graphics::Times(16), "16x"),
-            (Graphics::Full, "Whole Map"),
-            (Graphics::Full, "Whole Map"),
-            (Graphics::Full, "Whole Map"),
+            (Graphics::Full, "Mapa inteiro"),
+            (Graphics::Full, "Mapa inteiro"),
+            (Graphics::Full, "Mapa inteiro"),
         ])
     );
     assert_eq!(row(&m).meter, Some(1.0));
@@ -864,24 +864,24 @@ fn the_fog_slider_shows_its_distance_and_the_ride_fogs_by_it() {
     let (mut m, mut r) = fresh();
     m.ride_fog = Some(1000.0);
     // In the front end there is no track to measure it on.
-    settings_at(&mut m, &mut r, "Graphics");
+    settings_at(&mut m, &mut r, "Gráficos");
     down_to(&mut m, &mut r, menu::Key::DrawDistance);
     assert_eq!(m.page()[m.cursor(Screen::Settings)].value, "8x");
     let (mut m, mut r) = fresh();
     m.ride_fog = Some(1000.0);
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Settings");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Configurações");
     tap(&mut m, &mut r, Control::Cross);
-    tab_to(&mut m, &mut r, "Graphics");
+    tab_to(&mut m, &mut r, "Gráficos");
     down_to(&mut m, &mut r, menu::Key::DrawDistance);
     let value = |m: &Menu| m.page()[m.cursor(Screen::Settings)].value.clone();
-    assert_eq!(value(&m), "8x · 8,000 ft");
+    assert_eq!(value(&m), "8x · 8,000 pés");
     tap(&mut m, &mut r, Control::Right);
-    assert_eq!(value(&m), "12x · 12,000 ft");
+    assert_eq!(value(&m), "12x · 12,000 pés");
     m.settings.graphics = Graphics::Original;
-    assert_eq!(value(&m), "Original · 1,000 ft");
+    assert_eq!(value(&m), "Original · 1,000 pés");
     m.settings.graphics = Graphics::Full;
-    assert_eq!(value(&m), "Whole Map");
+    assert_eq!(value(&m), "Mapa inteiro");
     // The ride's fog and far clip follow the setting.
     let light = Lighting { sun: v3(0.0, 1.0, 0.0), sun_color: [1.0; 3], ambient: [0.3; 3], fog_color: [128; 3], fog_near: 280.0, fog_far: 1000.0 };
     let span = 9000.0;
@@ -907,7 +907,7 @@ fn the_speedometer_row_switches_the_dial_and_is_saved() {
     let (mut m, mut r) = fresh();
     assert_eq!(m.settings.speedometer, Speedometer::Digital, "the readout unless asked");
     assert_eq!(Settings::parse("").speedometer, Speedometer::Digital);
-    settings_at(&mut m, &mut r, "Display");
+    settings_at(&mut m, &mut r, "Tela");
     down_to(&mut m, &mut r, menu::Key::Speedometer);
     tap(&mut m, &mut r, Control::Right);
     assert!(m.take_changed());
@@ -930,7 +930,7 @@ fn the_speedometer_row_switches_the_dial_and_is_saved() {
     assert_eq!(m.settings.overlay, Overlay::None);
     tap(&mut m, &mut r, Control::Down);
     let row = m.page()[m.cursor(Screen::Settings)].clone();
-    assert_eq!((row.key, row.off.as_deref()), (menu::Key::Speedometer, Some("The HUD is off")));
+    assert_eq!((row.key, row.off.as_deref()), (menu::Key::Speedometer, Some("O HUD está desligado")));
     tap(&mut m, &mut r, Control::Right);
     assert_eq!(m.settings.speedometer, Speedometer::Analog);
     // Saved to the file and read back from it.
@@ -958,7 +958,7 @@ fn the_minimap_and_hud_scale_rows_change_and_are_saved() {
     let plain = Settings::parse("name = Rider\n");
     assert!(plain.minimap && plain.hud_scale == 100);
     assert!(!Settings::default().text().contains("minimap") && !Settings::default().text().contains("hud_scale"));
-    settings_at(&mut m, &mut r, "Display");
+    settings_at(&mut m, &mut r, "Tela");
     down_to(&mut m, &mut r, menu::Key::Minimap);
     tap(&mut m, &mut r, Control::Right);
     assert!(m.take_changed());
@@ -1009,7 +1009,7 @@ fn the_minimap_and_hud_scale_rows_change_and_are_saved() {
 fn the_render_scale_row_cycles_and_is_saved() {
     let (mut m, mut r) = fresh();
     assert_eq!(m.settings.render_scale, RenderScale::Auto, "auto unless asked");
-    settings_at(&mut m, &mut r, "Graphics");
+    settings_at(&mut m, &mut r, "Gráficos");
     down_to(&mut m, &mut r, menu::Key::RenderScale);
     let mut seen = Vec::new();
     for _ in 0..5 {
@@ -1061,7 +1061,7 @@ fn the_vsync_and_frame_limit_rows_change_by_pad_and_are_saved() {
     assert!(menu::load(&dir).0.vsync, "a file from before P90 is VSync on");
     assert_eq!(menu::load(&dir).0.frame_limit, FrameLimit::Off);
 
-    settings_at(&mut m, &mut r, "Graphics");
+    settings_at(&mut m, &mut r, "Gráficos");
     down_to(&mut m, &mut r, menu::Key::VSync);
     tap(&mut m, &mut r, Control::Right);
     assert!(m.take_changed());
@@ -1089,7 +1089,7 @@ fn the_vsync_and_frame_limit_rows_change_by_pad_and_are_saved() {
     assert!(!m.settings.vsync, "the VSync row is untouched");
     // On to the Ride tab: the machines at their bays (P103), which Cross turns off and on, and the
     // game modifiers under them.
-    tab_to(&mut m, &mut r, "Ride");
+    tab_to(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, menu::Key::Bays);
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.take_changed());
@@ -1131,7 +1131,7 @@ fn the_show_fps_row_changes_by_pad_and_is_saved() {
     std::fs::write(dir.join(menu::SETTINGS_FILE), "name = Rider\nminimap = off\n").unwrap();
     assert!(!menu::load(&dir).0.show_fps, "a file from before it is Show FPS off");
 
-    settings_at(&mut m, &mut r, "Graphics");
+    settings_at(&mut m, &mut r, "Gráficos");
     down_to(&mut m, &mut r, menu::Key::ShowFps);
     tap(&mut m, &mut r, Control::Right);
     assert!(m.take_changed());
@@ -1158,7 +1158,7 @@ fn the_auto_photos_rows_change_by_pad_and_are_saved() {
     std::fs::write(dir.join(menu::SETTINGS_FILE), "name = Rider\nshow_fps = on\n").unwrap();
     assert!(!menu::load(&dir).0.auto_photos.any(), "a file from before them has none on");
 
-    settings_at(&mut m, &mut r, "Display");
+    settings_at(&mut m, &mut r, "Tela");
     down_to(&mut m, &mut r, menu::Key::AutoPhoto(0));
     tap(&mut m, &mut r, Control::Cross);
     down_to(&mut m, &mut r, menu::Key::AutoPhoto(2));
@@ -1198,7 +1198,7 @@ fn the_camera_rows_change_by_pad_and_are_saved() {
     let (fov, distance, height) = CameraView::DEFAULT.plane();
     assert!(fov > 0.0 && distance > 1.0 && height > 1.0);
 
-    settings_at(&mut m, &mut r, "Camera");
+    settings_at(&mut m, &mut r, "Câmera");
     let rows = m.page();
     assert_eq!(rows.iter().map(|r| r.key).collect::<Vec<_>>(), [
             Key::Player,
@@ -1293,7 +1293,7 @@ fn menu_sliders_set_fp_adjust_and_save_it() {
     assert_eq!(FpAdjust::from(FpTrim::ORIGINAL.adjust()), FpAdjust::ORIGINAL, "the default is the disc's camera");
     assert!(!m.settings.text().contains("fp_adjust"), "an untouched trim writes nothing");
 
-    settings_at(&mut m, &mut r, "Camera");
+    settings_at(&mut m, &mut r, "Câmera");
     let value = |m: &Menu, i: usize| m.page().iter().find(|r| r.key == Key::FirstPerson(i)).unwrap().value.clone();
     for i in 0..menu::FP_SLIDERS {
         assert_eq!(value(&m, i), "Original", "slider {i}");
@@ -1309,7 +1309,7 @@ fn menu_sliders_set_fp_adjust_and_save_it() {
     tap(&mut m, &mut r, Control::Down);
     tap(&mut m, &mut r, Control::Right);
     tap(&mut m, &mut r, Control::Right);
-    assert_eq!(value(&m, 1), "+0.2 ft");
+    assert_eq!(value(&m, 1), "+0.2 pés");
     tap(&mut m, &mut r, Control::Down);
     for _ in 0..5 {
         tap(&mut m, &mut r, Control::Left);
@@ -1318,7 +1318,7 @@ fn menu_sliders_set_fp_adjust_and_save_it() {
     for _ in 0..3 {
         tap(&mut m, &mut r, Control::Right);
     }
-    assert_eq!(value(&m, 3), "+3 deg");
+    assert_eq!(value(&m, 3), "+3 graus");
     let want = FpAdjust::parse("0.9,0.2,-0.5,3").unwrap();
     assert_eq!(FpAdjust::from(m.settings.fp_adjust[0].adjust()), want, "as --fp-adjust 0.9,0.2,-0.5,3");
     // Held at the ends: the field of view stops at 30 degrees, as --fp-adjust clamps it.
@@ -1455,7 +1455,7 @@ fn a_presets_angle_and_lags_override_its_file_and_save() {
     let disc = laid(&m, 0, Machine::Bike, &bike);
     assert_eq!(disc, bike, "at the original's every preset is the file's");
 
-    settings_at(&mut m, &mut r, "Camera");
+    settings_at(&mut m, &mut r, "Câmera");
     down_to(&mut m, &mut r, Key::CameraPreset);
     tap_until(&mut m, &mut r, Control::Right, |m| m.camera_picked().is_some_and(|p| p.name == "Race Cam 1"));
     let pick = m.camera_picked().unwrap();
@@ -1477,7 +1477,7 @@ fn a_presets_angle_and_lags_override_its_file_and_save() {
     }
     let look = Look { angle: -5, look_lag: 50, pos_lag: 150, ..Look::ORIGINAL };
     assert_eq!(m.camera_look(&pick), look);
-    assert_eq!(m.page().iter().find(|r| r.key == Key::CameraOwn(3)).unwrap().value, "-5 deg");
+    assert_eq!(m.page().iter().find(|r| r.key == Key::CameraOwn(3)).unwrap().value, "-5°");
 
     let now = laid(&m, 0, Machine::Bike, &bike);
     let at = bike.iter().position(|p| p.name == "Race Cam 1").unwrap();
@@ -1584,12 +1584,12 @@ fn a_custom_camera_preset_joins_the_cycle_with_its_own_numbers() {
     let before = laid(&m, 0, Machine::Bike, &bike);
     assert_eq!(before, chase::framed(&bike, chase::Framing::of(4.0, 1.15, 1.10)), "no presets of the seat's own: P82's");
 
-    settings_at(&mut m, &mut r, "Camera");
+    settings_at(&mut m, &mut r, "Câmera");
     // The Preset row: All Presets, the disc's that cycle (the bike's, then the biplane's).
     let row = m.page().into_iter().find(|r| r.key == Key::CameraPreset).unwrap();
-    assert_eq!(row.value, "All Presets");
+    assert_eq!(row.value, "Todas as predefinições");
     assert_eq!(row.choices[1..].len(), m.camera_names[0].len() + m.camera_names[1].len());
-    assert!(row.choices.contains(&"Biplane: Flight Cam 2".to_string()), "{:?}", row.choices);
+    assert!(row.choices.contains(&"Biplano: Flight Cam 2".to_string()), "{:?}", row.choices);
     down_to(&mut m, &mut r, Key::CameraPreset);
     tap_until(&mut m, &mut r, Control::Right, |m| m.camera_picked().is_some_and(|p| p.name == "Slot Cam" && p.machine == Machine::Bike));
     // Its sliders, on All Presets' numbers until moved.
@@ -1605,7 +1605,7 @@ fn a_custom_camera_preset_joins_the_cycle_with_its_own_numbers() {
     assert_eq!(m.screen(), Some(Screen::Settings));
     assert!(m.take_changed());
     let pick = m.camera_picked().unwrap();
-    assert_eq!((pick.name.as_str(), pick.custom, pick.label()), ("Low", true, "Low (Mine)".to_string()));
+    assert_eq!((pick.name.as_str(), pick.custom, pick.label()), ("Low", true, "Low (Minha)".to_string()));
     // Its own numbers: nearer by four notches, lower by two, three degrees wider.
     down_to(&mut m, &mut r, Key::CameraOwn(1));
     for _ in 0..4 {
@@ -1695,7 +1695,7 @@ fn a_custom_camera_preset_joins_the_cycle_with_its_own_numbers() {
     assert_eq!(laid(&m, 1, Machine::Biplane, &plane), plane);
     // A name a disc preset has is taken as the player's own with a word after it.
     let kept = m.settings.camera_sets[0].save_custom(Machine::Biplane, "Flight Cam 1", "Slot Cam", Look::ORIGINAL, &m.camera_names[1].clone());
-    assert_eq!(kept, "Slot Cam Mine");
+    assert_eq!(kept, "Slot Cam Minha");
 }
 
 /// P179 (1): Save as New Preset saves from wherever the Camera page is. On All Presets it copies the
@@ -1716,8 +1716,8 @@ fn a_camera_preset_saves_from_all_presets_and_survives_a_restart() {
     let shell = game_sim::camera::Race::new(plane.clone(), ps2_float::F(5.0));
     assert_eq!(shell.cam.preset().name, m.camera_names[1][0]);
 
-    settings_at(&mut m, &mut r, "Camera");
-    assert_eq!(m.camera_picked(), None, "All Presets");
+    settings_at(&mut m, &mut r, "Câmera");
+    assert_eq!(m.camera_picked(), None, "Todas as predefinições");
     let save = m.page().into_iter().find(|r| r.key == Key::CameraSave).unwrap();
     assert_eq!(save.off, None, "not dimmed on All Presets");
     down_to(&mut m, &mut r, Key::CameraSave);
@@ -1733,7 +1733,7 @@ fn a_camera_preset_saves_from_all_presets_and_survives_a_restart() {
     assert_eq!(own.len(), 1);
     assert_eq!((own[0].name.as_str(), own[0].base.as_str()), ("Wide", m.camera_names[0][0].as_str()));
     assert_eq!(own[0].look, Look::of(&m.settings.cameras[0], Machine::Bike));
-    assert_eq!(m.camera_picked().map(|p| p.label()), Some("Wide (Mine)".to_string()));
+    assert_eq!(m.camera_picked().map(|p| p.label()), Some("Wide (Minha)".to_string()));
     assert_eq!(m.settings.camera_sets[1], Default::default(), "2P's are their own");
 
     // The camera button: the disc's, then Wide.
@@ -1763,7 +1763,7 @@ fn a_camera_preset_saves_from_all_presets_and_survives_a_restart() {
     let mut again = Menu::new(settings, controls);
     again.camera_names = m.camera_names.clone();
     let labels: Vec<String> = again.camera_choices().iter().map(|p| p.label()).collect();
-    for want in ["Wide (Mine)", "Near (Mine)"] {
+    for want in ["Wide (Minha)", "Near (Minha)"] {
         assert!(labels.contains(&want.to_string()), "{labels:?}");
     }
     let mut cam = follow_on(laid(&again, 0, Machine::Bike, &bike), "Race Cam 1");
@@ -1773,7 +1773,7 @@ fn a_camera_preset_saves_from_all_presets_and_survives_a_restart() {
 
     // With no presets read and none of the player's, there is nothing to copy: the row is dim.
     let (mut bare, mut r) = fresh();
-    settings_at(&mut bare, &mut r, "Camera");
+    settings_at(&mut bare, &mut r, "Câmera");
     assert!(bare.page().into_iter().find(|r| r.key == Key::CameraSave).unwrap().off.is_some());
 }
 
@@ -1781,7 +1781,7 @@ fn a_camera_preset_saves_from_all_presets_and_survives_a_restart() {
 fn what_the_pad_sets_is_what_the_file_says() {
     let (mut m, mut r) = fresh();
     // The name is the Garage's since P118: its Name row, under the Player row, opens the keyboard.
-    main_to(&mut m, &mut r, "Garage");
+    main_to(&mut m, &mut r, "Garagem");
     assert_eq!(m.screen(), Some(Screen::Garage));
     down_to(&mut m, &mut r, menu::Key::Garage(roster::Row::Name));
     tap(&mut m, &mut r, Control::Cross);
@@ -1804,7 +1804,7 @@ fn what_the_pad_sets_is_what_the_file_says() {
     assert_eq!(m.screen(), Some(Screen::Main));
     // The HUD off (Display: the row's other choice since P170), wrecks off (Ride's Game Modifiers
     // since P175).
-    settings_at(&mut m, &mut r, "Display");
+    settings_at(&mut m, &mut r, "Tela");
     down_to(&mut m, &mut r, menu::Key::Hud);
     tap(&mut m, &mut r, Control::Right);
     tap(&mut m, &mut r, Control::L1);
@@ -1815,7 +1815,7 @@ fn what_the_pad_sets_is_what_the_file_says() {
     assert!(m.take_changed());
     tap(&mut m, &mut r, Control::Circle);
     assert_eq!(m.screen(), Some(Screen::Settings));
-    tab_to(&mut m, &mut r, "Controls");
+    tab_to(&mut m, &mut r, "Controles");
     // 1P's bike and biplane controls are rows of their own, each round either way (P50, P81): the
     // bike's left from New wraps to the original's last preset.
     let one = |m: &Menu| (m.controls.layouts[0], m.controls.planes[0]);
@@ -2008,7 +2008,7 @@ fn picking_the_biplane_in_the_pause_puts_that_player_in_it() {
     tap_seat(&mut m, &mut readers, &mut garages, 1, Control::Start);
     assert_eq!(m.view(1).screen(), Some(Screen::Pause));
     assert!(m.paused(1) && !m.paused(0) && m.screen().is_none());
-    assert_eq!(m.view(1).pause_rows()[2], "Garage");
+    assert_eq!(m.view(1).pause_rows()[2], "Garagem");
     tap_seat(&mut m, &mut readers, &mut garages, 0, Control::Down);
     assert_eq!(m.view(1).cursor(Screen::Pause), 0);
     // Down twice and Cross on 2P's pad opens 2P's Garage on the bike they ride (P341); Right to
@@ -2181,8 +2181,8 @@ fn a_ride_starts_on_the_bike() {
     assert!(acts.iter().any(|a| matches!(a, Act::Ride(_))), "{acts:?}");
     // The Ride tab has no Start On row.
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Settings");
-    tab_to(&mut m, &mut r, "Ride");
+    main_to(&mut m, &mut r, "Configurações");
+    tab_to(&mut m, &mut r, "Pilotagem");
     assert!(m.page().iter().all(|row| row.label != "Start On"));
     // An old file's machines line loads, and is not written back.
     let old = Settings::parse("track = free07\nmachines = biplane biplane bike\n");
@@ -2709,8 +2709,8 @@ fn the_garage_rows_carry_the_originals_names() {
     let mut m = Menu::new(Settings::default(), Controls::default()).with_garage(catalogue, Picks::default());
     m.step(reader.read(&Report::idle()));
     let r = &mut reader;
-    main_to(&mut m, r, "Garage");
-    tab_to(&mut m, r, "Machines");
+    main_to(&mut m, r, "Garagem");
+    tab_to(&mut m, r, "Máquinas");
     let row = |m: &Menu, label: &str| {
         m.page().iter().find(|row| row.label == label).map(|row| row.value.clone()).unwrap_or_else(|| {
             panic!("no {label} row in {:?}", m.page().iter().map(|row| &row.label).collect::<Vec<_>>())
@@ -2719,12 +2719,12 @@ fn the_garage_rows_carry_the_originals_names() {
     // P341: the bike is the ridden tile, its class over its name.
     let riding = m.garage_tiles().into_iter().find(|t| t.riding).expect("the ridden bike's tile");
     assert_eq!(riding.class, "125cc");
-    assert_eq!(row(&m, "Driving Model"), "Race Physics");
+    assert_eq!(row(&m, "Modelo de pilotagem"), "Física de Corrida");
     let bike = riding.name;
     assert!(["KTM", "Honda", "Kawasaki", "Suzuki", "Yamaha"].iter().any(|maker| bike.starts_with(maker)), "{bike}");
-    tab_to(&mut m, r, "Rider");
-    row(&m, "Gear Set");
-    row(&m, "Jersey/Pants");
+    tab_to(&mut m, r, "Piloto");
+    row(&m, "Conjunto de equipamento");
+    row(&m, "Camisa/Calça");
 }
 
 /// The Machines tab's tile named `name` (P341).
@@ -2754,14 +2754,14 @@ fn the_machines_tab_shows_the_cars() {
     let mut m = Menu::new(Settings::default(), Controls::default());
     m.step(reader.read(&Report::idle()));
     let r = &mut reader;
-    main_to(&mut m, r, "Garage");
-    tab_to(&mut m, r, "Machines");
+    main_to(&mut m, r, "Garagem");
+    tab_to(&mut m, r, "Máquinas");
     let cars: Vec<(String, usize, bool)> =
         m.garage_tiles().into_iter().filter(|t| matches!(t.of, menu::tiles::TileOf::DiscCar(_))).map(|t| (t.name, t.section, t.locked.is_none())).collect();
     let want = |n: &str| (n.to_string(), 2, true);
     assert_eq!(cars, vec![want("Buggy"), want("Monster Truck"), want("Baja")]);
     let headings: Vec<String> = m.page().iter().filter(|row| row.kind == menu::Kind::Heading).map(|row| row.label.clone()).collect();
-    assert!(headings.iter().any(|h| h == "Quads & cars"), "{headings:?}");
+    assert!(headings.iter().any(|h| h == "Quadriciclos e carros"), "{headings:?}");
     tile_to(&mut m, r, "Monster Truck");
     let row = m.page()[m.cursor(Screen::Garage)].clone();
     assert_eq!((row.off.is_none(), row.about.as_str()), (true, menu::tiles::CAR_ABOUT));
@@ -2812,44 +2812,44 @@ fn the_fliers_tab_picks_a_renamed_packs_skins_per_seat() {
     assert_eq!(m.fliers().iter().filter(|f| f.pack == roster::ORIGINAL_PACK).count(), 4, "MX Unleashed's are always offered");
     m.step(reader.read(&Report::idle()));
     let r = &mut reader;
-    main_to(&mut m, r, "Garage");
-    tab_to(&mut m, r, "Machines");
+    main_to(&mut m, r, "Garagem");
+    tab_to(&mut m, r, "Máquinas");
     // P341: the kinds are the Fliers section's tiles, their skins the tiles' liveries.
     let fliers: Vec<String> = m.garage_tiles().into_iter().filter(|t| t.section == 1).map(|t| t.name).collect();
-    assert_eq!(fliers, ["Plane", "Helicopter", "Hovercraft"]);
+    assert_eq!(fliers, ["Avião", "Helicóptero", "Hovercraft"]);
     assert_eq!(m.garage_flier(), None, "on the Player row the stage shows the bike");
-    let skin = |m: &Menu| tile_named(m, "Plane").liveries[tile_named(m, "Plane").livery].0.clone();
-    assert_eq!(skin(&m), "Biplane");
-    let names: Vec<(String, bool)> = tile_named(&m, "Plane").liveries.into_iter().map(|(n, why)| (n, why.is_some())).collect();
-    let want = [("Biplane", false), ("Biplane, Second Livery", false), ("Red Baron", false), ("Broken", true)];
+    let skin = |m: &Menu| tile_named(m, "Avião").liveries[tile_named(m, "Avião").livery].0.clone();
+    assert_eq!(skin(&m), "Biplano");
+    let names: Vec<(String, bool)> = tile_named(&m, "Avião").liveries.into_iter().map(|(n, why)| (n, why.is_some())).collect();
+    let want = [("Biplano", false), ("Biplano, Segunda Pintura", false), ("Red Baron", false), ("Broken", true)];
     assert_eq!(names, want.map(|(n, w)| (n.to_string(), w)));
     assert_eq!(tile_named(&m, "Hovercraft").locked.as_deref(), Some("openmx cannot fly a hovercraft yet"));
-    tile_to(&mut m, r, "Plane");
+    tile_to(&mut m, r, "Avião");
     tap(&mut m, r, Control::R1);
     tap(&mut m, r, Control::R1);
     assert_eq!(skin(&m), "Red Baron");
-    assert_eq!(tile_named(&m, "Plane").class, "Some Game");
+    assert_eq!(tile_named(&m, "Avião").class, "Some Game");
     tap(&mut m, r, Control::R1);
-    assert_eq!(skin(&m), "Biplane", "Broken is stepped over");
+    assert_eq!(skin(&m), "Biplano", "Broken is stepped over");
     // P315a: the stage turns the tile's pick, and its arrows step it, as L1 and R1 do.
     assert_eq!(m.garage_flier().map(|f| f.skin.as_str()), Some("biplane"), "the stage shows the plane tile's pick");
     let size = (1280, 720);
     let arrow = |m: &Menu, side: usize| m.flier_arrow_point(side, size).expect("the Machines tab's stage has its arrows");
     assert!(m.click(arrow(&m, 1), size));
-    assert_eq!(skin(&m), "Biplane, Second Livery", "the right arrow steps the skin");
+    assert_eq!(skin(&m), "Biplano, Segunda Pintura", "the right arrow steps the skin");
     assert_eq!(m.garage_flier().map(|f| f.skin.as_str()), Some("biplane2"));
     let ahead: Vec<String> = m.garage_flier_neighbours().iter().map(|f| f.skin.clone()).collect();
     assert_eq!(ahead, ["biplane3", "biplane"], "its neighbours, dressed ahead");
     assert!(m.click(arrow(&m, 0), size));
-    assert_eq!(skin(&m), "Biplane", "the left arrow steps it back");
+    assert_eq!(skin(&m), "Biplano", "the left arrow steps it back");
     tap(&mut m, r, Control::Right);
     assert_eq!(m.garage_flier().map(|f| f.skin.as_str()), Some("kiowa"), "on the helicopter's tile it shows the helicopter");
     assert!(m.click(arrow(&m, 1), size));
-    let heli = tile_named(&m, "Helicopter");
-    assert_eq!(heli.liveries[heli.livery].0, "Kiowa, Second Livery", "and the arrows step the helicopter");
+    let heli = tile_named(&m, "Helicóptero");
+    assert_eq!(heli.liveries[heli.livery].0, "Kiowa, Segunda Pintura", "and the arrows step the helicopter");
     assert!(m.click(arrow(&m, 0), size));
     tap(&mut m, r, Control::Left);
-    assert_eq!(m.page()[m.cursor(Screen::Garage)].label, "Plane");
+    assert_eq!(m.page()[m.cursor(Screen::Garage)].label, "Avião");
     tap(&mut m, r, Control::L1);
     tap(&mut m, r, Control::Circle);
     assert!(m.take_picks_changed());
@@ -2889,12 +2889,12 @@ fn l1_and_r1_turn_the_livery_and_l2_r2_move_the_garage_tabs() {
     let mut m = Menu::new(Settings::default(), Controls::default()).with_garage(catalogue, Picks::default());
     m.step(reader.read(&Report::idle()));
     let r = &mut reader;
-    main_to(&mut m, r, "Garage");
-    tab_to(&mut m, r, "Machines");
+    main_to(&mut m, r, "Garagem");
+    tab_to(&mut m, r, "Máquinas");
     let on = |m: &Menu| m.cursor(Screen::Garage);
 
     // A flier's tile: R1 and L1 step its skin, the cursor staying put.
-    tile_to(&mut m, r, "Plane");
+    tile_to(&mut m, r, "Avião");
     let at = on(&m);
     assert_eq!(m.garage_flier().map(|f| f.skin.as_str()), Some("biplane"));
     tap(&mut m, r, Control::R1);
@@ -2915,14 +2915,14 @@ fn l1_and_r1_turn_the_livery_and_l2_r2_move_the_garage_tabs() {
 
     // L2 and R2 are the tabs, and L1 and R1 are nothing on the other tabs.
     tap(&mut m, r, Control::R2);
-    assert_eq!(GARAGE_TABS[m.tab(Screen::Garage)], "Gear");
+    assert_eq!(GARAGE_TABS[m.tab(Screen::Garage)], "Equipamento");
     let gear = m.page();
     tap(&mut m, r, Control::R1);
     tap(&mut m, r, Control::L1);
     assert_eq!(m.page(), gear, "L1 and R1 change nothing on the Gear tab");
-    assert_eq!(GARAGE_TABS[m.tab(Screen::Garage)], "Gear");
+    assert_eq!(GARAGE_TABS[m.tab(Screen::Garage)], "Equipamento");
     tap(&mut m, r, Control::L2);
-    assert_eq!(GARAGE_TABS[m.tab(Screen::Garage)], "Machines");
+    assert_eq!(GARAGE_TABS[m.tab(Screen::Garage)], "Máquinas");
 }
 
 /// P315c: the Garage's machine picker is one tab — the bike's class, model and paint, its driving
@@ -2956,12 +2956,12 @@ fn the_machine_picker_lists_pack_bikes_and_round_trips_garage_txt() {
     m.set_machines(vec![pack("bike", "250", "Test 250", ride), pack("bike", "450", "Test 450", ride), pack("atv", "", "Test quads", "openmx cannot ride a quad yet")]);
     m.step(reader.read(&Report::idle()));
     let r = &mut reader;
-    main_to(&mut m, r, "Garage");
-    tab_to(&mut m, r, "Machines");
+    main_to(&mut m, r, "Garagem");
+    tab_to(&mut m, r, "Máquinas");
     // P341: the pack's bikes are greyed tiles among the disc's, by class and game; so is its quad.
     let t250 = tile_named(&m, "Test 250");
     assert_eq!((t250.section, t250.class.as_str(), t250.locked.as_deref()), (0, "Test Game 250cc", Some(ride)));
-    let quad = tile_named(&m, "Quad");
+    let quad = tile_named(&m, "Quadriciclo");
     assert_eq!((quad.section, quad.locked.as_deref(), quad.class.as_str()), (2, Some("openmx cannot ride a quad yet"), "Test Game"));
     let riding = m.garage_tiles().into_iter().find(|t| t.riding).expect("the ridden bike's tile");
     assert_eq!(riding.class, "125cc");
@@ -2985,7 +2985,7 @@ fn the_machine_picker_lists_pack_bikes_and_round_trips_garage_txt() {
     assert!(tile_named(&m, &disc250.name).riding);
     down_to(&mut m, r, Key::Garage(G::Tier));
     tap(&mut m, r, Control::Right);
-    tile_to(&mut m, r, "Plane");
+    tile_to(&mut m, r, "Avião");
     tap(&mut m, r, Control::R1);
     assert_eq!(m.garage_flier().map(|f| f.skin.as_str()), Some("biplane2"));
     tap(&mut m, r, Control::Circle);
@@ -3035,14 +3035,14 @@ fn the_quad_row_picks_a_handling_file_and_the_pause_offers_it() {
     m.set_machines(vec![quad("atv_Race250P", "Race 250 P"), quad("atv_s_Pro250A", "Pro 250 A Sport")]);
     m.step(reader.read(&Report::idle()));
     let r = &mut reader;
-    main_to(&mut m, r, "Garage");
-    tab_to(&mut m, r, "Machines");
+    main_to(&mut m, r, "Garagem");
+    tab_to(&mut m, r, "Máquinas");
     // P341: the Quad tile's liveries are Off and the files, L1 and R1 the pick.
-    let row = |m: &Menu| m.page().iter().find(|row| row.label == "Quad").cloned().unwrap();
+    let row = |m: &Menu| m.page().iter().find(|row| row.label == "Quadriciclo").cloned().unwrap();
     let q = row(&m);
-    assert_eq!(q.choices, ["Off", "Race 250 P", "Pro 250 A Sport"]);
-    assert_eq!((q.value.as_str(), q.off.as_deref()), ("Off", None));
-    tile_to(&mut m, r, "Quad");
+    assert_eq!(q.choices, ["Desligado", "Race 250 P", "Pro 250 A Sport"]);
+    assert_eq!((q.value.as_str(), q.off.as_deref()), ("Desligado", None));
+    tile_to(&mut m, r, "Quadriciclo");
     tap(&mut m, r, Control::R1);
     assert_eq!(m.settings.atv, "atv_Race250P");
     assert_eq!(row(&m).value, "Race 250 P");
@@ -3061,7 +3061,7 @@ fn the_quad_row_picks_a_handling_file_and_the_pause_offers_it() {
     assert!(!m.choices(0).contains(&Machine::Atv));
     m.atv[0] = true;
     assert_eq!(m.choices(0).last(), Some(&Machine::Atv));
-    assert_eq!((Machine::Atv.word(), Machine::Atv.label()), ("atv", "Quad"));
+    assert_eq!((Machine::Atv.word(), Machine::Atv.label()), ("atv", "Quadriciclo"));
     m.switched(0, Machine::Atv);
     assert!(!m.choices(0).contains(&Machine::Atv));
     assert_eq!(m.choices(0).first(), Some(&Machine::Bike));
@@ -3084,7 +3084,7 @@ fn an_mxvatv_car_is_off_by_default_and_the_pause_offers_a_picked_one() {
     m.atv[0] = true;
     m.mxvatv_car[0] = true;
     assert_eq!(m.choices(0)[m.choices(0).len() - 2..], [Machine::Atv, Machine::MxvatvCar]);
-    assert_eq!((Machine::MxvatvCar.word(), Machine::MxvatvCar.label()), ("mxvatv_car", "MX vs. ATV Car"));
+    assert_eq!((Machine::MxvatvCar.word(), Machine::MxvatvCar.label()), ("mxvatv_car", "Carro do MX vs. ATV"));
     assert_eq!(Machine::from_word("mxvatv_car"), Some(Machine::MxvatvCar));
     assert_eq!(Kind::parse("mxvatv_car").map(Kind::name), Ok("mxvatv_car"));
     m.switched(0, Machine::MxvatvCar);
@@ -3118,20 +3118,20 @@ fn the_car_tile_picks_an_mxvatv_car_and_the_pause_offers_it() {
         name: name.into(),
         why: None,
     };
-    let five = [("buggy", "Buggy"), ("monstertruck", "Monster Truck"), ("baja", "Baja"), ("golfcart", "Golf Cart"), ("sandrail", "Sandrail")];
+    let five = [("buggy", "Buggy"), ("monstertruck", "Monster Truck"), ("baja", "Baja"), ("golfcart", "Carrinho de Golfe"), ("sandrail", "Sandrail")];
     let mut reader = Reader::new();
     let mut m = Menu::new(Settings::default(), Controls::default()).with_garage(catalogue, Picks::default());
     m.set_machines(five.iter().map(|(s, n)| car(s, n)).collect());
     m.step(reader.read(&Report::idle()));
     let r = &mut reader;
-    main_to(&mut m, r, "Garage");
-    tab_to(&mut m, r, "Machines");
-    let row = |m: &Menu| m.page().iter().find(|row| row.label == "Car").cloned().unwrap();
+    main_to(&mut m, r, "Garagem");
+    tab_to(&mut m, r, "Máquinas");
+    let row = |m: &Menu| m.page().iter().find(|row| row.label == "Carro").cloned().unwrap();
     let c = row(&m);
-    assert_eq!(c.choices, ["Off", "Buggy", "Monster Truck", "Baja", "Golf Cart", "Sandrail"]);
-    assert_eq!((c.value.as_str(), c.off.as_deref()), ("Off", None));
-    assert!(!m.page().iter().any(|row| row.label == "Quad"), "no quad pack, no Quad tile");
-    tile_to(&mut m, r, "Car");
+    assert_eq!(c.choices, ["Desligado", "Buggy", "Monster Truck", "Baja", "Carrinho de Golfe", "Sandrail"]);
+    assert_eq!((c.value.as_str(), c.off.as_deref()), ("Desligado", None));
+    assert!(!m.page().iter().any(|row| row.label == "Quadriciclo"), "no quad pack, no Quad tile");
+    tile_to(&mut m, r, "Carro");
     tap(&mut m, r, Control::R1);
     assert_eq!((m.settings.mxvatv_car.as_str(), row(&m).value.as_str()), ("buggy", "Buggy"));
     tap(&mut m, r, Control::L1);
@@ -3155,7 +3155,7 @@ fn the_car_tile_picks_an_mxvatv_car_and_the_pause_offers_it() {
     m.mxvatv_car[0] = true;
     assert_eq!(m.choices(0).last(), Some(&Machine::MxvatvCar));
     let switch = |m: &Menu| m.pause_tiles().into_iter().find(|t| t.of == TileOf::Switch(Machine::MxvatvCar));
-    assert_eq!(switch(&m).map(|t| (t.name, t.section, t.riding)), Some(("MX vs. ATV Car".into(), 2, false)));
+    assert_eq!(switch(&m).map(|t| (t.name, t.section, t.riding)), Some(("Carro do MX vs. ATV".into(), 2, false)));
     m.switched(0, Machine::MxvatvCar);
     assert!(!m.choices(0).contains(&Machine::MxvatvCar));
     assert_eq!(switch(&m).map(|t| t.riding), Some(true));
@@ -3186,12 +3186,12 @@ fn the_bike_tab_picks_each_seats_handling() {
     m.set_trick_packs(packs.clone());
     m.step(reader.read(&Report::idle()));
     let r = &mut reader;
-    main_to(&mut m, r, "Garage");
-    tab_to(&mut m, r, "Machines");
+    main_to(&mut m, r, "Garagem");
+    tab_to(&mut m, r, "Máquinas");
     let row = |m: &Menu| m.page().iter().find(|row| row.key == Key::Handling).cloned().expect("a Handling row on the Bike tab");
     assert_eq!(row(&m).choices, ["Original", "MX vs. ATV, Unleashed tricks", "Untamed, Unleashed tricks", "MX vs. ATV, Untamed tricks", "Untamed, Untamed tricks"], "the pack with no bike files offers none");
     assert_eq!(row(&m).value, "Original");
-    assert_eq!(row(&m).note.as_deref(), Some("MX Unleashed's bikes."));
+    assert_eq!(row(&m).note.as_deref(), Some("As motos do MX Unleashed."));
     assert!(row(&m).off.is_none());
     down_to(&mut m, r, Key::Handling);
     tap(&mut m, r, Control::Right);
@@ -3215,8 +3215,8 @@ fn the_bike_tab_picks_each_seats_handling() {
     assert!(text.contains("seat1.handling = bike mxvatv mxvatv\n") && text.contains("seat2.handling = bike mxvatv untamed\n"), "{text}");
     assert_eq!(Picks::parse(&text), m.picks, "garage.txt reads back");
     // Settings → Ride: no Handling rows; the gyros are no longer greyed, as a seat rides MX vs. ATV's.
-    main_to(&mut m, r, "Settings");
-    tab_to(&mut m, r, "Ride");
+    main_to(&mut m, r, "Configurações");
+    tab_to(&mut m, r, "Pilotagem");
     assert!(m.page().iter().all(|row| row.key != Key::Handling && row.label != "Handling From"));
     assert!(m.page().iter().find(|row| row.key == Key::BrakeGyro).unwrap().off.is_none());
 
@@ -3226,10 +3226,10 @@ fn the_bike_tab_picks_each_seats_handling() {
     let mut reader = Reader::new();
     m.step(reader.read(&Report::idle()));
     let r = &mut reader;
-    main_to(&mut m, r, "Garage");
-    tab_to(&mut m, r, "Machines");
+    main_to(&mut m, r, "Garagem");
+    tab_to(&mut m, r, "Máquinas");
     assert_eq!(row(&m).choices, ["Original"]);
-    assert_eq!(row(&m).off.as_deref(), Some("MX vs. ATV's and Untamed's come in trick packs in the mods folder's tricks/"));
+    assert_eq!(row(&m).off.as_deref(), Some("As do MX vs. ATV e do Untamed vêm em pacotes de manobras em tricks/ na pasta de mods"));
 
     // An older file's Handling and Handling From: 1P's pick, and the settings written without them.
     let old = Settings::parse("handling = untamed\nhandling_pack = untamed\nbrake_gyro = off\n");
@@ -3249,8 +3249,8 @@ fn the_bike_tab_picks_each_seats_handling() {
     let mut reader = Reader::new();
     m.step(reader.read(&Report::idle()));
     let r = &mut reader;
-    main_to(&mut m, r, "Garage");
-    tab_to(&mut m, r, "Machines");
+    main_to(&mut m, r, "Garagem");
+    tab_to(&mut m, r, "Máquinas");
     assert_eq!(row(&m).value, "MX vs. ATV, Untamed tricks", "the first trick pack on");
     // A seat that already has a pick of its own keeps it.
     let mut picks = Picks::default();
@@ -3281,23 +3281,23 @@ fn a_picked_bike_and_rider_reach_the_ride_that_starts_per_seat() {
     let r = &mut reader;
 
     // The garage from the main menu, on 1P (P118: one pad dresses every seat by its Player row).
-    main_to(&mut m, r, "Garage");
+    main_to(&mut m, r, "Garagem");
     assert_eq!(m.screen(), Some(Screen::Garage));
     assert_eq!(m.page()[0].value, "1P");
     // 1P: a 250's tile (P341) and Tier to Pro, then the Rider tab's next rider.
-    tab_to(&mut m, r, "Machines");
+    tab_to(&mut m, r, "Máquinas");
     let of_class = |m: &Menu, class: &str| m.garage_tiles().into_iter().find(|t| t.class == class && t.locked.is_none()).unwrap().name;
     let t250 = of_class(&m, "250cc");
     tile_to(&mut m, r, &t250);
     tap(&mut m, r, Control::Cross);
     down_to(&mut m, r, Key::Garage(G::Tier));
     tap(&mut m, r, Control::Right);
-    tab_to(&mut m, r, "Rider");
+    tab_to(&mut m, r, "Piloto");
     down_to(&mut m, r, Key::Garage(G::Rider));
     tap(&mut m, r, Control::Right);
     // 2P: a 50's tile, and the rider two along in its second colours. There is no Tuning
     // row: a player always rides the P files, the AI riders' A ones never.
-    tab_to(&mut m, r, "Machines");
+    tab_to(&mut m, r, "Máquinas");
     down_to(&mut m, r, Key::Player);
     tap(&mut m, r, Control::Right);
     assert_eq!(m.page()[0].value, "2P");
@@ -3305,7 +3305,7 @@ fn a_picked_bike_and_rider_reach_the_ride_that_starts_per_seat() {
     let t50 = of_class(&m, "50cc");
     tile_to(&mut m, r, &t50);
     tap(&mut m, r, Control::Cross);
-    tab_to(&mut m, r, "Rider");
+    tab_to(&mut m, r, "Piloto");
     assert_eq!(m.page()[0].value, "2P", "the Player row is every tab's");
     down_to(&mut m, r, Key::Garage(G::Rider));
     tap(&mut m, r, Control::Right);
@@ -3335,7 +3335,7 @@ fn a_picked_bike_and_rider_reach_the_ride_that_starts_per_seat() {
     std::fs::remove_dir_all(&dir).ok();
 
     // Free Ride, Cross on the first track: the ride starts, and it is the two seats' picks.
-    main_to(&mut m, r, "Free Ride");
+    main_to(&mut m, r, "Modo Livre");
     let acts = tap(&mut m, r, Control::Cross);
     assert!(acts.contains(&Act::Ride("free06".into())), "{acts:?}");
     let picks = m.ride_picks(2).expect("a catalogue");
@@ -3367,7 +3367,7 @@ fn a_picked_bike_and_rider_reach_the_ride_that_starts_per_seat() {
             // A trick pack with bike files, so the Bike tab's Handling row has more than the original's (P315d).
             m.set_trick_packs(vec![menu::TrickPack { id: "mxvatv".into(), name: "Unleashed tricks".into(), extras: Vec::new(), phy: true }]);
             m.step(reader.read(&Report::idle()));
-            main_to(&mut m, &mut reader, "Garage");
+            main_to(&mut m, &mut reader, "Garagem");
             tab_to(&mut m, &mut reader, tab);
             (m, reader)
         };
@@ -3395,7 +3395,7 @@ fn a_seat_dresses_its_rider_saves_the_look_and_a_second_seat_rides_it_after_a_re
     let mut m = Menu::new(Settings::default(), Controls::default()).with_garage(catalogue.clone(), Picks::default()).with_looks(Presets::default());
     m.step(reader.read(&Report::idle()));
     let r = &mut reader;
-    main_to(&mut m, r, "Garage");
+    main_to(&mut m, r, "Garagem");
     assert_eq!(m.screen(), Some(Screen::Garage));
     let stock = m.garage(0).unwrap().pick.clone();
 
@@ -3426,7 +3426,7 @@ fn a_seat_dresses_its_rider_saves_the_look_and_a_second_seat_rides_it_after_a_re
     tap(&mut m, r, Control::Right);
     tap(&mut m, r, Control::Left);
     // The Gear tab: a helmet, the second goggles and the last boots.
-    tab_to(&mut m, r, "Gear");
+    tab_to(&mut m, r, "Equipamento");
     down_to(&mut m, r, Key::Garage(Row::Piece(Piece::Helmet)));
     tap(&mut m, r, Control::Right);
     down_to(&mut m, r, Key::Garage(Row::Piece(Piece::Goggles)));
@@ -3444,7 +3444,7 @@ fn a_seat_dresses_its_rider_saves_the_look_and_a_second_seat_rides_it_after_a_re
     assert_eq!(one.look.piece(Piece::Boots), catalogue.wardrobe.pieces[Piece::Boots as usize].last().unwrap());
 
     // Cross on Save as Preset, back on the Rider tab, saves it under its name and number.
-    tab_to(&mut m, r, "Rider");
+    tab_to(&mut m, r, "Piloto");
     down_to(&mut m, r, Key::Garage(Row::Preset));
     tap(&mut m, r, Control::Cross);
     assert!(m.take_looks_changed());
@@ -3597,7 +3597,7 @@ fn on_the_splash() -> (Menu, Readers) {
     (m, Readers::new())
 }
 
-/// Frames until the "Player 1" card hands over to the main menu, every device at rest.
+/// Frames until the "Jogador 1" card hands over to the main menu, every device at rest.
 fn past_the_card(m: &mut Menu, r: &mut Readers, rest: &[(Dev, Report)]) {
     for _ in 0..CLAIMED_FRAMES {
         devices(m, r, rest);
@@ -3661,7 +3661,7 @@ fn the_device_that_presses_cross_is_1p_and_the_only_one_driving_the_main_menu() 
 /// controller and the touch pad is listed, its ✕ starts the game.
 #[test]
 fn the_touch_pad_s_cross_takes_1p_on_the_splash() {
-    let touch = pad("Touch pad");
+    let touch = pad("Tela de toque");
     let rest = [(Dev::Keys, Report::idle()), (touch.clone(), Report::idle())];
     let (mut m, mut r) = on_the_splash();
     devices(&mut m, &mut r, &rest);
@@ -3900,7 +3900,7 @@ fn pads_join_move_and_leave_and_an_unplugged_one_keeps_its_seat() {
     front_frame(&mut m, &mut rd, &three, &vec![Report::idle(); 4]);
     assert!(matches!(m.join.seats[2], join::Seat::Gone(2)), "{:?}", m.join.seats);
     assert_eq!(m.join.views(), vec![0, 2]);
-    assert_eq!(m.join.label(2, |d| format!("Pad {}", d + 1)), "Pad 3 - gone");
+    assert_eq!(m.join.label(2, |d| format!("Controle {}", d + 1)), "Controle 3 - saiu");
     // Pad 1 rejoins and pad 3 joins: neither takes the gone seat; Right from 2P steps past it.
     tap_device(&mut m, &mut rd, &three, 1, Control::Cross);
     tap_device(&mut m, &mut rd, &three, 3, Control::Cross);
@@ -4085,16 +4085,16 @@ fn the_sound_rows_pick_the_music_and_the_volumes() {
     use menu::Key;
     let (mut m, mut r) = fresh();
     m.music_choices = vec![("disc:ooc".into(), "Out of Control - Hoobastank".into()), ("folder:mine.wav".into(), "mine".into())];
-    settings_at(&mut m, &mut r, "Audio");
+    settings_at(&mut m, &mut r, "Áudio");
     let value = |m: &Menu| m.page()[m.cursor(Screen::Settings)].value.clone();
     down_to(&mut m, &mut r, Key::MusicPlays);
     assert_eq!(m.settings.music, "shuffle");
-    assert_eq!(value(&m), "Shuffle");
+    assert_eq!(value(&m), "Aleatório");
     tap(&mut m, &mut r, Control::Right);
-    assert_eq!((m.settings.music.as_str(), value(&m).as_str()), ("order", "In Order"));
+    assert_eq!((m.settings.music.as_str(), value(&m).as_str()), ("order", "Em ordem"));
     tap(&mut m, &mut r, Control::Right);
     assert_eq!(m.settings.music, "disc:ooc", "One Song is on the song row's");
-    assert_eq!(value(&m), "One Song");
+    assert_eq!(value(&m), "Uma música");
     assert_eq!(m.take_tunes(), [menu::Tune::Play("disc:ooc".into())]);
     // The Song row: right is the next song, which plays.
     tap(&mut m, &mut r, Control::Down);
@@ -4109,8 +4109,8 @@ fn the_sound_rows_pick_the_music_and_the_volumes() {
     assert_eq!(m.settings.music, "off");
     let rows = m.page();
     let off = |k: Key| rows.iter().find(|r| r.key == k).unwrap().off.clone();
-    assert_eq!(off(Key::Song).as_deref(), Some("Only with Music Plays: One Song"));
-    assert_eq!(off(Key::SkipSong).as_deref(), Some("The music is off"));
+    assert_eq!(off(Key::Song).as_deref(), Some("Só com Reprodução da música: Uma música"));
+    assert_eq!(off(Key::SkipSong).as_deref(), Some("A música está desligada"));
     tap(&mut m, &mut r, Control::Left);
     assert_eq!(m.settings.music, "folder:mine.wav", "back to the one song");
     // The music volume, down to nothing and no further, by fives from 70 (P56).
@@ -4362,7 +4362,7 @@ fn a_nintendo_pad_s_bottom_button_confirms_until_its_row_says_labels() {
     }
     assert_eq!(m.screen(), Some(Screen::Main));
     // B confirms Settings, A goes back out, B goes in again.
-    let at = menu::MAIN.iter().position(|n| *n == "Settings").unwrap();
+    let at = menu::MAIN.iter().position(|n| *n == "Configurações").unwrap();
     for _ in 0..64 {
         if m.cursor(Screen::Main) == at {
             break;
@@ -4379,12 +4379,12 @@ fn a_nintendo_pad_s_bottom_button_confirms_until_its_row_says_labels() {
 
     // R along the tabs to Controls, the hat down to the row, which reads By Position.
     for _ in 0..8 {
-        if m.tabs(Screen::Settings)[m.tab(Screen::Settings)] == "Controls" {
+        if m.tabs(Screen::Settings)[m.tab(Screen::Settings)] == "Controles" {
             break;
         }
         press(&mut m, &mut seats, &mut readers, &mut pro, r);
     }
-    assert_eq!(m.tabs(Screen::Settings)[m.tab(Screen::Settings)], "Controls");
+    assert_eq!(m.tabs(Screen::Settings)[m.tab(Screen::Settings)], "Controles");
     for _ in 0..16 {
         if m.page()[m.cursor(Screen::Settings)].key == menu::Key::Nintendo {
             break;
@@ -4392,10 +4392,10 @@ fn a_nintendo_pad_s_bottom_button_confirms_until_its_row_says_labels() {
         hat(&mut m, &mut seats, &mut readers, &mut pro, 5, i16::MAX);
     }
     let row = &m.page()[m.cursor(Screen::Settings)];
-    assert_eq!((row.key, row.label.as_str(), row.value.as_str()), (menu::Key::Nintendo, "Nintendo A/B", "By Position"));
+    assert_eq!((row.key, row.label.as_str(), row.value.as_str()), (menu::Key::Nintendo, "Nintendo A/B", "Pela posição"));
     // The hat's right flips it, and from the next frame the pad is on its labels.
     hat(&mut m, &mut seats, &mut readers, &mut pro, 4, i16::MAX);
-    assert_eq!(m.page()[m.cursor(Screen::Settings)].value, "By Label");
+    assert_eq!(m.page()[m.cursor(Screen::Settings)].value, "Pelo rótulo");
     assert!(!m.controls.nintendo_positions);
     assert!(std::fs::read_to_string(dir.join(menu::CONTROLS_FILE)).unwrap().contains("nintendo = by-label\n"));
     // B goes back now, and A confirms.
@@ -4437,22 +4437,22 @@ fn the_modifiers_page_shows_one_machines_knobs_at_a_time() {
     use game_sim::modifiers::Category;
     use menu::Key;
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Modifiers));
     assert_eq!((m.page()[0].key, m.page()[1].key), (Key::Player, Key::ModsMachine));
     // With no mod machine's addition on (P287's ATV): the original's four and the world.
     assert_eq!(m.page()[1].choices, Category::ALL.map(|c| c.label().to_string()).to_vec());
-    assert_eq!(m.page()[1].value, "Bike");
+    assert_eq!(m.page()[1].value, "Moto");
     let mut seen = Vec::new();
     for c in Category::ALL {
         pick_category(&mut m, &mut r, c);
         let knobs: Vec<Knob> = m.page().iter().filter_map(|row| match row.key { Key::Knob(k) => Some(k), _ => None }).collect();
         assert_eq!(knobs, c.knobs(), "{c:?}");
         assert!(knobs.iter().all(|k| k.category() == c));
-        assert_eq!(m.page().iter().any(|row| row.label == "Wrecks"), c == Category::Bike, "{c:?}");
-        assert_eq!(m.page().last().unwrap().label, "Reset to Original", "{c:?}");
+        assert_eq!(m.page().iter().any(|row| row.label == "Quedas"), c == Category::Bike, "{c:?}");
+        assert_eq!(m.page().last().unwrap().label, "Restaurar original", "{c:?}");
         seen.extend(knobs);
     }
     seen.sort_by_key(|k| Knob::MENU.iter().position(|m| m == k));
@@ -4469,7 +4469,7 @@ fn the_modifiers_page_shows_one_machines_knobs_at_a_time() {
     down_to(&mut m, &mut r, Key::Knob(Knob::CarGrip));
     tap(&mut m, &mut r, Control::Left);
     assert_eq!((m.settings.modifiers.get(0, Knob::KiowaClimb), m.settings.modifiers.get(3, Knob::CarGrip)), (110, 90));
-    assert!(m.page()[1].tips.iter().any(|t| t.contains("1 changed")), "{:?}", m.page()[1].tips);
+    assert!(m.page()[1].tips.iter().any(|t| t.contains("1 alterados")), "{:?}", m.page()[1].tips);
     // Saved from the Cars page, the preset holds the Kiowa's too; Reset puts both back, and loading it both again.
     down_to(&mut m, &mut r, Key::SavePreset);
     tap(&mut m, &mut r, Control::Cross);
@@ -4481,13 +4481,13 @@ fn the_modifiers_page_shows_one_machines_knobs_at_a_time() {
     down_to(&mut m, &mut r, Key::ResetMods);
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.settings.modifiers.is_original());
-    assert_eq!(m.page()[1].value, "Cars", "a reset keeps the machine");
+    assert_eq!(m.page()[1].value, "Carros", "a reset keeps the machine");
 
     // Under the pause the page opens on the pausing player's machine.
     let (mut m, mut r) = fresh();
     m.up[0] = Machine::Helicopter;
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Game Modifiers");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Modificadores");
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.page()[1].value, "Kiowa");
     assert!(m.page().iter().any(|row| row.key == Key::Knob(Knob::KiowaCeiling)));
@@ -4502,25 +4502,25 @@ fn the_atv_category_shows_while_the_quad_addition_is_on() {
     use game_sim::modifiers::Category;
     use menu::Key;
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
-    assert!(!m.page()[1].choices.iter().any(|c| c == "ATV"), "off by default");
+    assert!(!m.page()[1].choices.iter().any(|c| c == "Quadriciclo"), "off by default");
     m.settings.atv = "atv_Race250P".into();
     let mut want: Vec<String> = Category::ALL.map(|c| c.label().to_string()).to_vec();
-    want.insert(4, "ATV".into());
+    want.insert(4, "Quadriciclo".into());
     assert_eq!(m.page()[1].choices, want);
     pick_category(&mut m, &mut r, Category::Atv);
     let knobs: Vec<Knob> = m.page().iter().filter_map(|row| match row.key { Key::Knob(k) => Some(k), _ => None }).collect();
     assert_eq!(knobs, [Knob::AtvSpeed, Knob::AtvAccel, Knob::AtvGrip, Knob::AtvSuspension]);
-    assert!(!m.page().iter().any(|row| row.label == "Wrecks"));
+    assert!(!m.page().iter().any(|row| row.label == "Quedas"));
     down_to(&mut m, &mut r, Key::Knob(Knob::AtvGrip));
     tap(&mut m, &mut r, Control::Right);
     assert_eq!(m.settings.modifiers.get(0, Knob::AtvGrip), 110);
-    assert!(m.page()[1].tips.iter().any(|t| t == "1 changed"), "{:?}", m.page()[1].tips);
+    assert!(m.page()[1].tips.iter().any(|t| t == "1 alterados"), "{:?}", m.page()[1].tips);
     // Off again, the row goes and the page falls back to the first machine's; the value is kept.
     m.settings.atv.clear();
-    assert_eq!(m.page()[1].value, "Bike");
+    assert_eq!(m.page()[1].value, "Moto");
     assert_eq!(m.settings.modifiers.get(0, Knob::AtvGrip), 110);
 
     // Under the pause, a ride with a quad (`--atv`) offers it, and on the quad the page opens there.
@@ -4528,9 +4528,9 @@ fn the_atv_category_shows_while_the_quad_addition_is_on() {
     m.atv[0] = true;
     m.up[0] = Machine::Atv;
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Game Modifiers");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Modificadores");
     tap(&mut m, &mut r, Control::Cross);
-    assert_eq!(m.page()[1].value, "ATV");
+    assert_eq!(m.page()[1].value, "Quadriciclo");
     assert!(m.page().iter().any(|row| row.key == Key::Knob(Knob::AtvSuspension)));
 }
 
@@ -4543,30 +4543,30 @@ fn the_mxvatv_cars_category_shows_while_the_car_addition_is_on() {
     use game_sim::modifiers::Category;
     use menu::Key;
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
-    assert!(!m.page()[1].choices.iter().any(|c| c == "MX vs. ATV Cars"), "off by default");
+    assert!(!m.page()[1].choices.iter().any(|c| c == "Carros MX vs. ATV"), "off by default");
     m.settings.mxvatv_car = "buggy".into();
     let mut want: Vec<String> = Category::ALL.map(|c| c.label().to_string()).to_vec();
-    want.insert(4, "MX vs. ATV Cars".into());
+    want.insert(4, "Carros MX vs. ATV".into());
     assert_eq!(m.page()[1].choices, want);
     // With the quad on too, the quad's first, then the cars'.
     m.settings.atv = "atv_Race250P".into();
-    assert_eq!(&m.page()[1].choices[4..], ["ATV", "MX vs. ATV Cars", "World"]);
+    assert_eq!(&m.page()[1].choices[4..], ["Quadriciclo", "Carros MX vs. ATV", "Mundo"]);
     m.settings.atv.clear();
     pick_category(&mut m, &mut r, Category::MxvatvCars);
     let knobs: Vec<Knob> = m.page().iter().filter_map(|row| match row.key { Key::Knob(k) => Some(k), _ => None }).collect();
     assert_eq!(knobs, [Knob::MxvatvCarSpeed, Knob::MxvatvCarAccel, Knob::MxvatvCarGrip, Knob::MxvatvCarSuspension]);
-    assert!(!m.page().iter().any(|row| row.label == "Wrecks"));
+    assert!(!m.page().iter().any(|row| row.label == "Quedas"));
     down_to(&mut m, &mut r, Key::Knob(Knob::MxvatvCarGrip));
     tap(&mut m, &mut r, Control::Right);
     assert_eq!(m.settings.modifiers.get(0, Knob::MxvatvCarGrip), 110);
     assert_eq!(m.settings.modifiers.get(0, Knob::CarGrip), 100, "not the stock cars' knob");
-    assert!(m.page()[1].tips.iter().any(|t| t == "1 changed"), "{:?}", m.page()[1].tips);
+    assert!(m.page()[1].tips.iter().any(|t| t == "1 alterados"), "{:?}", m.page()[1].tips);
     // Off again, the row goes and the page falls back to the first machine's; the value is kept.
     m.settings.mxvatv_car.clear();
-    assert_eq!(m.page()[1].value, "Bike");
+    assert_eq!(m.page()[1].value, "Moto");
     assert_eq!(m.settings.modifiers.get(0, Knob::MxvatvCarGrip), 110);
 
     // Under the pause, a ride with a car (`--mxvatv-car`) offers it, and in the car the page opens there.
@@ -4574,15 +4574,15 @@ fn the_mxvatv_cars_category_shows_while_the_car_addition_is_on() {
     m.mxvatv_car[0] = true;
     m.up[0] = Machine::MxvatvCar;
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Game Modifiers");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Modificadores");
     tap(&mut m, &mut r, Control::Cross);
-    assert_eq!(m.page()[1].value, "MX vs. ATV Cars");
+    assert_eq!(m.page()[1].value, "Carros MX vs. ATV");
     let row = m.page().into_iter().find(|row| row.key == Key::Knob(Knob::MxvatvCarSuspension)).expect("the cars' knobs");
     assert_eq!(row.off, None, "offline, they are the player's own");
     // An online guest's are held.
     m.guest = true;
     let row = m.page().into_iter().find(|row| row.key == Key::Knob(Knob::MxvatvCarSuspension)).expect("still shown");
-    assert_eq!(row.off.as_deref(), Some("Online rides have no MX vs. ATV car yet."));
+    assert_eq!(row.off.as_deref(), Some("Pilotagens online ainda não têm carro do MX vs. ATV."));
 }
 
 /// P55: the Ride tab's Game Modifiers row opens the modifiers; the arrows step a modifier by ten
@@ -4593,7 +4593,7 @@ fn the_mxvatv_cars_category_shows_while_the_car_addition_is_on() {
 fn the_game_modifiers_screen_sets_saves_and_resets() {
     use menu::Key;
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     assert_eq!(m.page()[m.cursor(Screen::Settings)].value, "Original");
     tap(&mut m, &mut r, Control::Cross);
@@ -4603,7 +4603,7 @@ fn the_game_modifiers_screen_sets_saves_and_resets() {
     // and one (S475), Presets' heading and five.
     let bike = game_sim::modifiers::Category::Bike.knobs().len();
     assert_eq!(rows.len(), 2 + bike + 4 + 2 + 1 + 5, "{rows:?}");
-    assert_eq!(rows.last().unwrap().label, "Reset to Original");
+    assert_eq!(rows.last().unwrap().label, "Restaurar original");
     assert!(rows.iter().filter(|r| r.world).all(|r| !matches!(r.key, Key::Knob(k) if k.per_seat())));
 
     // Gravity, a world modifier, down twice: 80 for everyone.
@@ -4652,7 +4652,7 @@ fn the_game_modifiers_screen_sets_saves_and_resets() {
     assert_eq!(m.settings.modifiers, saved);
     // Back on the Ride tab, its row counts them.
     tap(&mut m, &mut r, Control::Circle);
-    assert_eq!(m.page()[m.cursor(Screen::Settings)].value, "2 Changed");
+    assert_eq!(m.page()[m.cursor(Screen::Settings)].value, "2 alterados");
 
     // The file keeps both, and an original set with no presets writes no modifier line at all.
     let dir = scratch("modifiers");
@@ -4670,7 +4670,7 @@ fn the_game_modifiers_screen_sets_saves_and_resets() {
 fn the_biplane_max_height_tops_out_uncapped() {
     use menu::Key;
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Modifiers));
@@ -4683,10 +4683,10 @@ fn the_biplane_max_height_tops_out_uncapped() {
     tap(&mut m, &mut r, Control::Right);
     assert_eq!(row(&m).value, "500%");
     tap(&mut m, &mut r, Control::Right);
-    assert_eq!(row(&m).value, "Uncapped");
+    assert_eq!(row(&m).value, "Sem limite");
     assert!(m.settings.modifiers.uncapped(0) && !m.settings.modifiers.uncapped(1));
     tap(&mut m, &mut r, Control::Right);
-    assert_eq!(row(&m).value, "Uncapped", "there is no step past Uncapped");
+    assert_eq!(row(&m).value, "Sem limite", "there is no step past Uncapped");
     tap(&mut m, &mut r, Control::Left);
     assert_eq!(m.settings.modifiers.get(0, Knob::PlaneCeiling), 500);
     // Cross puts it back to the original's.
@@ -4703,15 +4703,15 @@ fn the_pauses_modifiers_take_when_it_closes_unless_held() {
     use menu::Key;
     let (mut m, mut r) = fresh();
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Settings");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Configurações");
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Settings));
-    tab_to(&mut m, &mut r, "Ride");
+    tab_to(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Modifiers));
     let note = |m: &Menu| m.page()[0].note.clone().unwrap_or_default();
-    assert!(note(&m).contains("when the pause closes"), "{}", note(&m));
+    assert!(note(&m).contains("quando a pausa fechar"), "{}", note(&m));
     down_to(&mut m, &mut r, Key::Knob(Knob::Gravity));
     tap(&mut m, &mut r, Control::Left);
     assert_eq!(m.settings.modifiers.get(0, Knob::Gravity), 90);
@@ -4738,7 +4738,7 @@ fn the_pauses_modifiers_take_when_it_closes_unless_held() {
     // The main menu's page is never held: what it sets is the next ride's.
     m.main();
     m.open(Screen::Modifiers);
-    assert!(note(&m).contains("next"), "{}", note(&m));
+    assert!(note(&m).contains("próxima"), "{}", note(&m));
     assert!(m.page().iter().all(|r| r.off.is_none() || matches!(r.key, Key::LoadPreset | Key::SaveOverPreset | Key::DeletePreset)), "{:?}", m.page());
 }
 
@@ -4751,11 +4751,11 @@ fn the_pauses_modifiers_take_when_it_closes_unless_held() {
 fn a_modifier_preset_is_one_players_set() {
     use menu::Key;
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Modifiers));
-    assert_eq!(m.page()[0].value, "All Players", "the page opens on every player's");
+    assert_eq!(m.page()[0].value, "Todos os jogadores", "the page opens on every player's");
     tap(&mut m, &mut r, Control::Right);
     assert_eq!(m.page()[0].value, "1P");
     let save = |m: &mut Menu, r: &mut Reader, name: &str| {
@@ -4832,9 +4832,9 @@ fn a_modifier_preset_is_one_players_set() {
     let (mut m, mut r) = fresh();
     m.settings.presets = vec![("Fast".into(), fast)];
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Settings");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Configurações");
     tap(&mut m, &mut r, Control::Cross);
-    tab_to(&mut m, &mut r, "Ride");
+    tab_to(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     player(&mut m, &mut r, "2P");
@@ -4858,17 +4858,17 @@ fn the_hosts_all_players_sets_every_seats_knob() {
     use menu::Key;
     let (mut m, mut r) = fresh();
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Game Modifiers");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Modificadores");
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Modifiers));
-    assert_eq!(m.page()[0].value, "All Players", "the page opens on every player's");
+    assert_eq!(m.page()[0].value, "Todos os jogadores", "the page opens on every player's");
     tap(&mut m, &mut r, Control::Right);
     assert_eq!(m.page()[0].value, "1P");
-    assert_eq!(m.page()[0].choices[0], "All Players");
+    assert_eq!(m.page()[0].choices[0], "Todos os jogadores");
     // Left from 1P is All Players.
     tap(&mut m, &mut r, Control::Left);
-    assert_eq!(m.page()[0].value, "All Players");
-    assert_eq!(m.mods_whose(), "All");
+    assert_eq!(m.page()[0].value, "Todos os jogadores");
+    assert_eq!(m.mods_whose(), "Todos");
     down_to(&mut m, &mut r, Key::Knob(Knob::BikeSpeed));
     tap(&mut m, &mut r, Control::Right);
     assert!((0..8).all(|s| m.settings.modifiers.get(s, Knob::BikeSpeed) == 110), "{:?}", m.settings.modifiers);
@@ -4889,13 +4889,13 @@ fn the_hosts_all_players_sets_every_seats_knob() {
     assert_eq!((m.settings.modifiers.get(0, Knob::BikeSpeed), m.settings.modifiers.get(1, Knob::BikeSpeed)), (110, 120));
     assert!(m.take_mods_all().is_empty(), "a seat's own is not All's");
     down_to(&mut m, &mut r, Key::Player);
-    tap_until(&mut m, &mut r, Control::Left, |m| m.page()[0].value == "All Players");
+    tap_until(&mut m, &mut r, Control::Left, |m| m.page()[0].value == "Todos os jogadores");
     let speed = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::Knob(Knob::BikeSpeed)).unwrap();
-    assert_eq!(speed(&m).value, "Mixed");
+    assert_eq!(speed(&m).value, "Misto");
     down_to(&mut m, &mut r, Key::Knob(Knob::BikeSpeed));
     tap(&mut m, &mut r, Control::Right);
     assert!((0..8).all(|s| m.settings.modifiers.get(s, Knob::BikeSpeed) == 120), "{:?}", m.settings.modifiers);
-    assert_ne!(speed(&m).value, "Mixed");
+    assert_ne!(speed(&m).value, "Misto");
 
     // Reset to Original on All Players is every seat's.
     down_to(&mut m, &mut r, Key::ResetMods);
@@ -4922,7 +4922,7 @@ fn a_guests_page_changes_only_its_own_seat_and_not_the_world() {
     assert_eq!(m.view(1).screen(), Some(Screen::Pause), "2P's own pause (P84)");
     for _ in 0..12 {
         let v = m.view(1);
-        if v.pause_rows()[v.cursor(Screen::Pause)] == "Game Modifiers" {
+        if v.pause_rows()[v.cursor(Screen::Pause)] == "Modificadores" {
             break;
         }
         tap_seat(&mut m, &mut readers, &mut garages, 1, Control::Down);
@@ -4932,7 +4932,7 @@ fn a_guests_page_changes_only_its_own_seat_and_not_the_world() {
     let row = |m: &Menu, key: Key| m.page().into_iter().find(|r| r.key == key).unwrap_or_else(|| panic!("{key:?} not in {:?}", m.page().iter().map(|r| (r.key, r.value.clone())).collect::<Vec<_>>()));
     assert_eq!(row(&m.view(1), Key::Player).value, "2P");
     assert!(row(&m.view(1), Key::Player).off.is_some(), "only the host picks another player");
-    assert!(!row(&m.view(1), Key::Player).choices.iter().any(|c| c == "All Players"));
+    assert!(!row(&m.view(1), Key::Player).choices.iter().any(|c| c == "Todos os jogadores"));
     assert!(row(&m.view(1), Key::Knob(Knob::BikeSpeed)).off.is_none());
     let to = |m: &mut Menu, readers: &mut [Reader], garages: &mut [Garage], key: Key| {
         for _ in 0..40 {
@@ -4951,7 +4951,7 @@ fn a_guests_page_changes_only_its_own_seat_and_not_the_world() {
     // The world's knobs are under World (P272), and the host's.
     to(&mut m, &mut readers, &mut garages, Key::ModsMachine);
     for _ in 0..8 {
-        if row(&m.view(1), Key::ModsMachine).value == "World" {
+        if row(&m.view(1), Key::ModsMachine).value == "Mundo" {
             break;
         }
         tap_seat(&mut m, &mut readers, &mut garages, 1, Control::Right);
@@ -4973,7 +4973,7 @@ fn a_guests_page_changes_only_its_own_seat_and_not_the_world() {
     let (mut m, mut r) = fresh();
     m.guest = true;
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Game Modifiers");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Modificadores");
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.page()[0].value, "1P");
     down_to(&mut m, &mut r, Key::Knob(Knob::Gravity));
@@ -4998,7 +4998,7 @@ fn the_air_wrecks_row_toggles_and_survives_a_restart() {
     use menu::Key;
     let (mut m, mut r) = fresh();
     assert!(m.settings.air_wrecks, "on is the default, the original's");
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     assert!(!m.page().iter().any(|r| matches!(r.key, Key::Wrecks | Key::AirWrecks)), "the Ride tab keeps no wrecks rows");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
@@ -5008,11 +5008,11 @@ fn the_air_wrecks_row_toggles_and_survives_a_restart() {
     let keys: Vec<Key> = m.page().iter().map(|r| r.key).collect();
     let at = keys.iter().position(|k| *k == Key::AirWrecks).unwrap();
     assert_eq!(keys[at - 1], Key::Wrecks, "Air Wrecks sits under Wrecks: {keys:?}");
-    assert_eq!(row(&m).value, "On");
+    assert_eq!(row(&m).value, "Ligado");
     assert!(row(&m).world, "one Air Wrecks for every player");
     tap(&mut m, &mut r, Control::Right);
     assert!(!m.settings.air_wrecks);
-    assert_eq!(row(&m).value, "Off");
+    assert_eq!(row(&m).value, "Desligado");
     assert!(m.take_changed());
     assert!(m.settings.text().contains("air_wrecks = off\n"));
     assert_ne!(m.original(), menu::Original::On, "Air Wrecks off is not the original");
@@ -5032,20 +5032,20 @@ fn the_air_wrecks_row_toggles_and_survives_a_restart() {
 
     // Dimmed while Wrecks are off: there is nothing in the air to judge.
     m.settings.wrecks = false;
-    assert_eq!(row(&m).off.as_deref(), Some("Wrecks are off"));
+    assert_eq!(row(&m).off.as_deref(), Some("As quedas estão desligadas"));
     m.settings.wrecks = true;
     assert_eq!(row(&m).off, None);
 
     // In the pause it takes when the pause closes, and a held ride says why and leaves it be.
     tap(&mut m, &mut r, Control::Circle);
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Settings");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Configurações");
     tap(&mut m, &mut r, Control::Cross);
-    tab_to(&mut m, &mut r, "Ride");
+    tab_to(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     down_to(&mut m, &mut r, Key::AirWrecks);
-    assert!(row(&m).note.unwrap_or_default().contains("when the pause closes"));
+    assert!(row(&m).note.unwrap_or_default().contains("quando a pausa fechar"));
     let held = "Online the room's Air Wrecks holds for the ride";
     m.air_lock = Some(held.into());
     assert_eq!(row(&m).off.as_deref(), Some(held));
@@ -5068,12 +5068,12 @@ fn the_air_wrecks_row_toggles_and_survives_a_restart() {
 fn wrecks_are_game_modifiers() {
     use menu::Key;
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     let count = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::Modifiers).unwrap().value;
     m.settings.wrecks = false;
-    assert_eq!(count(&m), "1 Changed");
+    assert_eq!(count(&m), "1 alterados");
     m.settings.air_wrecks = false;
-    assert_eq!(count(&m), "2 Changed");
+    assert_eq!(count(&m), "2 alterados");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     let row = |m: &Menu, k: Key| m.page().into_iter().find(|r| r.key == k).unwrap();
@@ -5101,7 +5101,7 @@ fn wrecks_are_game_modifiers() {
     tap(&mut m, &mut r, Control::Cross);
     assert!(!m.settings.wrecks && !m.settings.air_wrecks, "2P's reset moved the world's wrecks");
     down_to(&mut m, &mut r, Key::Player);
-    tap_until(&mut m, &mut r, Control::Left, |m| m.mods_whose() == "All");
+    tap_until(&mut m, &mut r, Control::Left, |m| m.mods_whose() == "Todos");
     down_to(&mut m, &mut r, Key::ResetMods);
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.settings.wrecks && m.settings.air_wrecks);
@@ -5109,14 +5109,14 @@ fn wrecks_are_game_modifiers() {
     // Not the host's page (an online guest's pause): the rows are held.
     m.guest = true;
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Settings");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Configurações");
     tap(&mut m, &mut r, Control::Cross);
-    tab_to(&mut m, &mut r, "Ride");
+    tab_to(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.mods_own(), Some(0));
-    assert_eq!(row(&m, Key::Wrecks).off.as_deref(), Some("The world's: only the host sets it."));
-    assert_eq!(row(&m, Key::AirWrecks).off.as_deref(), Some("The world's: only the host sets it."));
+    assert_eq!(row(&m, Key::Wrecks).off.as_deref(), Some("Do mundo: só o anfitrião define."));
+    assert_eq!(row(&m, Key::AirWrecks).off.as_deref(), Some("Do mundo: só o anfitrião define."));
 
     // settings.txt's words are the old ones, and a file from before reads.
     let old = Settings::parse("wrecks = off\nair_wrecks = off\n");
@@ -5284,8 +5284,8 @@ fn the_pauses_player_goes_back_holds_and_skips_by_pad_and_click() {
     m.open(Screen::Audio);
     let rows = m.page();
     let label = |k: Key| rows.iter().find(|r| r.key == k).map(|r| r.label.clone());
-    assert_eq!(label(Key::BackSong).as_deref(), Some("Previous Song"));
-    assert_eq!(label(Key::HoldMusic).as_deref(), Some("Pause Music"));
+    assert_eq!(label(Key::BackSong).as_deref(), Some("Música anterior"));
+    assert_eq!(label(Key::HoldMusic).as_deref(), Some("Pausar música"));
 
     // With the music off the player does nothing, a click on it refused.
     let (mut m, mut r) = fresh();
@@ -5295,7 +5295,7 @@ fn the_pauses_player_goes_back_holds_and_skips_by_pad_and_click() {
     tap(&mut m, &mut r, Control::Start);
     tap(&mut m, &mut r, Control::R1);
     assert!(m.take_tunes().is_empty());
-    assert_eq!(m.player_off(), Some("The music is off"));
+    assert_eq!(m.player_off(), Some("A música está desligada"));
     assert!(m.click(menu::deck_point(Deck::Hold, size), size));
     assert!(m.take_tunes().is_empty() && !m.music_held);
     // Nor is it there under the pause's confirm.
@@ -5303,7 +5303,7 @@ fn the_pauses_player_goes_back_holds_and_skips_by_pad_and_click() {
     tap(&mut m, &mut r, Control::Cross);
     tap(&mut m, &mut r, Control::Cross);
     tap(&mut m, &mut r, Control::Start);
-    while m.pause_rows()[m.cursor(Screen::Pause)] != "Main Menu" {
+    while m.pause_rows()[m.cursor(Screen::Pause)] != "Menu Principal" {
         tap(&mut m, &mut r, Control::Down);
     }
     tap(&mut m, &mut r, Control::Cross);
@@ -5337,10 +5337,10 @@ fn the_pause_picks_a_song_skips_it_and_its_music_slider_is_kept() {
     tap(&mut m, &mut r, Control::Start);
     assert_eq!(m.screen(), Some(Screen::Pause));
     // The pause's Settings, then its Audio tab (the pause's own Audio row went in P211).
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Settings");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Configurações");
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Settings));
-    tap_until(&mut m, &mut r, Control::R1, |m| m.tabs(Screen::Settings)[m.tab(Screen::Settings)] == "Audio");
+    tap_until(&mut m, &mut r, Control::R1, |m| m.tabs(Screen::Settings)[m.tab(Screen::Settings)] == "Áudio");
     // The shuffle the defaults ask for is playing, and the Song row names it, dimmed until One Song.
     let first = speakers.now().expect("a song under Shuffle");
     let label = |m: &Menu, id: &str| m.music_choices.iter().find(|c| c.0 == id).unwrap().1.clone();
@@ -5349,7 +5349,7 @@ fn the_pause_picks_a_song_skips_it_and_its_music_slider_is_kept() {
     assert!(row(&m, Key::Song).off.is_some());
     assert_eq!(row(&m, Key::SkipSong).value, label(&m, &first), "Skip Song says what it skips");
     let values: Vec<String> = m.page()[..7].iter().map(|r| r.value.clone()).collect();
-    assert_eq!(values, ["Game Mix", "70", "80", "60", "45", "100", "70"]);
+    assert_eq!(values, ["Mix do Jogo", "70", "80", "60", "45", "100", "70"]);
 
     let ids: Vec<String> = m.music_choices.iter().map(|c| c.0.clone()).collect();
     let after = |id: &str| ids[(ids.iter().position(|i| i == id).unwrap() + 1) % ids.len()].clone();
@@ -5403,7 +5403,7 @@ fn the_pause_picks_a_song_skips_it_and_its_music_slider_is_kept() {
     assert_eq!(again.mixer().lock().unwrap().music_gain(), 0.6);
     m.open(Screen::Audio);
     assert_eq!(m.page()[m.cursor(Screen::Settings)].key, Key::Mix);
-    assert_eq!((m.page()[0].value.as_str(), m.page()[1].value.as_str()), ("Custom Mix", "60"));
+    assert_eq!((m.page()[0].value.as_str(), m.page()[1].value.as_str()), ("Mix Personalizado", "60"));
 
     // The presets set every slider, and Custom brings the user's back.
     let (mut m, mut r) = (m, Reader::new());
@@ -5432,17 +5432,17 @@ fn the_pause_picks_a_song_skips_it_and_its_music_slider_is_kept() {
 fn the_controls_tab_is_one_choice_a_seat_and_a_plane_stick() {
     use menu::Key;
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Controls");
+    settings_at(&mut m, &mut r, "Controles");
     let row = |m: &Menu, k: Key| m.page().into_iter().find(|r| r.key == k).unwrap();
     let keys: Vec<Key> = m.page().iter().map(|r| r.key).collect();
     assert_eq!(keys, [Key::BikeLayout, Key::Keyboard, Key::PlaneLayout, Key::Markers, Key::PreloadAxis, Key::Sticks, Key::Nintendo, Key::Controller, Key::Pressure, Key::Vibration, Key::Heading, Key::DeadZone], "one seat: no Player row");
-    assert!(!m.page().iter().any(|r| r.label.contains("Throttle")), "no throttle row");
-    assert_eq!(row(&m, Key::BikeLayout).value, "New");
+    assert!(!m.page().iter().any(|r| r.label.contains("Acelerador")), "no throttle row");
+    assert_eq!(row(&m, Key::BikeLayout).value, "Novo");
     let plane = row(&m, Key::PlaneLayout);
-    assert_eq!((plane.label.as_str(), plane.value.as_str()), ("Plane Stick", "Normal"));
+    assert_eq!((plane.label.as_str(), plane.value.as_str()), ("Analógico do avião", "Normal"));
     assert_eq!(m.controls.planes, [Layout::New; menu::SEATS], "the plane-relative stick is the default");
     let normal = plane.about.clone();
-    assert!(normal.contains("relative to the plane"), "{normal}");
+    assert!(normal.contains("em relação ao avião"), "{normal}");
 
     // Both rows by the pad.
     down_to(&mut m, &mut r, Key::BikeLayout);
@@ -5450,9 +5450,9 @@ fn the_controls_tab_is_one_choice_a_seat_and_a_plane_stick() {
     down_to(&mut m, &mut r, Key::PlaneLayout);
     tap(&mut m, &mut r, Control::Right);
     let plane = row(&m, Key::PlaneLayout);
-    assert_eq!((row(&m, Key::BikeLayout).value.as_str(), plane.value.as_str()), ("Original", "Like the Original"));
+    assert_eq!((row(&m, Key::BikeLayout).value.as_str(), plane.value.as_str()), ("Original", "Como o Original"));
     assert_ne!(plane.about, normal, "the hint follows the value");
-    assert!(plane.about.starts_with("Like the original"), "{}", plane.about);
+    assert!(plane.about.starts_with("Como o original"), "{}", plane.about);
     assert!(m.take_changed());
     let dir = scratch("p81");
     menu::save(&dir, &m.settings, &m.controls).unwrap();
@@ -5468,7 +5468,7 @@ fn the_controls_tab_is_one_choice_a_seat_and_a_plane_stick() {
     assert_eq!(m.page()[0].key, Key::Player);
     down_to(&mut m, &mut r, Key::Player);
     tap(&mut m, &mut r, Control::Right);
-    assert_eq!(row(&m, Key::BikeLayout).value, "New", "2P's own");
+    assert_eq!(row(&m, Key::BikeLayout).value, "Novo", "2P's own");
     down_to(&mut m, &mut r, Key::PlaneLayout);
     tap(&mut m, &mut r, Control::Right);
     assert_eq!((m.controls.planes[0], m.controls.planes[1]), (Layout::New, Layout::Original));
@@ -5481,15 +5481,15 @@ fn the_controls_tab_is_one_choice_a_seat_and_a_plane_stick() {
 fn the_controls_tab_picks_the_new_layout_s_keyboard() {
     use menu::Key;
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Controls");
+    settings_at(&mut m, &mut r, "Controles");
     let row = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::Keyboard).unwrap();
-    assert_eq!((row(&m).label.as_str(), row(&m).value.as_str(), row(&m).off.is_none()), ("Keyboard", "Modern", true));
-    assert_eq!(row(&m).choices, ["Modern", "Home Row"]);
+    assert_eq!((row(&m).label.as_str(), row(&m).value.as_str(), row(&m).off.is_none()), ("Teclado", "Moderno", true));
+    assert_eq!(row(&m).choices, ["Moderno", "Linha central"]);
     assert!(!m.controls.home_row_keys);
     assert!(Controls::default().text().contains("\nkeys = modern\n"));
     down_to(&mut m, &mut r, Key::Keyboard);
     tap(&mut m, &mut r, Control::Right);
-    assert_eq!((row(&m).value.as_str(), m.controls.home_row_keys), ("Home Row", true));
+    assert_eq!((row(&m).value.as_str(), m.controls.home_row_keys), ("Linha central", true));
     assert!(m.take_changed());
     let dir = scratch("p207");
     menu::save(&dir, &m.settings, &m.controls).unwrap();
@@ -5510,10 +5510,10 @@ fn the_controls_row_offers_the_originals_presets() {
     use menu::Key;
     let (mut m, mut r) = fresh();
     m.seated = 2;
-    settings_at(&mut m, &mut r, "Controls");
+    settings_at(&mut m, &mut r, "Controles");
     let (n, o) = (Layout::New, Layout::Original);
     let bike = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::BikeLayout).unwrap();
-    assert_eq!(bike(&m).choices, ["New", "Original", "Original, Preset 2", "Original, Preset 3", "Original, Preset 4"]);
+    assert_eq!(bike(&m).choices, ["Novo", "Original", "Original, Predefinição 2", "Original, Predefinição 3", "Original, Predefinição 4"]);
     assert_eq!(bike(&m).tips.len(), 5, "a line under every choice");
     down_to(&mut m, &mut r, Key::BikeLayout);
     let mut seen = vec![(m.controls.layouts[0], m.controls.presets[0])];
@@ -5525,7 +5525,7 @@ fn the_controls_row_offers_the_originals_presets() {
     tap(&mut m, &mut r, Control::Left);
     assert_eq!((m.controls.layouts[0], m.controls.presets[0]), (o, 3));
     tap(&mut m, &mut r, Control::Left);
-    assert_eq!(bike(&m).value, "Original, Preset 3");
+    assert_eq!(bike(&m).value, "Original, Predefinição 3");
     // The biplane's stick is a row of its own.
     down_to(&mut m, &mut r, Key::PlaneLayout);
     tap(&mut m, &mut r, Control::Right);
@@ -5534,11 +5534,11 @@ fn the_controls_row_offers_the_originals_presets() {
     // 2P is still on New.
     down_to(&mut m, &mut r, Key::Player);
     tap(&mut m, &mut r, Control::Right);
-    assert_eq!(bike(&m).value, "New");
+    assert_eq!(bike(&m).value, "Novo");
     assert!(m.take_changed());
-    assert_eq!(menu::controls_label(o, 2), "Original, Preset 3");
+    assert_eq!(menu::controls_label(o, 2), "Original, Predefinição 3");
     assert_eq!(menu::controls_label(o, 0), "Original");
-    assert_eq!(menu::controls_label(n, 0), "New");
+    assert_eq!(menu::controls_label(n, 0), "Novo");
 
     // The file: one number for every seat, or one a seat with the last carried on; nonsense and
     // presets past 3 are the default.
@@ -5570,8 +5570,8 @@ fn the_pick_marks_favourites_in_place_of_wrecks() {
     assert_eq!(m.screen(), Some(Screen::Tracks));
     let first = m.track_at(m.track_list()[0]).0.to_string();
     let (chips, triangle) = m.pick_strip(&first);
-    assert!(!chips.iter().any(|c| c.contains("Wrecks")), "{chips:?}");
-    assert_eq!(triangle, "Favourite");
+    assert!(!chips.iter().any(|c| c.contains("Quedas")), "{chips:?}");
+    assert_eq!(triangle, "Favoritar");
     // The last track listed, a mod's, marked: Triangle leaves the wrecks and the screen alone.
     tap_until(&mut m, &mut r, Control::Down, |m| m.track_at(m.cursor(Screen::Tracks)).0 == "mxvatv_nat02");
     let at = m.cursor(Screen::Tracks);
@@ -5584,7 +5584,7 @@ fn the_pick_marks_favourites_in_place_of_wrecks() {
     assert_eq!(m.cursor(Screen::Tracks), at, "the cursor stays on the track");
     assert_eq!(m.track_list()[0], at, "a favourite lists first");
     let (chips, triangle) = m.pick_strip("mxvatv_nat02");
-    assert!(chips.iter().any(|c| c.contains("Favourite")) && triangle == "Unfavourite", "{chips:?} {triangle}");
+    assert!(chips.iter().any(|c| c.contains("Favorita")) && triangle == "Desfavoritar", "{chips:?} {triangle}");
     // A disc world too: the favourites first, in the pick's own order.
     let world = menu::DISC_WORLDS[0].0;
     m.toggle_favourite(world);
@@ -5619,7 +5619,7 @@ fn left_and_right_step_the_picks_categories_with_the_worlds_first() {
         ("world_ultra".into(), "Ultra".into()),
     ]);
     let names: Vec<String> = m.track_groups().into_iter().map(|(n, _)| n).collect();
-    assert_eq!(names, ["All Games", "MX Unleashed", "Worlds", "MX vs. ATV Unleashed", "MX vs. ATV Untamed"]);
+    assert_eq!(names, ["All Games", "MX Unleashed", "Mundos", "MX vs. ATV Unleashed", "MX vs. ATV Untamed"]);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Tracks));
     assert_eq!(m.track_filter_group(), 0, "All Games unless the settings say");
@@ -5757,7 +5757,7 @@ fn the_pick_lists_mod_tracks_after_the_discs_and_the_mods_row_is_saved() {
     // One pack off: its track leaves the pick, and the file says which.
     down_to(&mut m, &mut r, Key::Pack(0));
     let pack = m.page()[m.cursor(Screen::Mods)].clone();
-    assert_eq!(pack.value, "On");
+    assert_eq!(pack.value, "Ligado");
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.take_changed());
     assert_eq!(m.settings.mods_off, [menu::pack_of("md2_flat")]);
@@ -5770,7 +5770,7 @@ fn the_pick_lists_mod_tracks_after_the_discs_and_the_mods_row_is_saved() {
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.take_changed());
     assert!(!m.settings.mods);
-    assert!(m.page().iter().filter(|r| matches!(r.key, Key::Pack(_))).all(|r| r.off.as_deref() == Some("The mods folder is off")));
+    assert!(m.page().iter().filter(|r| matches!(r.key, Key::Pack(_))).all(|r| r.off.as_deref() == Some("A pasta de mods está desligada")));
     assert!(m.settings.text().contains("mods = off\n"));
     let dir = scratch("mods");
     menu::save(&dir, &m.settings, &Controls::default()).unwrap();
@@ -5794,17 +5794,17 @@ fn the_mods_page_lists_music_packs_beside_the_track_packs() {
     let keys: Vec<&Key> = rows.iter().filter(|r| r.selectable()).map(|r| &r.key).collect();
     assert_eq!(keys, [&Key::ModsFolder, &Key::Store, &Key::Upload, &Key::Pack(0), &Key::MusicPack(0), &Key::MusicPack(1)]);
     let music = rows.iter().find(|r| r.key == Key::MusicPack(1)).unwrap();
-    assert_eq!((music.label.as_str(), music.value.as_str()), ("Untamed music", "On"));
-    assert!(music.about.contains("1 song,"), "{}", music.about);
-    assert!(rows.iter().find(|r| r.key == Key::MusicPack(0)).unwrap().about.contains("30 songs"));
+    assert_eq!((music.label.as_str(), music.value.as_str()), ("Untamed music", "Ligado"));
+    assert!(music.about.contains("1 música,"), "{}", music.about);
+    assert!(rows.iter().find(|r| r.key == Key::MusicPack(0)).unwrap().about.contains("30 músicas"));
 
     // Off by its id, the track pack of the same prefix left on, and the file says so.
     down_to(&mut m, &mut r, Key::MusicPack(0));
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.take_changed());
     assert_eq!(m.settings.mods_off, ["mxvatv_music"]);
-    assert_eq!(m.page().iter().find(|r| r.key == Key::MusicPack(0)).unwrap().value, "Off");
-    assert_eq!(m.page().iter().find(|r| r.key == Key::Pack(0)).unwrap().value, "On");
+    assert_eq!(m.page().iter().find(|r| r.key == Key::MusicPack(0)).unwrap().value, "Desligado");
+    assert_eq!(m.page().iter().find(|r| r.key == Key::Pack(0)).unwrap().value, "Ligado");
     assert_eq!(m.track_count(), menu::DISC_PICK + 1, "a music pack off leaves the tracks alone");
     let text = m.settings.text();
     assert!(text.contains("mods_off = mxvatv_music\n"), "{text}");
@@ -5829,13 +5829,13 @@ fn the_mods_page_lists_music_packs_beside_the_track_packs() {
     m.set_music_packs(Vec::new());
     let music: Vec<_> = m.page().into_iter().filter(|r| matches!(r.key, Key::MusicPack(_))).collect();
     assert_eq!(music.len(), 2);
-    assert!(music.iter().all(|r| r.off.as_deref() == Some("The mods folder is off")));
+    assert!(music.iter().all(|r| r.off.as_deref() == Some("A pasta de mods está desligada")));
 
     // Music packs alone are not "nothing in the folder".
     let (mut m, mut r) = fresh();
     m.set_music_packs(vec![("untamed_music".into(), "Untamed music".into(), 22)]);
     main_to(&mut m, &mut r, "Mods");
-    assert!(m.page().iter().all(|r| r.label != "Nothing in the mods folder"));
+    assert!(m.page().iter().all(|r| r.label != "Nada na pasta de mods"));
 }
 
 /// P118: L1 and R1 walk Settings' six tabs (P128's Graphics third; P126's Original a page of Ride's
@@ -5845,10 +5845,10 @@ fn the_mods_page_lists_music_packs_beside_the_track_packs() {
 fn l1_and_r1_walk_every_tab_round_from_either_end() {
     use menu::Key;
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Settings");
+    main_to(&mut m, &mut r, "Configurações");
     assert_eq!(m.tabs(Screen::Settings), menu::SETTINGS_TABS);
-    assert_eq!(menu::SETTINGS_TABS, ["Ride", "Display", "Graphics", "Audio", "Controls", "Camera"]);
-    tab_to(&mut m, &mut r, "Ride");
+    assert_eq!(menu::SETTINGS_TABS, ["Pilotagem", "Tela", "Gráficos", "Áudio", "Controles", "Câmera"]);
+    tab_to(&mut m, &mut r, "Pilotagem");
     // Controls has no Player row with one seat (P81); Graphics opens on its Preset row (P223).
     let first = [Key::Bays, Key::Hud, Key::VideoPreset, Key::Mix, Key::BikeLayout, Key::Player];
     let here = |m: &Menu, s: Screen| (m.tab(s), m.page()[m.cursor(s)].key);
@@ -5867,10 +5867,10 @@ fn l1_and_r1_walk_every_tab_round_from_either_end() {
     }
     // The Garage: Rider, Machines (the bike and the fliers, P315c) and Gear, each with its Player row first.
     tap(&mut m, &mut r, Control::Circle);
-    main_to(&mut m, &mut r, "Garage");
+    main_to(&mut m, &mut r, "Garagem");
     assert_eq!(m.screen(), Some(Screen::Garage));
     assert_eq!(m.tabs(Screen::Garage), menu::GARAGE_TABS);
-    assert_eq!(menu::GARAGE_TABS, ["Rider", "Machines", "Gear"]);
+    assert_eq!(menu::GARAGE_TABS, ["Piloto", "Máquinas", "Equipamento"]);
     for i in [0, 1, 2, 0] {
         assert_eq!(here(&m, Screen::Garage), (i, Key::Player));
         tap(&mut m, &mut r, Control::R2);
@@ -5888,22 +5888,22 @@ fn l1_and_r1_walk_every_tab_round_from_either_end() {
 fn the_graphics_tab_has_each_graphics_setting_once_under_its_group() {
     use menu::{Departure, Key};
     let groups = [
-        ("World", vec![Key::DrawDistance, Key::Departure(Departure::Foliage), Key::Departure(Departure::Textures), Key::WorldSky]),
-        ("Picture", vec![Key::TextureFiltering, Key::Shadows, Key::ShadowQuality, Key::Detail, Key::Colour16]),
-        ("Performance", vec![Key::RenderScale, Key::VSync, Key::FrameLimit, Key::ShowFps]),
+        ("Mundo", vec![Key::DrawDistance, Key::Departure(Departure::Foliage), Key::Departure(Departure::Textures), Key::WorldSky]),
+        ("Imagem", vec![Key::TextureFiltering, Key::Shadows, Key::ShadowQuality, Key::Detail, Key::Colour16]),
+        ("Desempenho", vec![Key::RenderScale, Key::VSync, Key::FrameLimit, Key::ShowFps]),
     ];
     let graphics: Vec<Key> = groups.iter().flat_map(|(_, keys)| keys.clone()).collect();
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Settings");
+    main_to(&mut m, &mut r, "Configurações");
     let tab = |m: &Menu| m.tabs(Screen::Settings)[m.tab(Screen::Settings)];
     // R1 from Display, L1 from Audio.
-    tab_to(&mut m, &mut r, "Display");
+    tab_to(&mut m, &mut r, "Tela");
     tap(&mut m, &mut r, Control::R1);
-    assert_eq!(tab(&m), "Graphics");
+    assert_eq!(tab(&m), "Gráficos");
     tap(&mut m, &mut r, Control::R1);
-    assert_eq!(tab(&m), "Audio");
+    assert_eq!(tab(&m), "Áudio");
     tap(&mut m, &mut r, Control::L1);
-    assert_eq!(tab(&m), "Graphics");
+    assert_eq!(tab(&m), "Gráficos");
     // Each under its heading, in order, and once.
     let page = m.page();
     let mut under = None;
@@ -5922,20 +5922,20 @@ fn the_graphics_tab_has_each_graphics_setting_once_under_its_group() {
     }
     assert_eq!(seen, graphics, "each graphics setting once, in its group's order");
     let headings: Vec<String> = page.iter().filter(|r| r.kind == menu::Kind::Heading).map(|r| r.label.clone()).collect();
-    assert_eq!(headings, ["World", "Picture", "Performance"]);
+    assert_eq!(headings, ["Mundo", "Imagem", "Desempenho"]);
     // The Original tab's graphics sub-switches (P126) are these rows.
     for d in Departure::ALL {
-        assert_eq!(graphics.contains(&d.key()), menu::SETTINGS_TABS[d.tab()] == "Graphics", "{d:?}");
+        assert_eq!(graphics.contains(&d.key()), menu::SETTINGS_TABS[d.tab()] == "Gráficos", "{d:?}");
     }
     // On no other tab: Display is the HUD's, Ride no longer repeats any, Original keeps the rest.
-    for other in menu::SETTINGS_TABS.into_iter().filter(|t| *t != "Graphics").chain(["Original"]) {
+    for other in menu::SETTINGS_TABS.into_iter().filter(|t| *t != "Gráficos").chain(["Original"]) {
         tab_to(&mut m, &mut r, other);
         for row in m.page() {
             assert!(!graphics.contains(&row.key), "{other} has {} too", row.label);
         }
     }
     // The cursor opens on the Preset row (P223), and the d-pad steps over the headings.
-    tab_to(&mut m, &mut r, "Graphics");
+    tab_to(&mut m, &mut r, "Gráficos");
     assert_eq!(m.page()[m.cursor(Screen::Settings)].key, Key::VideoPreset);
     tap(&mut m, &mut r, Control::Down);
     assert_eq!(m.page()[m.cursor(Screen::Settings)].key, Key::DrawDistance);
@@ -5960,7 +5960,7 @@ fn the_graphics_tab_has_each_graphics_setting_once_under_its_group() {
     let (mut m, _) = fresh();
     m.open(Screen::Graphics);
     assert_eq!(m.screen(), Some(Screen::Settings));
-    assert_eq!(tab(&m), "Graphics");
+    assert_eq!(tab(&m), "Gráficos");
     assert_eq!(m.page()[m.cursor(Screen::Settings)].key, Key::VideoPreset);
 }
 
@@ -5971,14 +5971,14 @@ fn the_graphics_tab_has_each_graphics_setting_once_under_its_group() {
 fn the_display_tab_has_opentennis_aspect_ratios() {
     use menu::{Departure, Key, Picture};
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Settings");
-    tab_to(&mut m, &mut r, "Display");
+    main_to(&mut m, &mut r, "Configurações");
+    tab_to(&mut m, &mut r, "Tela");
     let row = m.page().into_iter().find(|row| row.key == Key::AspectRatio).expect("an Aspect Ratio row on Display");
-    assert_eq!(row.label, "Aspect Ratio");
-    assert_eq!(row.choices, ["Auto", "4:3", "16:9", "16:10", "21:9", "Stretch"]);
-    assert_eq!(row.value, "Auto");
+    assert_eq!(row.label, "Proporção da tela");
+    assert_eq!(row.choices, ["Automático", "4:3", "16:9", "16:10", "21:9", "Esticar"]);
+    assert_eq!(row.value, "Automático");
     assert_eq!(Departure::Picture.key(), Key::AspectRatio);
-    assert_eq!(menu::SETTINGS_TABS[Departure::Picture.tab()], "Display");
+    assert_eq!(menu::SETTINGS_TABS[Departure::Picture.tab()], "Tela");
     while m.page()[m.cursor(Screen::Settings)].key != Key::AspectRatio {
         tap(&mut m, &mut r, Control::Down);
     }
@@ -6011,13 +6011,13 @@ fn button_icons_is_auto_by_default_and_saved_in_settings_txt() {
     assert_eq!(Settings::default().button_icons, ButtonIcons::Auto);
     assert!(!Settings::default().text().contains("button_icons"), "Auto is the default, so no line");
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Settings");
-    tab_to(&mut m, &mut r, "Display");
+    main_to(&mut m, &mut r, "Configurações");
+    tab_to(&mut m, &mut r, "Tela");
     let row = m.page().into_iter().find(|row| row.key == Key::ButtonIcons).expect("a Button Icons row on Display");
-    assert_eq!(row.label, "Button Icons");
-    assert_eq!(row.choices, ["Auto", "PlayStation", "Xbox", "Switch", "Generic"]);
-    assert_eq!(row.value, "Auto");
-    assert_eq!(row.about, "The controller buttons the hints show. Auto: each controller's own (PlayStation, Switch, Steam Deck, else Xbox); or the same set for every controller.");
+    assert_eq!(row.label, "Ícones dos botões");
+    assert_eq!(row.choices, ["Automático", "PlayStation", "Xbox", "Switch", "Genérico"]);
+    assert_eq!(row.value, "Automático");
+    assert_eq!(row.about, "Os botões do controle que as dicas mostram. Automático: o de cada controle (PlayStation, Switch, Steam Deck, senão Xbox); ou o mesmo conjunto para todos os controles.");
     while m.page()[m.cursor(Screen::Settings)].key != Key::ButtonIcons {
         tap(&mut m, &mut r, Control::Down);
     }
@@ -6061,7 +6061,7 @@ fn auto_button_icons_pick_each_pads_family() {
     assert_eq!(m.buttons_of(&Dev::Keys).style, Style::Keys);
     // A keyboard's hints are its keys: the menus' Back is Escape.
     let keys = m.buttons_of(&Dev::Keys);
-    assert_eq!(keys.glyph(Control::Cross, true), Some(Glyph::Cap("Space".into())));
+    assert_eq!(keys.glyph(Control::Cross, true), Some(Glyph::Cap("Espaço".into())));
     assert_eq!(keys.glyph(Control::Circle, true), Some(Glyph::Cap("Esc".into())));
     // Each player's own, in a split.
     m.ride_devs = vec![Dev::Keys, pad(cases[0].0), pad(cases[2].0)];
@@ -6082,7 +6082,7 @@ fn auto_button_icons_pick_each_pads_family() {
 }
 
 /// P292: a seat the on-screen touch pad drives — the browser's (web/touch.js, "Touch controls") or
-/// the iPhone's ("Touch pad") — has PlayStation hints on Auto, in the menus and its ride HUD, as the
+/// the iPhone's ("Tela de toque") — has PlayStation hints on Auto, in the menus and its ride HUD, as the
 /// pad's own ✕ ○ □ △ are; a real pad or the keyboard pressed after has its own.
 #[test]
 fn a_touch_driven_seats_hints_are_playstation() {
@@ -6096,7 +6096,7 @@ fn a_touch_driven_seats_hints_are_playstation() {
     for touch in ["0000:0000   Touch controls", "0000:0000   Touch pad"] {
         let touch = Dev::Pad(touch.into());
         let (mut m, _) = fresh();
-        m.controllers(&[Some(touch.clone())], &[(Dev::Keys, "Keyboard".into()), (touch.clone(), "Touch".into())]);
+        m.controllers(&[Some(touch.clone())], &[(Dev::Keys, "Teclado".into()), (touch.clone(), "Touch".into())]);
         // Nothing pressed yet: the touch pad, the one pad there is.
         assert_eq!(m.buttons().style, Style::PlayStation, "{touch:?}");
         m.step_devices(&[(touch.clone(), cross)]);
@@ -6159,7 +6159,7 @@ fn every_row_of_every_settings_tab_and_page_changes_by_pad() {
     every_row_changes(
         &|| {
             let (mut m, mut r) = shell();
-            settings_at(&mut m, &mut r, "Ride");
+            settings_at(&mut m, &mut r, "Pilotagem");
             down_to(&mut m, &mut r, menu::Key::Modifiers);
             tap(&mut m, &mut r, Control::Cross);
             assert_eq!(m.screen(), Some(Screen::Modifiers));
@@ -6195,10 +6195,10 @@ fn the_pauses_rows_are_trimmed_and_main_menu_sits_above_quit() {
     m.opening = menu::Opening::Can;
     m.pause();
     let rows = m.pause_rows();
-    assert_eq!(rows[0..2], ["Resume", "Restart"]);
-    assert_eq!(rows[2], "Garage");
+    assert_eq!(rows[0..2], ["Continuar", "Reiniciar"]);
+    assert_eq!(rows[2], "Garagem");
     // Photo Mode over Tricks since P385.
-    assert_eq!(rows[3..], ["Settings", "Controllers", "Game Modifiers", "Photo Mode", "Tricks", "Open to Online", "Main Menu", "Quit"]);
+    assert_eq!(rows[3..], ["Configurações", "Controles", "Modificadores", "Modo Foto", "Manobras", "Abrir para o Online", "Menu Principal", "Sair"]);
     // The cursor walks exactly those rows: Up from Resume is Quit.
     tap(&mut m, &mut r, Control::Up);
     assert_eq!(m.cursor(Screen::Pause), rows.len() - 1);
@@ -6206,9 +6206,9 @@ fn the_pauses_rows_are_trimmed_and_main_menu_sits_above_quit() {
     // Opened, Seats sits under the online row, and Main Menu and Quit stay last.
     m.opening = menu::Opening::Open;
     let rows = m.pause_rows();
-    assert_eq!(rows[8..], ["Online: opening...", &format!("Seats: {}", m.settings.lobby_seats), "Main Menu", "Quit"]);
+    assert_eq!(rows[8..], ["Online: abrindo...", &format!("Vagas: {}", m.settings.lobby_seats), "Menu Principal", "Sair"]);
     // Main Menu from its new place still asks first, and Quit under it too.
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Main Menu");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Menu Principal");
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.confirming().is_some(), "Main Menu asks first");
 }
@@ -6415,9 +6415,9 @@ fn every_walked_screen() -> Vec<(String, Menu, Reader)> {
     let (m, r) = fresh();
     out.push(("Main".to_string(), m, r));
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Free Ride");
-    out.push(("Free Ride".to_string(), m, r));
-    for (row, tabs) in [("Settings", &menu::SETTINGS_TABS[..]), ("Garage", &menu::GARAGE_TABS[..])] {
+    main_to(&mut m, &mut r, "Modo Livre");
+    out.push(("Modo Livre".to_string(), m, r));
+    for (row, tabs) in [("Configurações", &menu::SETTINGS_TABS[..]), ("Garagem", &menu::GARAGE_TABS[..])] {
         for tab in tabs {
             let (mut m, mut r) = fresh();
             main_to(&mut m, &mut r, row);
@@ -6431,7 +6431,7 @@ fn every_walked_screen() -> Vec<(String, Menu, Reader)> {
         out.push((row.to_string(), m, r));
     }
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, menu::Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Modifiers));
@@ -6441,13 +6441,13 @@ fn every_walked_screen() -> Vec<(String, Menu, Reader)> {
     settings_at(&mut m, &mut r, "Original");
     out.push(("Original".to_string(), m, r));
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Garage");
+    main_to(&mut m, &mut r, "Garagem");
     down_to(&mut m, &mut r, menu::Key::Garage(roster::Row::Name));
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Keyboard));
     out.push(("Keyboard".to_string(), m, r));
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Free Ride");
+    main_to(&mut m, &mut r, "Modo Livre");
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.riding());
     tap(&mut m, &mut r, Control::Start);
@@ -6578,7 +6578,7 @@ fn one_push_of_a_pro_controller_s_hat_moves_one_row_through_the_pad_layer() {
 /// A ride's menu as main.rs steps it (P109): at the ride's 30 Hz ticks, with a reader of that rate.
 fn riding_at_30() -> (Menu, Reader) {
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Free Ride");
+    main_to(&mut m, &mut r, "Modo Livre");
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.riding());
     let mut r = Reader::at(30);
@@ -6812,19 +6812,19 @@ fn press(f: impl Fn(&mut Press)) -> Press {
 fn leaving_from_the_pause_asks_first_on_stay() {
     use menu::LeaveTo;
     for (to, ask, go) in [
-        (LeaveTo::Main, "Main menu?", "Main Menu"),
-        (LeaveTo::Lobby, "Return to lobby?", "Return to Lobby"),
-        (LeaveTo::Online, "Leave the online game?", "Leave Game"),
+        (LeaveTo::Main, "Menu principal?", "Menu Principal"),
+        (LeaveTo::Lobby, "Voltar para a sala?", "Voltar para a Sala"),
+        (LeaveTo::Online, "Sair do jogo online?", "Sair do Jogo"),
     ] {
         let (mut m, mut r) = fresh();
         m.leave_to = to;
         m.pause();
-        tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Main Menu");
+        tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Menu Principal");
         let at = m.cursor(Screen::Pause);
         let acts = tap(&mut m, &mut r, Control::Cross);
         assert!(acts.iter().all(|a| *a == Act::Stay), "{to:?}: {acts:?}");
         assert_eq!(m.screen(), Some(Screen::Pause), "{to:?}");
-        assert_eq!(m.confirming(), Some((ask, [go, "Stay"], 1)), "{to:?}");
+        assert_eq!(m.confirming(), Some((ask, [go, "Ficar"], 1)), "{to:?}");
         // Cross on Stay, Circle and Start: back to the pause, on the row it was, the ride not left.
         for back in [Control::Cross, Control::Circle, Control::Start] {
             if m.confirming().is_none() {
@@ -6853,10 +6853,10 @@ fn leaving_from_the_pause_asks_first_on_stay() {
     // The pause's Quit asks the same, worded as the splash's.
     let (mut m, mut r) = fresh();
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Quit");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Sair");
     let acts = tap(&mut m, &mut r, Control::Cross);
     assert!(acts.iter().all(|a| *a == Act::Stay), "{acts:?}");
-    assert_eq!(m.confirming(), Some(("Quit the game?", ["Quit", "Stay"], 1)));
+    assert_eq!(m.confirming(), Some(("Sair do jogo?", ["Sair", "Ficar"], 1)));
     let acts = tap(&mut m, &mut r, Control::Circle);
     assert!(acts.iter().all(|a| *a == Act::Stay) && m.screen() == Some(Screen::Pause), "{acts:?}");
     tap(&mut m, &mut r, Control::Cross);
@@ -6867,7 +6867,7 @@ fn leaving_from_the_pause_asks_first_on_stay() {
     // A fresh pause has no confirm up from the last one.
     let (mut m, mut r) = fresh();
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Main Menu");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Menu Principal");
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.confirming().is_some());
     m.pause();
@@ -6889,7 +6889,7 @@ fn over_a_split_only_the_pausers_pad_answers_the_confirm() {
     // 2P's Start, as a ride hears it.
     m.pause_for(1);
     assert!(m.paused(1) && !m.paused(0));
-    while m.view(1).pause_rows()[m.view(1).cursor(Screen::Pause)] != "Main Menu" {
+    while m.view(1).pause_rows()[m.view(1).cursor(Screen::Pause)] != "Menu Principal" {
         m.step_seats(&[idle, down]);
     }
     assert_eq!(m.step_seats(&[idle, cross]), Act::Stay);
@@ -6916,15 +6916,15 @@ fn the_tricks_row_picks_mx_vs_atv_and_is_saved() {
     let (mut m, mut r) = fresh();
     assert_eq!(m.settings.tricks, Tricks::Original);
     assert!(!m.settings.text().contains("tricks"), "the original's tricks write no line");
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, menu::Key::Tricks);
     let row = m.page()[m.cursor(Screen::Settings)].clone();
     assert_eq!(row.value, "Original");
-    assert!(row.about.contains("front flip is the port's own"), "{}", row.about);
+    assert!(row.about.contains("mortal para frente é próprio desta versão"), "{}", row.about);
     tap(&mut m, &mut r, Control::Right);
     assert!(m.take_changed());
     assert_eq!(m.settings.tricks, Tricks::MxVsAtv);
-    assert_eq!(m.page()[m.cursor(Screen::Settings)].value, "Trick Packs", "MD77: no pack installed");
+    assert_eq!(m.page()[m.cursor(Screen::Settings)].value, "Pacotes de Manobras", "MD77: no pack installed");
     let text = m.settings.text();
     assert!(text.contains("tricks = mxvatv\n"), "{text}");
     assert_eq!(Settings::parse(&text).tricks, Tricks::MxVsAtv);
@@ -6949,27 +6949,27 @@ fn each_trick_pack_has_a_row_and_they_stack() {
     let pack = |id: &str, name: &str, extras: Vec<String>| TrickPack { id: id.into(), name: name.into(), extras, phy: true };
     let names = |prefix: &str, n: usize| (0..n).map(|i| format!("{prefix}{i}")).collect::<Vec<_>>();
     m.set_trick_packs(vec![pack("mxvatv", "Unleashed tricks", names("a", 46)), pack("untamed", "Untamed tricks", names("a", 30).into_iter().chain(names("b", 20)).collect())]);
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     let row = |m: &Menu, key: Key| m.page().into_iter().find(|row| row.key == key).unwrap();
     assert_eq!(row(&m, Key::Tricks).value, "Original");
     assert_eq!(row(&m, Key::TrickPack(0)).label, "Unleashed tricks");
     assert_eq!(row(&m, Key::TrickPack(1)).label, "Untamed tricks");
-    assert_eq!(row(&m, Key::TrickPack(1)).value, "Off");
+    assert_eq!(row(&m, Key::TrickPack(1)).value, "Desligado");
     // An old file's `tricks = mxvatv` alone is the first pack.
     down_to(&mut m, &mut r, Key::Tricks);
     tap(&mut m, &mut r, Control::Right);
     assert_eq!(m.settings.tricks, Tricks::MxVsAtv);
     assert_eq!(row(&m, Key::Tricks).value, "Unleashed tricks");
-    assert_eq!(row(&m, Key::TrickPack(0)).value, "On");
+    assert_eq!(row(&m, Key::TrickPack(0)).value, "Ligado");
     assert!(!m.settings.text().contains("trick_packs"), "{}", m.settings.text());
     // The second on as well: both stack, 46 + 20 stunts, none over.
     down_to(&mut m, &mut r, Key::TrickPack(1));
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.take_changed());
     assert_eq!(m.settings.trick_packs, ["mxvatv", "untamed"]);
-    assert_eq!(row(&m, Key::Tricks).value, "2 Packs");
+    assert_eq!(row(&m, Key::Tricks).value, "2 pacotes");
     assert_eq!(m.tricks_without_a_button(), 0);
-    assert_eq!(row(&m, Key::TrickPack(1)).note.as_deref(), Some("tricks/untamed in the mods folder"));
+    assert_eq!(row(&m, Key::TrickPack(1)).note.as_deref(), Some("tricks/untamed na pasta de mods"));
     let text = m.settings.text();
     assert!(text.contains("tricks = mxvatv\ntrick_packs = mxvatv, untamed\n"), "{text}");
     assert_eq!(Settings::parse(&text).trick_packs_on(&m.trick_pack_ids()), ["mxvatv", "untamed"]);
@@ -6990,7 +6990,7 @@ fn each_trick_pack_has_a_row_and_they_stack() {
     m.settings.tricks = Tricks::MxVsAtv;
     m.settings.trick_packs = vec!["mxvatv".into(), "untamed".into()];
     assert_eq!(m.tricks_without_a_button(), 120 - game_sim::trick::EXTRA_SLOTS);
-    let warn = format!("{} stunts of the packs on have no button: past the 96 gestures", 120 - game_sim::trick::EXTRA_SLOTS);
+    let warn = format!("{} manobras dos pacotes ligados ficam sem botão: além dos 96 gestos", 120 - game_sim::trick::EXTRA_SLOTS);
     assert_eq!(row(&m, Key::Tricks).note.as_deref(), Some(warn.as_str()));
     assert_eq!(row(&m, Key::TrickPack(0)).note.as_deref(), Some(warn.as_str()));
     m.settings.mods = false;
@@ -7005,10 +7005,10 @@ fn gyro_rows_set_mx_vs_atv_gyros() {
     use menu::Key;
     let (mut m, mut r) = fresh();
     m.set_trick_packs(vec![menu::TrickPack { id: "mxvatv".into(), name: "Unleashed tricks".into(), extras: Vec::new(), phy: true }]);
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     let row = |m: &Menu, key: Key| m.page().into_iter().find(|row| row.key == key).unwrap();
-    assert_eq!(row(&m, Key::BrakeGyro).value, "On");
-    assert_eq!(row(&m, Key::GasGyro).value, "Off");
+    assert_eq!(row(&m, Key::BrakeGyro).value, "Ligado");
+    assert_eq!(row(&m, Key::GasGyro).value, "Desligado");
     assert!(row(&m, Key::GasGyro).off.is_some(), "greyed on the original's handling");
     m.picks.0[1].handling = vec![roster::HandlingPick { machine: "bike".into(), handling: game_sim::handling::Handling::MxVsAtv, pack: String::new() }];
     assert!(row(&m, Key::GasGyro).off.is_none(), "any player's");
@@ -7070,12 +7070,12 @@ fn original_on_sets_every_sub_switch_and_one_turned_back_leaves_the_rest() {
     (m.settings.minimap, m.settings.hud_scale, m.settings.overlay) = (false, 120, Overlay::None);
     settings_at(&mut m, &mut r, "Original");
     let value = |m: &Menu, key: Key| m.page().into_iter().find(|row| row.key == key).unwrap().value;
-    assert_eq!(value(&m, Key::Original), "Off");
+    assert_eq!(value(&m, Key::Original), "Desligado");
     assert_eq!(m.page()[m.cursor(Screen::Original)].key, Key::Original, "the page opens on the switch");
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.take_changed());
     assert_eq!(m.original(), Original::On);
-    assert_eq!(value(&m, Key::Original), "On");
+    assert_eq!(value(&m, Key::Original), "Ligado");
     let (s, c) = (&m.settings, &m.controls);
     assert_eq!(c.layouts, [Layout::Original; menu::SEATS]);
     assert_eq!(c.planes, [Layout::Original; menu::SEATS]);
@@ -7090,7 +7090,7 @@ fn original_on_sets_every_sub_switch_and_one_turned_back_leaves_the_rest() {
     // Each sub-switch on its tab: the graphics ones on Graphics since P128.
     let on_tab = |m: &mut Menu, r: &mut Reader, d: Departure| match menu::SETTINGS_TABS[d.tab()] {
         // the Ride tab's Original Game page (P179)
-        "Ride" => tab_to(m, r, "Original"),
+        "Pilotagem" => tab_to(m, r, "Original"),
         t => tab_to(m, r, t),
     };
     for d in Departure::ALL {
@@ -7111,7 +7111,7 @@ fn original_on_sets_every_sub_switch_and_one_turned_back_leaves_the_rest() {
         // original's to twice as far, not the switch's eight times.
         let ours = match d {
             Departure::Picture => "16:9",
-            Departure::Shadows => "Low",
+            Departure::Shadows => "Baixa",
             Departure::Fog => "2x",
             _ => d.choices()[0],
         };
@@ -7121,7 +7121,7 @@ fn original_on_sets_every_sub_switch_and_one_turned_back_leaves_the_rest() {
             assert!(m.is_original(o), "{d:?} turned back moved {o:?}");
         }
         assert_eq!(m.original(), Original::Mixed, "{d:?}");
-        assert_eq!(value(&m, Key::Original), "Mixed");
+        assert_eq!(value(&m, Key::Original), "Misto");
         // The HUD is not read (P170): any HUD settings at all read On.
         let mut h = m.clone();
         h.set_departure(d, true);
@@ -7145,8 +7145,8 @@ fn original_on_sets_every_sub_switch_and_one_turned_back_leaves_the_rest() {
     m.controls.layouts[1] = Layout::Original;
     assert_eq!(m.original(), Original::Mixed);
     settings_at(&mut m, &mut r, "Original");
-    assert_eq!(value(&m, Key::Departure(Departure::Controls)), "Mixed");
-    assert_eq!(value(&m, Key::Departure(Departure::Cameras)), "Further Out");
+    assert_eq!(value(&m, Key::Departure(Departure::Controls)), "Misto");
+    assert_eq!(value(&m, Key::Departure(Departure::Cameras)), "Mais Longe");
     let mut n = m.clone();
     n.set_departure(Departure::Controls, false);
     assert_eq!(n.original(), Original::Off);
@@ -7160,9 +7160,9 @@ fn the_original_game_page_is_a_page_of_the_ride_tab() {
     use menu::{Departure, Key, Kind};
     let (mut m, mut r) = fresh();
     assert!(!menu::SETTINGS_TABS.contains(&"Original"));
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     let row = m.page().into_iter().find(|r| r.key == Key::OriginalPage).unwrap();
-    assert_eq!((row.kind, row.label.as_str(), row.value.as_str()), (Kind::Opens, "Original Game", "Off"));
+    assert_eq!((row.kind, row.label.as_str(), row.value.as_str()), (Kind::Opens, "Jogo original", "Desligado"));
     down_to(&mut m, &mut r, Key::OriginalPage);
     let at = m.cursor(Screen::Settings);
     tap(&mut m, &mut r, Control::Cross);
@@ -7170,7 +7170,7 @@ fn the_original_game_page_is_a_page_of_the_ride_tab() {
     assert!(m.tabs(Screen::Original).is_empty(), "no tabs of its own");
     let keys: Vec<Key> = m.page().into_iter().filter(|r| r.selectable()).map(|r| r.key).collect();
     let mut want = vec![Key::Original];
-    want.extend(Departure::ALL.into_iter().filter(|d| menu::SETTINGS_TABS[d.tab()] == "Ride").map(Key::Departure));
+    want.extend(Departure::ALL.into_iter().filter(|d| menu::SETTINGS_TABS[d.tab()] == "Pilotagem").map(Key::Departure));
     assert_eq!(keys, want);
     // L1 and R1 do nothing here; Cross the switch.
     tap(&mut m, &mut r, Control::R1);
@@ -7180,15 +7180,15 @@ fn the_original_game_page_is_a_page_of_the_ride_tab() {
     tap(&mut m, &mut r, Control::Circle);
     assert_eq!(m.screen(), Some(Screen::Settings));
     assert_eq!((m.tab(Screen::Settings), m.cursor(Screen::Settings)), (0, at), "back on the Ride tab's row");
-    assert_eq!(m.page()[at].value, "On");
+    assert_eq!(m.page()[at].value, "Ligado");
     m.set_departure(Departure::Markers, false);
-    assert_eq!(m.page()[at].value, "Mixed");
+    assert_eq!(m.page()[at].value, "Misto");
     // From the pause's Settings too, and back to the pause by Circle twice.
     let (mut m, mut r) = fresh();
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Settings");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Configurações");
     tap(&mut m, &mut r, Control::Cross);
-    tab_to(&mut m, &mut r, "Ride");
+    tab_to(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::OriginalPage);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Original));
@@ -7213,7 +7213,7 @@ fn original_game_on_still_rides_openmxs_hud() {
     let (mut m, mut r) = fresh();
     settings_at(&mut m, &mut r, "Original");
     let row = m.page().into_iter().find(|row| row.key == Key::Original).unwrap();
-    assert!(row.about.contains("the HUD stays openmx's"), "{}", row.about);
+    assert!(row.about.contains("o HUD continua o do openmx"), "{}", row.about);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.original(), Original::On);
     let s = &m.settings;
@@ -7269,13 +7269,13 @@ fn original_on_sets_the_leaves_and_turning_them_back_leaves_the_others() {
     assert_eq!(m.settings.foliage, Foliage::Original);
     assert!(m.settings.text().contains("foliage = original\n"), "{}", m.settings.text());
     let value = |m: &Menu, key: Key| m.page().into_iter().find(|row| row.key == key).unwrap().value;
-    tab_to(&mut m, &mut r, "Graphics");
+    tab_to(&mut m, &mut r, "Gráficos");
     assert_eq!(value(&m, Key::Departure(Departure::Foliage)), "Original");
     down_to(&mut m, &mut r, Key::Departure(Departure::Foliage));
     tap(&mut m, &mut r, Control::Right);
     assert!(m.take_changed());
     assert_eq!(m.settings.foliage, Foliage::Cutout);
-    assert_eq!(value(&m, Key::Departure(Departure::Foliage)), "Crisp");
+    assert_eq!(value(&m, Key::Departure(Departure::Foliage)), "Nítidas");
     for o in Departure::ALL.into_iter().filter(|o| *o != Departure::Foliage) {
         assert!(m.is_original(o), "Leaves turned back moved {o:?}");
     }
@@ -7302,11 +7302,11 @@ fn upscaled_textures_is_a_graphics_departure_and_the_pack_lines_round_trip() {
     assert_eq!(m.original(), Original::On);
     assert!(!m.settings.textures);
     assert!(m.settings.text().contains("textures = original\n"), "{}", m.settings.text());
-    tab_to(&mut m, &mut r, "Graphics");
+    tab_to(&mut m, &mut r, "Gráficos");
     assert_eq!(value(&m, Key::Departure(Departure::Textures)).as_deref(), Some("Original"));
     m.set_departure(Departure::Textures, false);
     assert!(m.settings.textures);
-    assert_eq!(value(&m, Key::Departure(Departure::Textures)).as_deref(), Some("Upscaled"));
+    assert_eq!(value(&m, Key::Departure(Departure::Textures)).as_deref(), Some("Ampliadas"));
 
     let s = Settings::parse("texture_packs = hd_ground, packs/hd_bikes\ntexture_packs_off = old, ../up, a\\b, /abs\n");
     assert_eq!(s.texture_packs, ["hd_ground", "packs/hd_bikes"]);
@@ -7333,8 +7333,8 @@ fn texture_filtering_defaults_to_16x_and_the_original_switch_turns_it_off() {
     assert_eq!(m.settings.filtering.anisotropy(), 1);
     assert!(m.settings.text().contains("texture_filtering = off\n"), "{}", m.settings.text());
     let value = |m: &Menu, key: Key| m.page().into_iter().find(|row| row.key == key).unwrap().value;
-    tab_to(&mut m, &mut r, "Graphics");
-    assert_eq!(value(&m, Key::TextureFiltering), "Off");
+    tab_to(&mut m, &mut r, "Gráficos");
+    assert_eq!(value(&m, Key::TextureFiltering), "Desligado");
     down_to(&mut m, &mut r, Key::TextureFiltering);
     // Left steps up from Off, through every choice.
     tap(&mut m, &mut r, Control::Left);
@@ -7378,12 +7378,12 @@ fn shadows_and_their_quality_cycle_and_the_original_switch_sets_the_originals() 
     assert_eq!((m.settings.shadows, m.settings.shadow_quality), (Shadows::All, ShadowQuality::Original));
     assert!(m.settings.text().contains("shadow_quality = original\n"), "{}", m.settings.text());
     let value = |m: &Menu, key: Key| m.page().into_iter().find(|row| row.key == key).unwrap().value;
-    tab_to(&mut m, &mut r, "Graphics");
-    assert_eq!(value(&m, Key::Shadows), "All");
+    tab_to(&mut m, &mut r, "Gráficos");
+    assert_eq!(value(&m, Key::Shadows), "Todos");
     assert_eq!(value(&m, Key::ShadowQuality), "Original");
     // Shadows cycles All, Off, On and round to All, leaving every departure at the original's.
     down_to(&mut m, &mut r, Key::Shadows);
-    for (sh, label) in [(Shadows::Off, "Off"), (Shadows::On, "On"), (Shadows::All, "All")] {
+    for (sh, label) in [(Shadows::Off, "Desligado"), (Shadows::On, "Ligado"), (Shadows::All, "Todos")] {
         tap(&mut m, &mut r, Control::Right);
         assert!(m.take_changed());
         assert_eq!(m.settings.shadows, sh);
@@ -7394,7 +7394,7 @@ fn shadows_and_their_quality_cycle_and_the_original_switch_sets_the_originals() 
     }
     // Shadow Quality cycles Original, Low, High and round, the departure moving with it.
     down_to(&mut m, &mut r, Key::ShadowQuality);
-    for (q, label) in [(ShadowQuality::Low, "Low"), (ShadowQuality::High, "High"), (ShadowQuality::Original, "Original")] {
+    for (q, label) in [(ShadowQuality::Low, "Baixa"), (ShadowQuality::High, "Alta"), (ShadowQuality::Original, "Original")] {
         tap(&mut m, &mut r, Control::Right);
         assert!(m.take_changed());
         assert_eq!(m.settings.shadow_quality, q);
@@ -7563,17 +7563,17 @@ fn each_seat_picks_its_preload_axis_on_the_controls_tab() {
     let (mut m, mut r) = fresh();
     assert_eq!(m.settings.preload_axes, [PreloadAxis::Off; menu::SEATS_MAX], "off by default");
     m.seated = 2;
-    settings_at(&mut m, &mut r, "Controls");
+    settings_at(&mut m, &mut r, "Controles");
     let row = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::PreloadAxis).unwrap();
-    assert_eq!(row(&m).choices, ["Off", "Left Stick Down", "Left Stick Right", "Right Stick Down", "Right Stick Left"]);
-    assert_eq!(row(&m).value, "Off");
+    assert_eq!(row(&m).choices, ["Desligado", "Analógico Esquerdo p/ Baixo", "Analógico Esquerdo p/ Direita", "Analógico Direito p/ Baixo", "Analógico Direito p/ Esquerda"]);
+    assert_eq!(row(&m).value, "Desligado");
     // 2P's row: the left stick back for 2P alone.
     down_to(&mut m, &mut r, Key::Player);
     tap(&mut m, &mut r, Control::Right);
     down_to(&mut m, &mut r, Key::PreloadAxis);
     tap(&mut m, &mut r, Control::Right);
     assert!(m.take_changed());
-    assert_eq!(row(&m).value, "Left Stick Down");
+    assert_eq!(row(&m).value, "Analógico Esquerdo p/ Baixo");
     assert_eq!(m.settings.preload_axes[..2], [PreloadAxis::Off, PreloadAxis::LeftY]);
     assert_eq!(m.settings.preload_axes[1].axis(), Some(game_sim::input::Axis::LeftY));
     assert!(m.settings.text().contains("\npreload_axis = off left_y off\n"), "{}", m.settings.text());
@@ -7589,17 +7589,17 @@ fn each_seat_picks_single_or_dual_sticks_on_the_controls_tab() {
     assert_eq!(m.settings.dual_sticks, [false; menu::SEATS_MAX], "single by default");
     assert!(!m.settings.text().contains("sticks"), "nothing written while every seat is single");
     m.seated = 2;
-    settings_at(&mut m, &mut r, "Controls");
+    settings_at(&mut m, &mut r, "Controles");
     let row = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::Sticks).unwrap();
-    assert_eq!(row(&m).choices, ["Single Stick", "Dual Stick"]);
-    assert_eq!(row(&m).value, "Single Stick");
+    assert_eq!(row(&m).choices, ["Um analógico", "Dois analógicos"]);
+    assert_eq!(row(&m).value, "Um analógico");
     // 2P's row: dual sticks for 2P alone.
     down_to(&mut m, &mut r, Key::Player);
     tap(&mut m, &mut r, Control::Right);
     down_to(&mut m, &mut r, Key::Sticks);
     tap(&mut m, &mut r, Control::Right);
     assert!(m.take_changed());
-    assert_eq!(row(&m).value, "Dual Stick");
+    assert_eq!(row(&m).value, "Dois analógicos");
     assert_eq!(m.settings.dual_sticks[..3], [false, true, false]);
     assert!(m.settings.text().contains("\nsticks = single dual single\n"), "{}", m.settings.text());
     assert_eq!(Settings::parse(&m.settings.text()).dual_sticks, m.settings.dual_sticks);
@@ -7657,17 +7657,17 @@ fn each_seat_has_a_markers_row_saved_in_the_settings() {
     assert_eq!(m.settings.markers, [true; menu::SEATS_MAX], "on by default");
     assert!(!m.settings.text().contains("markers"), "no line at the default");
     m.seated = 2;
-    settings_at(&mut m, &mut r, "Controls");
+    settings_at(&mut m, &mut r, "Controles");
     let row = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::Markers).unwrap();
-    assert_eq!(row(&m).choices, ["On", "Off"]);
-    assert_eq!(row(&m).value, "On");
+    assert_eq!(row(&m).choices, ["Ligado", "Desligado"]);
+    assert_eq!(row(&m).value, "Ligado");
     // 2P's row: Off for 2P alone.
     down_to(&mut m, &mut r, Key::Player);
     tap(&mut m, &mut r, Control::Right);
     down_to(&mut m, &mut r, Key::Markers);
     tap(&mut m, &mut r, Control::Right);
     assert!(m.take_changed());
-    assert_eq!(row(&m).value, "Off");
+    assert_eq!(row(&m).value, "Desligado");
     assert_eq!(m.settings.markers, [true, false, true, true, true, true, true, true]);
     assert_eq!(m.original(), Original::Mixed, "one seat's markers off is a departure turned back");
     assert!(m.some_original(Departure::Markers) && !m.is_original(Departure::Markers));
@@ -7685,7 +7685,7 @@ fn each_seat_has_a_markers_row_saved_in_the_settings() {
     m.set_original(true);
     assert_eq!(m.settings.markers, [false; menu::SEATS_MAX]);
     assert!(m.is_original(Departure::Markers));
-    assert_eq!(row(&m).value, "Off");
+    assert_eq!(row(&m).value, "Desligado");
     m.set_original(false);
     assert_eq!(m.settings.markers, [true; menu::SEATS_MAX]);
 }
@@ -7816,7 +7816,7 @@ fn the_pick_filters_by_each_mods_source_game_and_keeps_the_filter() {
     m.set_mod_games(games.clone());
     let groups = m.track_groups();
     let names: Vec<&str> = groups.iter().map(|(n, _)| n.as_str()).collect();
-    assert_eq!(names, ["All Games", "MX Unleashed", "Worlds", "Game Alpha", "Game Beta"]);
+    assert_eq!(names, ["All Games", "MX Unleashed", "Mundos", "Game Alpha", "Game Beta"]);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Tracks));
     // Each filter by the pad: Down walks it round, and what it lists is its own alone.
@@ -7843,7 +7843,7 @@ fn the_pick_filters_by_each_mods_source_game_and_keeps_the_filter() {
     assert_eq!(all, want, "All Games lists every track");
     let own: [(&str, Vec<String>); 4] = [
         ("MX Unleashed", disc.clone()),
-        ("Worlds", ["world_mxu", "world_mxu_free", "world_mxu_nat", "world_gen"].map(String::from).to_vec()),
+        ("Mundos", ["world_mxu", "world_mxu_free", "world_mxu_nat", "world_gen"].map(String::from).to_vec()),
         ("Game Alpha", ["gen_a1", "gen_a2", "beta_a3"].map(String::from).to_vec()),
         ("Game Beta", ["gen_b1", "gen_b2"].map(String::from).to_vec()),
     ];
@@ -8104,7 +8104,7 @@ fn the_menus_play_their_music_click_on_every_move_and_hand_over_to_the_ride() {
 #[test]
 fn a_slider_clicks_each_step_and_refuses_at_its_end_once() {
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Audio");
+    settings_at(&mut m, &mut r, "Áudio");
     m.take_cues();
     down_to(&mut m, &mut r, menu::Key::Level(0));
     assert!(m.take_cues().iter().all(|c| *c == menu::Cue::Move), "down the page, each row a move");
@@ -8311,7 +8311,7 @@ fn players_drop_into_a_running_freeride_and_leave_it_and_the_others_ride_on() {
     // Over the pause the pause says how, and pad seat 2's Cross is a third player: quarters.
     r.tap(0, Control::Start);
     assert_eq!(r.m.screen(), Some(Screen::Pause));
-    assert!(r.m.pause_rows().iter().any(|row| row == "Leave Session"), "{:?}", r.m.pause_rows());
+    assert!(r.m.pause_rows().iter().any(|row| row == "Sair da Sessão"), "{:?}", r.m.pause_rows());
     let acts = r.tap(2, Control::Cross);
     assert!(acts.contains(&Act::Join(2)), "{acts:?}");
     assert_eq!(r.m.screen(), Some(Screen::Pause), "the pause stays over the ride");
@@ -8327,7 +8327,7 @@ fn players_drop_into_a_running_freeride_and_leave_it_and_the_others_ride_on() {
     // ride on, two views again.
     r.tap(1, Control::Start);
     assert_eq!(r.m.view(1).screen(), Some(Screen::Pause), "their own pause (P84)");
-    let leave = r.m.view(1).pause_rows().iter().position(|row| row == "Leave Session").unwrap();
+    let leave = r.m.view(1).pause_rows().iter().position(|row| row == "Sair da Sessão").unwrap();
     for _ in 0..leave {
         r.tap(1, Control::Down);
     }
@@ -8337,7 +8337,7 @@ fn players_drop_into_a_running_freeride_and_leave_it_and_the_others_ride_on() {
     assert_eq!(r.ids(), vec![0, 2]);
     assert_eq!(r.m.party().map(|p| p.devices.clone()), Some(vec![0, 2]));
     assert_eq!(r.views(), (split::Layout::SideBySide, 2));
-    assert_eq!(r.m.note.as_deref(), Some("Player 2 left the ride."));
+    assert_eq!(r.m.note.as_deref(), Some("O Jogador 2 saiu da pilotagem."));
     for _ in 0..30 {
         r.frame(&[]);
     }
@@ -8371,7 +8371,7 @@ fn players_drop_into_a_running_freeride_and_leave_it_and_the_others_ride_on() {
     // The last two leave; the last one out is asked, and goes back to the main menu.
     let acts = r.tap(2, Control::Start);
     assert!(acts.iter().all(|a| *a == Act::Stay));
-    let leave = r.m.view(1).pause_rows().iter().position(|row| row == "Leave Session").unwrap();
+    let leave = r.m.view(1).pause_rows().iter().position(|row| row == "Sair da Sessão").unwrap();
     for _ in 0..leave {
         r.tap(2, Control::Down);
     }
@@ -8435,7 +8435,7 @@ fn a_pad_taken_off_on_the_controllers_screen_kicks_its_player_out_of_the_ride() 
     }
     // 1P's pause, its Controllers row
     r.tap(0, Control::Start);
-    let row = r.m.pause_rows().iter().position(|row| row == "Controllers").unwrap();
+    let row = r.m.pause_rows().iter().position(|row| row == "Controles").unwrap();
     for _ in 0..row {
         r.tap(0, Control::Down);
     }
@@ -8466,7 +8466,7 @@ fn a_pad_taken_off_on_the_controllers_screen_kicks_its_player_out_of_the_ride() 
     assert_eq!(r.m.riders, 1);
     assert_eq!(r.views(), (split::Layout::Full, 1));
     assert!(r.m.assigning(), "the Controllers screen stays up");
-    assert_eq!(r.m.note.as_deref(), Some("Player 2 left the ride."));
+    assert_eq!(r.m.note.as_deref(), Some("O Jogador 2 saiu da pilotagem."));
     assert_eq!(r.frame(&[]), Act::Stay, "once");
     // closed, the pause resumed: the ride carries on with the one player
     r.m.step_assign(&[(a.clone(), Press { back: true, ..Press::default() })]);
@@ -8485,7 +8485,7 @@ fn a_pad_taken_off_on_the_controllers_screen_kicks_its_player_out_of_the_ride() 
     m.riders = 2;
     m.set_p1(Dev::Keys);
     m.pause();
-    let row = m.pause_rows().iter().position(|row| row == "Controllers").unwrap();
+    let row = m.pause_rows().iter().position(|row| row == "Controles").unwrap();
     let key = |m: &mut Menu, p: Press| {
         m.step_devices(&[(Dev::Keys, p)]);
         for _ in 0..3 {
@@ -8730,9 +8730,13 @@ fn in_a_split_2p_pauses_alone_and_1p_rides_on_tick_for_tick() {
 /// menu, as the pad reaches it; the tabs that were screens keep their screen's word.
 #[test]
 fn every_settings_and_garage_tab_has_a_screen_word() {
-    for (screen, tabs) in [(Screen::Settings, &menu::SETTINGS_TABS[..]), (Screen::Garage, &menu::GARAGE_TABS[..])] {
-        for (i, name) in tabs.iter().enumerate() {
-            let w = name.to_lowercase();
+    // The `--screen` words are the tabs' English names; the tabs are drawn in pt-BR.
+    for (screen, tabs, words) in [
+        (Screen::Settings, &menu::SETTINGS_TABS[..], &["ride", "display", "graphics", "audio", "controls", "camera"][..]),
+        (Screen::Garage, &menu::GARAGE_TABS[..], &["rider", "machines", "gear"][..]),
+    ] {
+        for (i, (name, w)) in tabs.iter().zip(words).enumerate() {
+            let w = *w;
             let (mut m, mut r) = fresh();
             match Screen::from_word(&w) {
                 // Graphics, Audio, Controls and Camera: their screens' words open the same tab.
@@ -8796,7 +8800,7 @@ fn a_seats_pause_stays_in_its_own_view() {
                         if confirm {
                             // Down to Quit and in: its confirm, whose hints are Stay and Select.
                             let rows = m.view(seat).pause_rows();
-                            let quit = rows.iter().position(|r| r.starts_with("Quit")).expect("a Quit row");
+                            let quit = rows.iter().position(|r| r.starts_with("Sair")).expect("a Quit row");
                             m.with_seat(seat, |m| {
                                 for _ in 0..quit {
                                     m.step(menu::Press { down: true, ..Default::default() });
@@ -9167,7 +9171,7 @@ fn the_backwards_bail_row_toggles_and_survives_a_restart() {
     let (mut m, mut r) = fresh();
     assert!(!m.settings.backwards_bail, "off is the default, the original's");
     assert!(!m.settings.text().contains("backwards_bail"), "{}", m.settings.text());
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Modifiers));
@@ -9176,11 +9180,11 @@ fn the_backwards_bail_row_toggles_and_survives_a_restart() {
     let keys: Vec<Key> = m.page().iter().map(|r| r.key).collect();
     let at = keys.iter().position(|k| *k == Key::BackwardsBail).unwrap();
     assert_eq!(keys[at - 1], Key::AirWrecks, "under Air Wrecks: {keys:?}");
-    assert_eq!(row(&m).value, "Off");
+    assert_eq!(row(&m).value, "Desligado");
     assert!(row(&m).world);
     tap(&mut m, &mut r, Control::Right);
     assert!(m.settings.backwards_bail);
-    assert_eq!(row(&m).value, "On");
+    assert_eq!(row(&m).value, "Ligado");
     assert!(m.settings.text().contains("backwards_bail = on\n"));
     assert_ne!(m.original(), menu::Original::On, "Backwards Landings Bail on is not the original");
 
@@ -9192,7 +9196,7 @@ fn the_backwards_bail_row_toggles_and_survives_a_restart() {
     assert!(!Settings::parse("backwards_bail = off\n").backwards_bail);
 
     m.settings.wrecks = false;
-    assert_eq!(row(&m).off.as_deref(), Some("Wrecks are off"));
+    assert_eq!(row(&m).off.as_deref(), Some("As quedas estão desligadas"));
     m.settings.wrecks = true;
     assert_eq!(row(&m).off, None);
 
@@ -9202,7 +9206,7 @@ fn the_backwards_bail_row_toggles_and_survives_a_restart() {
 
     m.settings.backwards_bail = true;
     down_to(&mut m, &mut r, Key::Player);
-    tap_until(&mut m, &mut r, Control::Left, |m| m.mods_whose() == "All");
+    tap_until(&mut m, &mut r, Control::Left, |m| m.mods_whose() == "Todos");
     down_to(&mut m, &mut r, Key::ResetMods);
     tap(&mut m, &mut r, Control::Cross);
     assert!(!m.settings.backwards_bail, "the host's reset left it on");
@@ -9218,18 +9222,18 @@ fn the_props_put_back_row_toggles_and_survives_a_restart() {
     let (mut m, mut r) = fresh();
     assert!(!m.settings.props_put_back, "off is the default, the original's");
     assert!(!m.settings.text().contains("props_put_back"), "{}", m.settings.text());
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Modifiers));
     down_to(&mut m, &mut r, Key::PropsPutBack);
     let row = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::PropsPutBack).unwrap();
-    assert_eq!(row(&m).value, "Off");
+    assert_eq!(row(&m).value, "Desligado");
     assert!(row(&m).world);
     assert_eq!(row(&m).off, None);
     tap(&mut m, &mut r, Control::Right);
     assert!(m.settings.props_put_back);
-    assert_eq!(row(&m).value, "On");
+    assert_eq!(row(&m).value, "Ligado");
     assert!(m.settings.text().contains("props_put_back = on\n"));
     assert_ne!(m.original(), menu::Original::On, "Props Put Back on is not the original");
 
@@ -9246,7 +9250,7 @@ fn the_props_put_back_row_toggles_and_survives_a_restart() {
 
     m.settings.props_put_back = true;
     down_to(&mut m, &mut r, Key::Player);
-    tap_until(&mut m, &mut r, Control::Left, |m| m.mods_whose() == "All");
+    tap_until(&mut m, &mut r, Control::Left, |m| m.mods_whose() == "Todos");
     down_to(&mut m, &mut r, Key::ResetMods);
     tap(&mut m, &mut r, Control::Cross);
     assert!(!m.settings.props_put_back, "the host's reset left it on");
@@ -9260,16 +9264,16 @@ fn the_props_put_back_row_takes_when_the_pause_closes() {
     let (mut m, mut r) = fresh();
     let row = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::PropsPutBack).unwrap();
     m.pause();
-    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Settings");
+    tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Configurações");
     tap(&mut m, &mut r, Control::Cross);
-    tab_to(&mut m, &mut r, "Ride");
+    tab_to(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     down_to(&mut m, &mut r, Key::PropsPutBack);
-    assert!(row(&m).note.unwrap_or_default().contains("when the pause closes"), "{:?}", row(&m).note);
+    assert!(row(&m).note.unwrap_or_default().contains("quando a pausa fechar"), "{:?}", row(&m).note);
     assert_eq!(row(&m).off, None);
     m.air_lock = Some("A played tape switches Air Wrecks where it was switched".into());
-    assert_eq!(row(&m).off.as_deref(), Some("The tape or the room holds it for the ride"));
+    assert_eq!(row(&m).off.as_deref(), Some("A gravação ou a sala segura isso nesta pilotagem"));
     tap(&mut m, &mut r, Control::Right);
     assert!(!m.settings.props_put_back, "a held row changed");
     m.air_lock = None;
@@ -9285,15 +9289,15 @@ fn the_vibration_row_toggles_and_survives_a_restart() {
     let (mut m, mut r) = fresh();
     assert!(m.settings.vibration, "on is the default, the original's");
     assert!(!m.settings.text().contains("vibration"), "{}", m.settings.text());
-    settings_at(&mut m, &mut r, "Controls");
+    settings_at(&mut m, &mut r, "Controles");
     let keys: Vec<Key> = m.page().iter().map(|r| r.key).collect();
     assert_eq!(keys[keys.len() - 3..], [Key::Vibration, Key::Heading, Key::DeadZone]);
     down_to(&mut m, &mut r, Key::Vibration);
     let row = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::Vibration).unwrap();
-    assert_eq!(row(&m).value, "On");
+    assert_eq!(row(&m).value, "Ligado");
     tap(&mut m, &mut r, Control::Right);
     assert!(!m.settings.vibration);
-    assert_eq!(row(&m).value, "Off");
+    assert_eq!(row(&m).value, "Desligado");
     assert!(m.settings.text().contains("vibration = off\n"));
 
     let dir = scratch("vibration");
@@ -9420,7 +9424,7 @@ impl Controllers {
 
     /// The Controllers screen from the main menu, by the keyboard.
     fn open(&mut self) {
-        main_to(&mut self.m, &mut self.r, "Controllers");
+        main_to(&mut self.m, &mut self.r, "Controles");
         assert_eq!(self.m.screen(), Some(Screen::Assign));
         self.frame(&|_| false);
     }
@@ -9864,7 +9868,7 @@ fn updates_setting_round_trips_and_needs_the_updater() {
     let mut m = Menu::new(Settings::default(), Controls::default());
     m.open(Screen::Settings);
     assert!(m.page().iter().all(|r| r.key != menu::Key::Updates));
-    assert_eq!(menu::update_button(), "Refresh");
+    assert_eq!(menu::update_button(), "Verificar");
 }
 
 /// P223: the Graphics tab's Preset row sets every row it covers, a row changed by hand turns Auto off
@@ -9875,11 +9879,11 @@ fn the_preset_row_sets_the_graphics_rows() {
     use menu::Key;
     let (mut m, mut r) = fresh();
     assert!(m.settings.video_auto, "a fresh front end is on Auto");
-    main_to(&mut m, &mut r, "Settings");
-    tab_to(&mut m, &mut r, "Graphics");
+    main_to(&mut m, &mut r, "Configurações");
+    tab_to(&mut m, &mut r, "Gráficos");
     let row = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::VideoPreset).unwrap();
     assert_eq!(m.page()[m.cursor(Screen::Settings)].key, Key::VideoPreset);
-    assert_eq!(row(&m).value, "Auto");
+    assert_eq!(row(&m).value, "Automático");
     // Right steps through the presets: each sets its rows and Auto is off.
     for p in Preset::ALL {
         tap(&mut m, &mut r, Control::Right);
@@ -9904,13 +9908,13 @@ fn the_preset_row_sets_the_graphics_rows() {
     assert_eq!(m.page()[m.cursor(Screen::Settings)].key, Key::DrawDistance);
     tap(&mut m, &mut r, Control::Right);
     assert!(!m.settings.video_auto);
-    assert_eq!(row(&m).value, "Custom");
+    assert_eq!(row(&m).value, "Personalizado");
     assert!(row(&m).note.is_some());
     // A press on Custom: Auto again, with this device's pick.
     tap(&mut m, &mut r, Control::Up);
     tap(&mut m, &mut r, Control::Right);
     assert!(m.settings.video_auto);
-    assert_eq!(row(&m).value, "Auto");
+    assert_eq!(row(&m).value, "Automático");
     assert_eq!(Look::of(&m.settings), menu::video::pick(&menu::video::Device::here()));
 }
 
@@ -9962,12 +9966,12 @@ fn a_pair_with_no_split_chosen_rides_side_by_side() {
 fn save_over_replaces_the_picked_modifier_preset() {
     use menu::Key;
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Modifiers));
     let row = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::SaveOverPreset).unwrap();
-    assert_eq!(row(&m).off.as_deref(), Some("No presets saved yet"));
+    assert_eq!(row(&m).off.as_deref(), Some("Nenhuma predefinição salva ainda"));
     let save = |m: &mut Menu, r: &mut Reader, name: &str| {
         down_to(m, r, Key::SavePreset);
         tap(m, r, Control::Cross);
@@ -9991,7 +9995,7 @@ fn save_over_replaces_the_picked_modifier_preset() {
     // Load Preset back on Low: the row names it.
     down_to(&mut m, &mut r, Key::LoadPreset);
     tap_until(&mut m, &mut r, Control::Right, |m| m.page()[m.cursor(Screen::Modifiers)].value == "Low");
-    assert_eq!((row(&m).label.as_str(), row(&m).off), ("Save Over Low", None));
+    assert_eq!((row(&m).label.as_str(), row(&m).off), ("Salvar por cima de Low", None));
     gravity(&mut m, &mut r, Control::Right);
     gravity(&mut m, &mut r, Control::Right);
     gravity(&mut m, &mut r, Control::Right);
@@ -10000,7 +10004,7 @@ fn save_over_replaces_the_picked_modifier_preset() {
     // Asked first, on Cancel: Cross there writes nothing.
     down_to(&mut m, &mut r, Key::SaveOverPreset);
     tap(&mut m, &mut r, Control::Cross);
-    assert_eq!(m.overwriting(), Some(("Save over Low?".to_string(), ["Save Over", "Cancel"], 1)));
+    assert_eq!(m.overwriting(), Some(("Salvar por cima de Low?".to_string(), ["Salvar por Cima", "Cancelar"], 1)));
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.overwriting(), None);
     assert_eq!(m.settings.presets[0].1, low);
@@ -10033,9 +10037,9 @@ fn save_over_replaces_the_picked_modifier_preset() {
     let mut p = m.clone();
     p.main();
     p.pause();
-    tap_until(&mut p, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Settings");
+    tap_until(&mut p, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Configurações");
     tap(&mut p, &mut r, Control::Cross);
-    tab_to(&mut p, &mut r, "Ride");
+    tab_to(&mut p, &mut r, "Pilotagem");
     down_to(&mut p, &mut r, Key::Modifiers);
     tap(&mut p, &mut r, Control::Cross);
     assert_eq!(row(&p).off, None);
@@ -10054,7 +10058,7 @@ fn save_over_replaces_a_custom_camera_in_place() {
     use menu::cameras::Look;
     let (mut m, mut r) = fresh();
     m.camera_names = [vec!["Race Cam 1".into(), "Freestyle Cam".into()], vec!["Flight Cam 1".into()]];
-    settings_at(&mut m, &mut r, "Camera");
+    settings_at(&mut m, &mut r, "Câmera");
     let row = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::CameraSaveOver).unwrap();
     assert!(row(&m).off.is_some(), "none of 1P's own yet");
 
@@ -10064,7 +10068,7 @@ fn save_over_replaces_a_custom_camera_in_place() {
     set.save_custom(Machine::Bike, "Race Cam 1", "High", Look::ORIGINAL, &[]);
     set.save_custom(Machine::Biplane, "Flight Cam 1", "Wing", Look::ORIGINAL, &[]);
     let labels = |m: &Menu| m.camera_over_choices().iter().map(|p| p.label()).collect::<Vec<_>>();
-    assert_eq!(labels(&m), ["Low (Mine)", "High (Mine)"], "on All Presets, the start preset's machine");
+    assert_eq!(labels(&m), ["Low (Minha)", "High (Minha)"], "on All Presets, the start preset's machine");
     assert_eq!(row(&m).off, None);
 
     // Freestyle Cam framed a notch out, then saved over High.
@@ -10075,11 +10079,11 @@ fn save_over_replaces_a_custom_camera_in_place() {
     let framed = m.camera_look(&m.camera_picked().unwrap());
     assert_ne!(framed, Look::ORIGINAL);
     down_to(&mut m, &mut r, Key::CameraSaveOver);
-    tap_until(&mut m, &mut r, Control::Right, |m| row(m).value == "High (Mine)");
+    tap_until(&mut m, &mut r, Control::Right, |m| row(m).value == "High (Minha)");
     m.take_changed();
     let before = m.settings.camera_sets[0].own.clone();
     tap(&mut m, &mut r, Control::Cross);
-    assert_eq!(m.overwriting(), Some(("Save over High?".to_string(), ["Save Over", "Cancel"], 1)));
+    assert_eq!(m.overwriting(), Some(("Salvar por cima de High?".to_string(), ["Salvar por Cima", "Cancelar"], 1)));
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.settings.camera_sets[0].own, before, "Cancel writes nothing");
     assert!(!m.take_changed());
@@ -10095,9 +10099,9 @@ fn save_over_replaces_a_custom_camera_in_place() {
         assert_eq!(own[i], *o, "{} untouched", o.name);
     }
     assert!(m.take_changed());
-    assert_eq!(m.camera_picked().map(|p| p.label()), Some("High (Mine)".to_string()), "the pick goes onto it");
+    assert_eq!(m.camera_picked().map(|p| p.label()), Some("High (Minha)".to_string()), "the pick goes onto it");
     // On High itself, Save Over offers Low alone: copying High over High is nothing.
-    assert_eq!(labels(&m), ["Low (Mine)"]);
+    assert_eq!(labels(&m), ["Low (Minha)"]);
 
     // Kept through a settings save and load.
     let dir = scratch("camera-save-over");
@@ -10112,7 +10116,7 @@ fn save_over_replaces_a_custom_camera_in_place() {
 fn delete_preset_asks_before_forgetting_a_modifier_preset() {
     use menu::Key;
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     down_to(&mut m, &mut r, Key::Modifiers);
     tap(&mut m, &mut r, Control::Cross);
     for name in ["low", "high"] {
@@ -10129,7 +10133,7 @@ fn delete_preset_asks_before_forgetting_a_modifier_preset() {
 
     down_to(&mut m, &mut r, Key::DeletePreset);
     tap(&mut m, &mut r, Control::Cross);
-    assert_eq!(m.overwriting(), Some(("Delete Low?".to_string(), ["Delete", "Cancel"], 1)));
+    assert_eq!(m.overwriting(), Some(("Excluir Low?".to_string(), ["Excluir", "Cancelar"], 1)));
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!((m.overwriting(), names(&m)), (None, vec!["Low".to_string(), "High".to_string()]), "Cancel forgets nothing");
     assert!(!m.take_changed());
@@ -10154,7 +10158,7 @@ fn delete_preset_asks_before_forgetting_a_custom_camera() {
     use menu::cameras::Look;
     let (mut m, mut r) = fresh();
     m.camera_names = [vec!["Race Cam 1".into(), "Freestyle Cam".into()], vec!["Flight Cam 1".into()]];
-    settings_at(&mut m, &mut r, "Camera");
+    settings_at(&mut m, &mut r, "Câmera");
     let set = &mut m.settings.camera_sets[0];
     set.save_custom(Machine::Bike, "Race Cam 1", "Low", Look::ORIGINAL, &[]);
     set.save_custom(Machine::Bike, "Race Cam 1", "High", Look::ORIGINAL, &[]);
@@ -10165,7 +10169,7 @@ fn delete_preset_asks_before_forgetting_a_custom_camera() {
 
     down_to(&mut m, &mut r, Key::CameraDelete);
     tap(&mut m, &mut r, Control::Cross);
-    assert_eq!(m.overwriting(), Some(("Delete High?".to_string(), ["Delete", "Cancel"], 1)));
+    assert_eq!(m.overwriting(), Some(("Excluir High?".to_string(), ["Excluir", "Cancelar"], 1)));
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!((m.overwriting(), own(&m)), (None, vec!["Low".to_string(), "High".to_string()]), "Cancel forgets nothing");
     assert!(!m.take_changed());
@@ -10358,7 +10362,7 @@ fn the_helicopter_camera_is_kept_and_framed_per_seat() {
 
     // The Camera page: the helicopter's presets after the bike's and the plane's, named so.
     let labels: Vec<String> = m.camera_choices().iter().map(|p| p.label()).collect();
-    assert_eq!(labels.last(), Some(&format!("Helicopter: {}", m.heli_camera_names.last().unwrap())), "{labels:?}");
+    assert_eq!(labels.last(), Some(&format!("Helicóptero: {}", m.heli_camera_names.last().unwrap())), "{labels:?}");
 
     // A preset of the seat's own on it joins the helicopter's camera button, and the bike's does not
     // see it.
@@ -10438,7 +10442,7 @@ fn the_cars_presets_are_on_the_camera_page() {
     m.car_camera_names = vec![(Machine::Buggy, cycling(&buggy)), (Machine::Baja, cycling(&camera_file("fourwheelcpresets.ini")))];
     let first = m.car_camera_names[0].1[0].clone();
     let labels: Vec<String> = m.camera_choices().iter().map(|p| p.label()).collect();
-    let heli_last = labels.iter().rposition(|l| l.starts_with("Helicopter: ")).unwrap();
+    let heli_last = labels.iter().rposition(|l| l.starts_with("Helicóptero: ")).unwrap();
     let buggy_first = labels.iter().position(|l| *l == format!("Buggy: {first}")).unwrap_or_else(|| panic!("{labels:?}"));
     assert_eq!(buggy_first, heli_last + 1, "{labels:?}");
     assert!(labels.last().unwrap().starts_with("Baja: "), "{labels:?}");
@@ -10471,7 +10475,7 @@ fn the_cars_presets_are_on_the_camera_page() {
     let mut cam = follow_on(chase::seat_presets(&buggy, chase::Framing::of(fov, distance, height), &own, false), &first);
     assert!(walk(&mut cam).contains(&kept), "{kept}");
     let labels: Vec<String> = m.camera_choices().iter().map(|p| p.label()).collect();
-    assert_eq!(labels.last(), Some(&format!("Buggy: {kept} (Mine)")), "{labels:?}");
+    assert_eq!(labels.last(), Some(&format!("Buggy: {kept} (Minha)")), "{labels:?}");
 }
 
 // ---- dropdowns (P277) ----------------------------------------------------------------------------
@@ -10489,7 +10493,7 @@ fn on_render_scale(dev: &Dev) -> (Menu, Readers, Reader) {
     assert_eq!(m.p1(), Some(dev));
     let mut r = Reader::new();
     m.step(r.read(&Report::idle()));
-    settings_at(&mut m, &mut r, "Graphics");
+    settings_at(&mut m, &mut r, "Gráficos");
     down_to(&mut m, &mut r, menu::Key::RenderScale);
     assert_eq!(m.settings.render_scale, RenderScale::Auto);
     (m, rs, r)
@@ -10570,7 +10574,7 @@ fn a_many_choice_row_opens_moves_picks_and_closes_its_list_by_pad_keyboard_and_t
 fn a_click_opens_a_list_picks_a_choice_and_off_it_closes_it() {
     let size = (1920, 1080);
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Graphics");
+    settings_at(&mut m, &mut r, "Gráficos");
     let rows = m.page();
     let at = rows.iter().position(|row| row.key == menu::Key::RenderScale).unwrap();
     let vsync = rows.iter().position(|row| row.key == menu::Key::VSync).unwrap();
@@ -10606,7 +10610,7 @@ fn a_click_opens_a_list_picks_a_choice_and_off_it_closes_it() {
 #[test]
 fn two_choice_rows_toggle_and_only_many_choice_rows_drop() {
     let (mut m, mut r) = fresh();
-    settings_at(&mut m, &mut r, "Graphics");
+    settings_at(&mut m, &mut r, "Gráficos");
     let screen = Screen::Settings;
     for tab in m.tabs(screen).iter().map(|t| t.to_string()).collect::<Vec<_>>() {
         tab_to(&mut m, &mut r, &tab);
@@ -10622,7 +10626,7 @@ fn two_choice_rows_toggle_and_only_many_choice_rows_drop() {
             }
         }
     }
-    tab_to(&mut m, &mut r, "Graphics");
+    tab_to(&mut m, &mut r, "Gráficos");
     down_to(&mut m, &mut r, menu::Key::VSync);
     for _ in 0..2 {
         let was = m.settings.vsync;
@@ -10664,7 +10668,7 @@ fn the_pick_lists_the_mx_unleashed_worlds_in_every_filter_that_has_worlds() {
             let got = worlds_in(&m);
             match name.as_str() {
                 menu::DISC_GAME => assert_eq!(got, disc, "{ids:?}: {name}"),
-                "Worlds" => {
+                "Mundos" => {
                     let mut want: Vec<String> = disc.iter().map(|d| d.to_string()).collect();
                     want.extend(others.iter().cloned());
                     assert_eq!(got, want, "{ids:?}: {name}");
@@ -10677,7 +10681,7 @@ fn the_pick_lists_the_mx_unleashed_worlds_in_every_filter_that_has_worlds() {
                 assert_eq!(worlds_in(&m)[..3], disc, "{ids:?}: {name} / World");
             }
         }
-        assert_eq!(m.track_groups().iter().any(|(n, _)| n == "Worlds"), !others.is_empty(), "{ids:?}");
+        assert_eq!(m.track_groups().iter().any(|(n, _)| n == "Mundos"), !others.is_empty(), "{ids:?}");
         // In the Worlds filter, the pad reaches each and Cross rides it.
         if others.is_empty() {
             continue;
@@ -10688,7 +10692,7 @@ fn the_pick_lists_the_mx_unleashed_worlds_in_every_filter_that_has_worlds() {
         tap(&mut m, &mut r, Control::Cross);
         assert_eq!(m.screen(), Some(Screen::Tracks));
         assert_eq!(m.track_at(m.cursor(Screen::Tracks)).0, "world_mxu", "{ids:?}: the filter opens on its first");
-        assert_eq!(m.track_groups()[m.track_group(m.cursor(Screen::Tracks))].0, "Worlds");
+        assert_eq!(m.track_groups()[m.track_group(m.cursor(Screen::Tracks))].0, "Mundos");
         for (n, &id) in disc.iter().enumerate() {
             assert_eq!(m.track_at(m.cursor(Screen::Tracks)).0, id);
             if n == 1 {
@@ -10720,7 +10724,7 @@ fn store_downloads_show_on_every_screen_and_end_in_the_reload_popup() {
     tap(&mut m, &mut r, Control::Circle);
     assert_eq!(m.screen(), Some(Screen::Main));
     let lines = |m: &Menu| m.store.strips().iter().map(|s| s.line()).collect::<Vec<_>>();
-    assert_eq!(lines(&m), ["Downloading 1/2: a/nat01"]);
+    assert_eq!(lines(&m), ["Baixando 1/2: a/nat01"]);
     assert!((m.store.strips()[0].share - 0.25).abs() < 1e-6);
     // drawn there: the same main menu without the batch draws less
     if let Some(art) = game_render::Disc::open_configured().ok().and_then(|mut d| menu::Art::load(&mut d).ok()) {
@@ -10736,7 +10740,7 @@ fn store_downloads_show_on_every_screen_and_end_in_the_reload_popup() {
     // the first one in: no ask while the second is queued, and Free Ride does not ask
     m.store_installed("a/nat01", true);
     m.store.cards[1].progress = Some((0.1, "Downloading 0 / 2 MB".into()));
-    assert_eq!(lines(&m), ["Downloading 2/2: a/nat02"]);
+    assert_eq!(lines(&m), ["Baixando 2/2: a/nat02"]);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!((m.screen(), m.reload_asking()), (Some(Screen::Tracks), None), "not while queued");
     // the last one in over the track pick: not there, but back on the main menu
@@ -10746,7 +10750,7 @@ fn store_downloads_show_on_every_screen_and_end_in_the_reload_popup() {
     assert_eq!(m.reload_asking(), None, "not over the pick");
     tap(&mut m, &mut r, Control::Circle);
     assert_eq!(m.screen(), Some(Screen::Main));
-    assert_eq!(m.reload_asking(), Some(("Load the new mods?", ["Reload", "Later"], 0)));
+    assert_eq!(m.reload_asking(), Some(("Carregar os novos mods?", ["Recarregar", "Depois"], 0)));
     assert!(!m.reload_button(), "not under the popup");
     // Later: the button, and Free Ride asks again
     tap(&mut m, &mut r, Control::Down);
@@ -10756,7 +10760,7 @@ fn store_downloads_show_on_every_screen_and_end_in_the_reload_popup() {
     assert!(!m.take_store_asks().contains(&StoreAsk::Reload));
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Main));
-    assert_eq!(m.reload_asking(), Some(("Load the new mods?", ["Reload now", "Play without them"], 0)));
+    assert_eq!(m.reload_asking(), Some(("Carregar os novos mods?", ["Recarregar agora", "Jogar sem eles"], 0)));
     // Reload now: the shell reads the folder, and the pick opens
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.take_store_asks(), [StoreAsk::Reload]);
@@ -10770,7 +10774,7 @@ fn reload_mods_waits_on_select_and_play_without_them_asks_once() {
     use menu::{Card, StoreAsk};
     let (mut m, mut r) = fresh();
     let install = |m: &mut Menu, key: &str| {
-        m.store.cards.push(Card { key: key.into(), name: key.into(), progress: Some((0.0, "Waiting to download".into())), ..Card::default() });
+        m.store.cards.push(Card { key: key.into(), name: key.into(), progress: Some((0.0, "Aguardando para baixar".into())), ..Card::default() });
         m.store_installed(key, true);
     };
     install(&mut m, "a/x");
@@ -10868,10 +10872,10 @@ fn the_dead_zone_row_is_off_by_default_and_saved_as_a_modifier() {
     let (mut m, mut r) = fresh();
     assert_eq!(m.settings.modifiers.get(0, Knob::StickDeadZone), ORIGINAL, "off is the default");
     assert!(!m.settings.text().contains("stick_dead_zone"), "{}", m.settings.text());
-    settings_at(&mut m, &mut r, "Controls");
+    settings_at(&mut m, &mut r, "Controles");
     let row = |m: &Menu| m.page().into_iter().find(|r| r.key == Key::DeadZone).unwrap();
-    assert_eq!((row(&m).label.as_str(), row(&m).value.as_str()), ("Stick Dead Zone", "Off"));
-    assert_eq!(row(&m).choices, ["Off", "0.25", "0.20", "0.15", "0.10", "0.05", "0.00"]);
+    assert_eq!((row(&m).label.as_str(), row(&m).value.as_str()), ("Zona morta do analógico", "Desligado"));
+    assert_eq!(row(&m).choices, ["Desligado", "0.25", "0.20", "0.15", "0.10", "0.05", "0.00"]);
     down_to(&mut m, &mut r, Key::DeadZone);
     for _ in 0..5 {
         tap(&mut m, &mut r, Control::Right);
@@ -10890,7 +10894,7 @@ fn the_dead_zone_row_is_off_by_default_and_saved_as_a_modifier() {
     for _ in 0..2 {
         tap(&mut m, &mut r, Control::Right);
     }
-    assert_eq!(row(&m).value, "Off");
+    assert_eq!(row(&m).value, "Desligado");
     assert!(!m.settings.text().contains("stick_dead_zone"));
 }
 
@@ -10903,7 +10907,7 @@ fn the_dead_zone_row_is_off_by_default_and_saved_as_a_modifier() {
 #[test]
 fn race_from_the_main_menu_rides_its_setup_and_shows_results() {
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Race");
+    main_to(&mut m, &mut r, "Corrida");
     assert_eq!(m.screen(), Some(Screen::Race));
     assert_eq!(m.cursor(Screen::Race), 0);
     // Right to the nationals and back, then sx01's setup.
@@ -10957,7 +10961,7 @@ fn a_race_end_shows_its_tips_board_and_hall_of_fame_and_counts_the_win() {
     use menu::results::{CardStats, HandOver, ResultCard, Who};
     use ps2_float::F;
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Race");
+    main_to(&mut m, &mut r, "Corrida");
     tap(&mut m, &mut r, Control::Cross);
     let acts = tap(&mut m, &mut r, Control::Cross);
     assert!(acts.contains(&Act::Ride("sx01".into())), "{acts:?}");
@@ -11118,7 +11122,7 @@ fn a_race_ridden_to_its_over_ends_on_its_trackers_board() {
     assert!(hand.end.results && hand.end.tips.is_empty(), "a winner gets no tip: {:?}", hand.end);
 
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Race");
+    main_to(&mut m, &mut r, "Corrida");
     tap(&mut m, &mut r, Control::Cross);
     let acts = tap(&mut m, &mut r, Control::Cross);
     assert!(acts.contains(&Act::Ride("sx01".into())), "{acts:?}");
@@ -11158,7 +11162,7 @@ fn the_results_menu_has_restart_and_quit_and_the_tips_come_page_by_page() {
     use menu::results::{CardStats, HandOver, ResultCard, Who};
     let (mut m, mut r) = fresh();
     let mut to_results = |m: &mut Menu, r: &mut Reader, tips: Vec<EndTip>| {
-        main_to(m, r, "Race");
+        main_to(m, r, "Corrida");
         tap(m, r, Control::Cross);
         tap(m, r, Control::Cross);
         let cards = vec![ResultCard::take(&LapCard { place: 1, ..LapCard::default() }, Who::Player("Me".into()), &CardStats::default())];
@@ -11169,8 +11173,8 @@ fn the_results_menu_has_restart_and_quit_and_the_tips_come_page_by_page() {
     to_results(&mut m, &mut r, vec![EndTip { seat: 0, no_preload: true, no_clutch: true }, EndTip { seat: 1, no_preload: true, no_clutch: false }]);
     let res = m.results();
     assert_eq!((res.stage, res.tip_page), (Stage::Tips, TipPage::Preload));
-    assert_eq!(tip_title(&res.tips, TipPage::Preload), "Player 1 and Player 2 Preload Warning:");
-    assert_eq!(tip_title(&res.tips, TipPage::Clutch), "Player 1 Clutch Warning:");
+    assert_eq!(tip_title(&res.tips, TipPage::Preload), "Jogador 1 e Jogador 2 Aviso de Pré-carga:");
+    assert_eq!(tip_title(&res.tips, TipPage::Clutch), "Jogador 1 Aviso de Embreagem:");
     // Circle and Triangle do not close the popup.
     tap(&mut m, &mut r, Control::Circle);
     tap(&mut m, &mut r, Control::Triangle);
@@ -11196,7 +11200,7 @@ fn the_results_menu_has_restart_and_quit_and_the_tips_come_page_by_page() {
     to_results(&mut m, &mut r, vec![EndTip { seat: 1, no_preload: false, no_clutch: true }]);
     let res = m.results();
     assert_eq!((res.stage, res.tip_page), (Stage::Tips, TipPage::Clutch));
-    assert_eq!(tip_title(&res.tips, TipPage::Clutch), "Player 2 Clutch Warning:");
+    assert_eq!(tip_title(&res.tips, TipPage::Clutch), "Jogador 2 Aviso de Embreagem:");
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.results().stage, Stage::Board);
     // A league's results: Next alone; Triangle does nothing, Cross leaves.
@@ -11219,7 +11223,7 @@ fn the_results_buttons_commit_the_race_statistics() {
     let (mut m, mut r) = fresh();
     let tally = RaceTally { activity: 2, profile: Some(0), clock: F(60.0), seats: vec![SeatTally { feet: F(1000.0), preloads: 2, clutches: 3, wrecks: 1, ..SeatTally::default() }] };
     let mut to_results = |m: &mut Menu, r: &mut Reader, fame: bool, league: bool| {
-        main_to(m, r, "Race");
+        main_to(m, r, "Corrida");
         tap(m, r, Control::Cross);
         tap(m, r, Control::Cross);
         let cards = vec![ResultCard::take(&LapCard { place: 1, ..LapCard::default() }, Who::Player("Me".into()), &CardStats::default())];
@@ -11271,7 +11275,7 @@ fn the_results_buttons_commit_the_race_statistics() {
 #[test]
 fn a_free_ride_is_no_race_and_a_cancelled_race_goes_back_to_its_setup() {
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Race");
+    main_to(&mut m, &mut r, "Corrida");
     tap(&mut m, &mut r, Control::Cross);
     let acts = tap(&mut m, &mut r, Control::Cross);
     assert!(acts.contains(&Act::Ride("sx01".into())), "{acts:?}");
@@ -11281,7 +11285,7 @@ fn a_free_ride_is_no_race_and_a_cancelled_race_goes_back_to_its_setup() {
     tap(&mut m, &mut r, Control::Circle);
     tap(&mut m, &mut r, Control::Circle);
     assert_eq!(m.screen(), Some(Screen::Main));
-    main_to(&mut m, &mut r, "Free Ride");
+    main_to(&mut m, &mut r, "Modo Livre");
     let acts = tap(&mut m, &mut r, Control::Cross);
     assert!(acts.iter().any(|a| matches!(a, Act::Ride(_))), "{acts:?}");
     assert_eq!(m.racing(), None);
@@ -11353,7 +11357,7 @@ fn the_unlock_shop_spends_player_zeros_points() {
          [B]\nType=Track\nNumberOfItems=2\nItem1=sx01\nItem2=sx02\n[sx01]\nTrackName=sx01\nPrice=50\n[sx02]\nTrackName=sx02\nPrice=60\n",
     );
     m.race.records.seat(0).points = 100;
-    main_to(&mut m, &mut r, "Race");
+    main_to(&mut m, &mut r, "Corrida");
     tap(&mut m, &mut r, Control::Triangle);
     assert_eq!(m.screen(), Some(Screen::Shop));
     assert_eq!(m.race.shop_tab, 0);
@@ -11388,7 +11392,7 @@ fn the_unlock_shop_spends_player_zeros_points() {
 #[test]
 fn the_race_picks_square_opens_the_statistics() {
     let (mut m, mut r) = fresh();
-    main_to(&mut m, &mut r, "Race");
+    main_to(&mut m, &mut r, "Corrida");
     tap(&mut m, &mut r, Control::Square);
     assert_eq!(m.screen(), Some(Screen::Stats));
     assert!(!m.stats_metric);
@@ -11410,15 +11414,15 @@ fn the_statistics_rows_read_the_riders_record() {
     use ps2_float::F;
     let mut rec = RiderRecord { play_time: 3 * 3600 + 5 * 60 + 59, feet: F(52800.0), preloads: 7, clutches: 3, wrecks: 12, race_time: F(754.5), ..RiderRecord::default() };
     let [(g, global), (r, racing)] = menu::stats_rows(&rec, false);
-    assert_eq!((g, r), ("Global Statistics", "Racing Statistics"));
+    assert_eq!((g, r), ("Estatísticas Gerais", "Estatísticas de Corrida"));
     let words = |rows: &[(&str, String)]| rows.iter().map(|(n, v)| format!("{n}: {v}")).collect::<Vec<_>>();
-    assert_eq!(words(&global), ["Gameplay Hours: 3 h 05 min", "Miles Ridden: 10.0 mi", "Preloads: 7", "Clutches: 3", "Wrecks: 12"]);
-    assert_eq!(words(&racing), ["Races: 0", "Wins: 0", "Win Percentage: -", "Hours Racing: 12 min"]);
+    assert_eq!(words(&global), ["Horas de Jogo: 3 h 05 min", "Milhas Pilotadas: 10.0 mi", "Pré-cargas: 7", "Embreagens: 3", "Quedas: 12"]);
+    assert_eq!(words(&racing), ["Corridas: 0", "Vitórias: 0", "Porcentagem de Vitórias: -", "Horas Correndo: 12 min"]);
     rec.add_races(F(3.0));
     rec.add_wins(F(1.0));
     let [(_, global), (_, racing)] = menu::stats_rows(&rec, true);
-    assert_eq!(global[1], ("Kilometres Ridden", "16.1 km".to_string()));
-    assert_eq!(words(&racing)[..3], ["Races: 3", "Wins: 1", "Win Percentage: 33%"]);
+    assert_eq!(global[1], ("Quilômetros Pilotados", "16.1 km".to_string()));
+    assert_eq!(words(&racing)[..3], ["Corridas: 3", "Vitórias: 1", "Porcentagem de Vitórias: 33%"]);
 }
 
 /// P387: the physics editor is off until the Ride tab's switch turns it on (and settings.txt keeps
@@ -11430,15 +11434,15 @@ fn the_physics_editor_is_off_by_default_and_asks_the_shell() {
     let (mut m, mut r) = fresh();
     assert!(!m.settings.physics_editor);
     assert!(!Settings::default().text().contains("physics_editor"));
-    settings_at(&mut m, &mut r, "Ride");
+    settings_at(&mut m, &mut r, "Pilotagem");
     assert!(!m.page().iter().any(|row| row.key == menu::Key::PhysicsPage), "no page while it is off");
     down_to(&mut m, &mut r, menu::Key::PhysicsEditor);
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.settings.physics_editor && m.take_changed());
     assert!(Settings::parse(&m.settings.text()).physics_editor, "settings.txt keeps it");
-    let knob = |label, value: Option<&str>| Shown { group: "Engine", label, about: "", pct: 100, value: value.map(str::to_string) };
+    let knob = |label, value: Option<&str>| Shown { group: "Motor", label, about: "", pct: 100, value: value.map(str::to_string) };
     m.physics.bike = "race125p.phy".into();
-    m.physics.knobs = vec![knob("Engine Power", Some("11")), knob("Clutch", None)];
+    m.physics.knobs = vec![knob("Potência do Motor", Some("11")), knob("Embreagem", None)];
     down_to(&mut m, &mut r, menu::Key::PhysicsPage);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Physics));

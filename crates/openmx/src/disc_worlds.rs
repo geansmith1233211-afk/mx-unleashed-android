@@ -178,7 +178,7 @@ pub fn world(disc: &mut Disc, mods: &Path, id: &str, say: &mut dyn FnMut(&str)) 
 /// The line under the loading bar while a world's maps are read off the disc.
 pub const READING_MAPS: &str = "Reading the maps";
 /// The line while its joins are built, before the pass's number.
-pub const JOINING: &str = "Joining the maps";
+pub const JOINING: &str = "Juntando os mapas";
 
 /// [`world`], saying to `watch` what it is at as it goes (P260): the maps read, each pass of the
 /// joins' build and its pieces, the world read. `watch`'s error — a cancelled load — stops it at
@@ -217,8 +217,8 @@ pub fn world_watched(disc: &mut Disc, mods: &Path, id: &str, say: &mut dyn FnMut
         let built_at = std::time::Instant::now();
         let built = stitch::build::build_watched(&tiles, &part, &params, false, &|step| match step {
             stitch::build::Step::Measuring => watch(JOINING, 0, 0),
-            stitch::build::Step::Planning { pass } => watch(&format!("{JOINING}, pass {pass}"), 0, 0),
-            stitch::build::Step::Solving { pass, done, of } => watch(&format!("{JOINING}, pass {pass}"), done, of),
+            stitch::build::Step::Planning { pass } => watch(&format!("{JOINING}, etapa {pass}"), 0, 0),
+            stitch::build::Step::Solving { pass, done, of } => watch(&format!("{JOINING}, etapa {pass}"), done, of),
         });
         // A stopped build's half (a cancel, P260) is nobody's: it goes.
         let built = match built {
@@ -309,7 +309,7 @@ mod tests {
             assert_eq!(j.get("id").and_then(Json::str), Some(*id));
             assert_eq!(j.get("name").and_then(Json::str), Some(*name), "{id}");
         }
-        assert_eq!(crate::menu::DISC_WORLDS[0].1, "MX Unleashed: WORLD");
+        assert_eq!(crate::menu::DISC_WORLDS[0].1, "MX Unleashed: MUNDO");
         assert_eq!(id_of(OLD_ID), "world_mxu_free");
     }
 

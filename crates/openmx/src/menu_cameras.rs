@@ -106,7 +106,7 @@ impl Look {
         let v = self.get(slider);
         match slider {
             _ if v == Look::ORIGINAL.get(slider) => "Original".to_string(),
-            0 | 3 => format!("{v:+} deg"),
+            0 | 3 => format!("{v:+}°"),
             _ => format!("{v}%"),
         }
     }
@@ -173,9 +173,9 @@ impl Cycle {
 
     pub fn label(self) -> &'static str {
         match self {
-            Cycle::Disc => "Disc's",
-            Cycle::Both => "Disc's and Mine",
-            Cycle::Mine => "Mine Only",
+            Cycle::Disc => "Do disco",
+            Cycle::Both => "Do disco e minhas",
+            Cycle::Mine => "Só as minhas",
         }
     }
 }
@@ -259,7 +259,7 @@ impl Seat {
     pub fn save_custom(&mut self, machine: Machine, base: &str, name: &str, look: Look, disc: &[String]) -> String {
         let mut name = name.to_string();
         if disc.iter().any(|d| d.eq_ignore_ascii_case(&name)) || name.eq_ignore_ascii_case(base) {
-            name += " Mine";
+            name += " Minha";
         }
         match self.own.iter_mut().find(|o| o.machine == machine && o.custom() && o.name.eq_ignore_ascii_case(&name)) {
             Some(o) => {
@@ -392,16 +392,16 @@ impl Pick {
     /// The row's word for it: the biplane's named so, the player's own marked.
     pub fn label(&self) -> String {
         let machine = match self.machine {
-            Machine::Biplane => "Biplane: ",
-            Machine::Helicopter => "Helicopter: ",
+            Machine::Biplane => "Biplano: ",
+            Machine::Helicopter => "Helicóptero: ",
             Machine::Buggy => "Buggy: ",
             Machine::Monster => "Monster Truck: ",
             Machine::Baja => "Baja: ",
-            Machine::Atv => "Quad: ",
-            Machine::MxvatvCar => "MX vs. ATV Car: ",
+            Machine::Atv => "Quadriciclo: ",
+            Machine::MxvatvCar => "Carro MX vs. ATV: ",
             Machine::Bike => "",
         };
-        let mine = if self.custom { " (Mine)" } else { "" };
+        let mine = if self.custom { " (Minha)" } else { "" };
         format!("{machine}{}{mine}", self.name)
     }
 }

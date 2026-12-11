@@ -448,7 +448,7 @@ impl Network {
                 (false, r) => r,
             };
             if let Err(e) = crate::files::write(&self.file, o.text()) {
-                menu.note = Some(format!("Could not save {}: {e}", self.file.display()));
+                menu.note = Some(format!("Não deu para salvar {}: {e}", self.file.display()));
             }
             // Started again with the new network the next time it is asked for.
             self.net = None;

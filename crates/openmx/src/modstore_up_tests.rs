@@ -352,9 +352,9 @@ fn a_token_is_found_in_a_paste_and_kept_owner_only() {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(dir.join(TOKEN), std::fs::Permissions::from_mode(0o644)).unwrap();
     }
-    assert!(sign_in(&s, "nothing pasted").unwrap_err().contains("No Hugging Face token"));
-    assert!(sign_in(&s, "hf_000000000000000000000000000000000").unwrap_err().contains("didn't take that token"));
-    assert!(sign_in(&s, TOKEN_READ).unwrap_err().contains("can only read"));
+    assert!(sign_in(&s, "nothing pasted").unwrap_err().contains("Nenhum token do Hugging Face"));
+    assert!(sign_in(&s, "hf_000000000000000000000000000000000").unwrap_err().contains("não aceitou esse token"));
+    assert!(sign_in(&s, TOKEN_READ).unwrap_err().contains("só pode ler"));
     assert_eq!(std::fs::read_to_string(dir.join(TOKEN)).unwrap(), "old", "a refused token is never kept");
     assert_eq!(sign_in(&s, &format!("{TOKEN_OK}\n")), Ok("tester".into()));
     assert_eq!(s.signed_in().as_deref(), Some("tester"));
@@ -418,7 +418,7 @@ fn a_packed_mod_passes_installs_checks_and_bad_folders_are_refused() {
     #[cfg(unix)]
     {
         std::os::unix::fs::symlink("/etc/passwd", l.dir.join("Aud/two.ogg")).unwrap();
-        assert!(package(&mods, &l, "tester").err().unwrap().contains("a link"));
+        assert!(package(&mods, &l, "tester").err().unwrap().contains("um link"));
         std::fs::remove_file(l.dir.join("Aud/two.ogg")).unwrap();
     }
     // a mod.json whose kind is not its folder's is not a mod of that folder
@@ -477,7 +477,7 @@ fn an_upload_is_listed_installed_re_uploaded_and_taken_down() {
     let b = music(&mods, "b_music", "Made by its uploader", "1.0.0", &song(2));
 
     // signed out: nothing goes
-    assert_eq!(upload(&s, &a), Up::Failed("Sign in first".into()));
+    assert_eq!(upload(&s, &a), Up::Failed("Entre primeiro".into()));
     assert_eq!(sign_in(&s, TOKEN_OK), Ok("tester".into()));
 
     // the first upload opens a pull request, its zip in parts; the kept listing goes stale, and the
@@ -487,7 +487,7 @@ fn an_upload_is_listed_installed_re_uploaded_and_taken_down() {
     let kept_at = || serde_json::from_slice::<serde_json::Value>(&std::fs::read(dir.join(CACHE)).unwrap()).unwrap()["at"].as_u64();
     assert_ne!(kept_at(), Some(0));
     let up = upload(&s, &a);
-    assert!(matches!(&up, Up::Done(l) if l.contains("pull request #1") && l.contains("after Start on Browse")), "{up:?}");
+    assert!(matches!(&up, Up::Done(l) if l.contains("pull request #1") && l.contains("ao atualizar a loja com Start")), "{up:?}");
     assert_eq!(kept_at(), Some(0), "an upload done marks Browse's listing stale");
     {
         let hub = fake.hub.lock().unwrap();
@@ -515,11 +515,11 @@ fn an_upload_is_listed_installed_re_uploaded_and_taken_down() {
     // a new version goes over the copy on the same PR; a second mod joins that PR; the same zip again is skipped
     std::fs::write(a.dir.join("Aud/one.ogg"), song(3)).unwrap();
     let up = upload(&s, &a);
-    assert!(matches!(&up, Up::Done(l) if l.contains("updated") && l.contains("#1")), "{up:?}");
+    assert!(matches!(&up, Up::Done(l) if l.contains("atualizado") && l.contains("#1")), "{up:?}");
     let up = upload(&s, &b);
     assert!(matches!(&up, Up::Done(l) if l.contains("#1")), "{up:?}");
     let up = upload(&s, &b);
-    assert!(matches!(&up, Up::Skipped(l) if l.contains("on the store already")), "{up:?}");
+    assert!(matches!(&up, Up::Skipped(l) if l.contains("já está na loja")), "{up:?}");
     {
         let hub = fake.hub.lock().unwrap();
         assert_eq!(hub.prs.len(), 1, "one PR for the player, not one a mod");
@@ -542,10 +542,10 @@ fn an_upload_is_listed_installed_re_uploaded_and_taken_down() {
     // not another account's to take down
     let mut theirs = all[0].clone();
     theirs.meta.author = "someone".into();
-    assert!(take_down(&s, &theirs, &all).unwrap_err().contains("not yours"));
+    assert!(take_down(&s, &theirs, &all).unwrap_err().contains("não seu"));
     // one of two: out of the PR, which stays open
     let said = take_down(&s, &all[0], &all).unwrap();
-    assert!(said.contains("taken out of your pull request #1"), "{said}");
+    assert!(said.contains("removido do seu pull request #1"), "{said}");
     {
         let hub = fake.hub.lock().unwrap();
         assert!(hub.prs[&1].open);
@@ -555,7 +555,7 @@ fn an_upload_is_listed_installed_re_uploaded_and_taken_down() {
     assert_eq!(left.len(), 1);
     // the last: the PR is closed
     let said = take_down(&s, &left[0], &left).unwrap();
-    assert!(said.contains("closed"), "{said}");
+    assert!(said.contains("fechado"), "{said}");
     assert!(!fake.hub.lock().unwrap().prs[&1].open);
     assert_eq!(mine(&s), []);
 
@@ -568,7 +568,7 @@ fn an_upload_is_listed_installed_re_uploaded_and_taken_down() {
     let on_main = mine(&s);
     assert_eq!(on_main.iter().map(|e| (e.meta.id.as_str(), e.rev.as_str(), e.verified)).collect::<Vec<_>>(), [("b_music", "main", true)]);
     let said = take_down(&s, &on_main[0], &on_main).unwrap();
-    assert!(said.contains("merges pull request #2"), "{said}");
+    assert!(said.contains("aprovar o pull request #2"), "{said}");
     assert!(!fake.hub.lock().unwrap().prs[&2].files.keys().any(|k| k.starts_with("mods/b_music/")));
     let _ = std::fs::remove_dir_all(&dir);
     let _ = std::fs::remove_dir_all(&dir2);
@@ -625,7 +625,7 @@ fn a_small_zip_goes_up_in_one_put_from_the_file() {
     }
     let short = Blob::File(path, 600, "f".repeat(64));
     let e = rt.block_on(s.lfs_put(TOKEN_OK, &"f".repeat(64), &short, "x/small.zip", &none)).unwrap_err();
-    assert!(e.contains("changed"), "{e}");
+    assert!(e.contains("mudou durante o envio"), "{e}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -758,7 +758,7 @@ fn a_made_world_goes_up_and_comes_back_a_world() {
     let up = got.iter().rev().find_map(|e| if let Event::Upload(_, up) = e { Some(up.clone()) } else { None }).unwrap();
     assert!(matches!(&up, Up::Done(line) if line.contains("pull request #1")), "{up:?}");
     let lines: Vec<&str> = got.iter().filter_map(|e| if let Event::Upload(_, Up::Working(l)) = e { Some(l.as_str()) } else { None }).collect();
-    assert!(lines.iter().any(|l| l.contains("cut short, sending it again")), "{lines:?}");
+    assert!(lines.iter().any(|l| l.contains("interrompida, enviando de novo")), "{lines:?}");
     let zip = {
         let hub = fake.hub.lock().unwrap();
         assert_eq!((hub.multipart, hub.fail_parts), (1, 0), "in parts, the refused one sent again");
@@ -866,7 +866,7 @@ fn a_world_over_the_caps_is_refused_before_upload() {
     }
     let asked = fake.hub.lock().unwrap().asked.len();
     let up = upload(&s, &l);
-    assert!(matches!(&up, Up::Failed(why) if why.contains("too big for the store") && why.contains("3.8 GB")), "{up:?}");
+    assert!(matches!(&up, Up::Failed(why) if why.contains("grande demais para a loja") && why.contains("3.8 GB")), "{up:?}");
     let hub = fake.hub.lock().unwrap();
     assert_eq!(hub.asked.len(), asked, "nothing asked of the store: {:?}", &hub.asked[asked..]);
     assert!(!mods.join(".upload-big_world.zip").exists(), "nothing packed");
@@ -878,6 +878,6 @@ fn a_world_over_the_caps_is_refused_before_upload() {
     }
     std::fs::File::create(l.dir.join("tiles/big_tile/Env/T0/fill.dat")).unwrap().set_len(MAX_FILE + 1).unwrap();
     let why = files_of(&l.dir).unwrap_err();
-    assert!(why.contains("one file of a store mod is 1.0 GB at most"), "{why}");
+    assert!(why.contains("um arquivo de um mod da loja tem no máximo 1.0 GB"), "{why}");
     let _ = std::fs::remove_dir_all(&dir);
 }

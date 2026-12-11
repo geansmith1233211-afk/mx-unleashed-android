@@ -30,7 +30,7 @@ pub static TOUCH: LazyLock<Mutex<TouchPad>> = LazyLock::new(Default::default);
 const TOUCH_INDEX: u32 = 16;
 
 /// The touch pad's name, which is also what the pad layer knows it by (P212).
-pub const TOUCH_NAME: &str = "Touch pad";
+pub const TOUCH_NAME: &str = "Tela de toque";
 
 /// The log, in the files folder.
 const LOG: &str = "openmx-log.txt";
@@ -164,7 +164,7 @@ fn wait_for_data(dir: &Path) -> Result<(), String> {
             Stage::Idle(_) if tapped => {
                 let done = std::sync::Arc::new(AtomicU64::new(0));
                 let total = std::sync::Arc::new(AtomicU64::new(0));
-                let status = std::sync::Arc::new(Mutex::new("Starting the download...".to_string()));
+                let status = std::sync::Arc::new(Mutex::new("Iniciando o download...".to_string()));
                 let (tell, told) = std::sync::mpsc::channel();
                 let (d, t, s, to) = (done.clone(), total.clone(), status.clone(), dir.to_path_buf());
                 std::thread::spawn(move || {
@@ -185,7 +185,7 @@ fn wait_for_data(dir: &Path) -> Result<(), String> {
                 Ok(Ok(())) => return Ok(()),
                 Ok(Err(e)) => Stage::Idle(Some(e)),
                 Err(std::sync::mpsc::TryRecvError::Empty) => Stage::Downloading(done, total, status, told),
-                Err(std::sync::mpsc::TryRecvError::Disconnected) => Stage::Idle(Some("The download stopped.".into())),
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => Stage::Idle(Some("O download parou.".into())),
             },
             idle => idle,
         };
@@ -210,8 +210,8 @@ fn data_page(w: usize, h: usize, stage: &Stage) -> game_render::raster::Frame {
     let ink = art::ink();
     let size = (w.min(h * 2) as f32 / 26.0).max(12.0);
     let status = match stage {
-        Stage::Idle(None) => "Tap anywhere to download it.".to_string(),
-        Stage::Idle(Some(e)) => format!("{e} Tap to try again."),
+        Stage::Idle(None) => "Toque em qualquer lugar para baixar.".to_string(),
+        Stage::Idle(Some(e)) => format!("{e} Toque para tentar de novo."),
         Stage::Downloading(done, total, status, _) => {
             let (done, total) = (done.load(Ordering::Relaxed), total.load(Ordering::Relaxed));
             let line = status.lock().map(|s| s.clone()).unwrap_or_default();
@@ -223,10 +223,10 @@ fn data_page(w: usize, h: usize, stage: &Stage) -> game_render::raster::Frame {
         }
     };
     let lines: [(art::Weight, &str, f32); 5] = [
-        (art::Weight::Heavy, "Game data needed", 1.6),
-        (art::Weight::Bold, "MX Unleashed plays from its game data, downloaded", 1.0),
-        (art::Weight::Bold, "inside the app, from the original disc (USA, SLUS-20767).", 1.0),
-        (art::Weight::Bold, "About 1.4 GB — check your connection and free space first.", 1.0),
+        (art::Weight::Heavy, "Dados do jogo necessários", 1.6),
+        (art::Weight::Bold, "O MX Unleashed roda com os dados do jogo, baixados", 1.0),
+        (art::Weight::Bold, "dentro do app, do disco original (USA, SLUS-20767).", 1.0),
+        (art::Weight::Bold, "Cerca de 1,4 GB — confira sua conexão e o espaço livre antes.", 1.0),
         (art::Weight::Bold, &status, 1.0),
     ];
     // the widest line within nine tenths of the width (measure grows with the size)
@@ -298,7 +298,7 @@ fn controllers() -> Vec<(i32, String, Held)> {
         // one from a pad whose event arrived before the list still lists it, as before.
         let filtered = c.listed.iter().any(|d| d.id == *id && crate::pad::is_touchscreen(&d.name));
         if !filtered && !c.listed.iter().any(|d| d.id == *id) && *id >= 0 {
-            out.push((*id, format!("Controller {id}"), *held));
+            out.push((*id, format!("Controle {id}"), *held));
         }
     }
     out
@@ -362,7 +362,7 @@ pub fn pad_name(node: &str) -> String {
     }
     let Some(id) = PLACES.lock().unwrap_or_else(|e| e.into_inner()).id(i as usize) else { return String::new() };
     let c = CONTROLLERS.lock().unwrap_or_else(|e| e.into_inner());
-    c.listed.iter().find(|d| d.id as usize == id).map_or_else(|| format!("Controller {id}"), |d| d.name.clone())
+    c.listed.iter().find(|d| d.id as usize == id).map_or_else(|| format!("Controle {id}"), |d| d.name.clone())
 }
 
 /// Rumble the pad at place `node` (P183, P311, `pad::Motor`), as the iPhone's [`crate::ios`] does:

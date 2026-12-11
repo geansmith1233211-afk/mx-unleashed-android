@@ -14,7 +14,7 @@ use super::{Act, Menu, Press, Screen};
 use ps2_float::F;
 
 /// The two kinds of race track the pick steps between, as the original's front end names them.
-pub const RACE_KINDS: [&str; 2] = ["Supercross", "National"];
+pub const RACE_KINDS: [&str; 2] = ["Supercross", "Nacional"];
 
 /// How many Supercross tracks the disc has: `Tracks\sx01.res` to `sx24.res`.
 pub const SUPERCROSS: usize = 24;
@@ -80,7 +80,7 @@ pub const MOST_LAPS: u32 = 20;
 pub const MOST_RIDERS: u32 = game_sim::race::LANES as u32;
 
 /// The setup screen's rows.
-pub const SETUP_ROWS: [&str; 3] = ["Laps", "Riders", "Start Race"];
+pub const SETUP_ROWS: [&str; 3] = ["Voltas", "Pilotos", "Iniciar Corrida"];
 const ROW_LAPS: usize = 0;
 const ROW_RIDERS: usize = 1;
 const ROW_START: usize = 2;
@@ -167,23 +167,23 @@ pub enum After {
 
 /// The tip popup's lines, as the original writes them: the preload page's text and the clutch
 /// page's.
-pub const PRELOAD_TIP: &str = "You didn't use the \"pre-load\" feature during the last race!";
-pub const CLUTCH_TIP: &str = "You didn't use the \"clutch\" feature during the last race!";
+pub const PRELOAD_TIP: &str = "Você não usou a \"pré-carga\" na última corrida!";
+pub const CLUTCH_TIP: &str = "Você não usou a \"embreagem\" na última corrida!";
 
 /// Quit's warning, as the original's dialog asks it.
-pub const QUIT_TITLE: &str = "Warning";
-pub const QUIT_ASK: &str = "Are you sure you want to quit?";
+pub const QUIT_TITLE: &str = "Aviso";
+pub const QUIT_ASK: &str = "Tem certeza de que quer sair?";
 
 /// The tip popup page's title for the players in `tips` who missed its move, as the original
 /// writes it: both players, Player 1 when seat 0 missed it, else Player 2 (P333).
 pub fn tip_title(tips: &[Tip], page: TipPage) -> String {
     let missed = |seat: i32| tips.iter().any(|t| t.seat == seat && if page == TipPage::Preload { t.preload } else { t.clutch });
     let who = match (missed(0), missed(1)) {
-        (true, true) => "Player 1 and Player 2",
-        (true, false) => "Player 1",
-        _ => "Player 2",
+        (true, true) => "Jogador 1 e Jogador 2",
+        (true, false) => "Jogador 1",
+        _ => "Jogador 2",
     };
-    let what = if page == TipPage::Preload { "Preload Warning:" } else { "Clutch Warning:" };
+    let what = if page == TipPage::Preload { "Aviso de Pré-carga:" } else { "Aviso de Embreagem:" };
     format!("{who} {what}")
 }
 

@@ -72,7 +72,7 @@ mod machine_offers_test {
             [
                 ("a_cars", "mxvatv_car", "buggy", "Buggy", false),
                 ("a_cars", "mxvatv_car", "sandrail", "Sandrail", false),
-                ("b_cars", "mxvatv_car", "golfcart", "Golf Cart", false),
+                ("b_cars", "mxvatv_car", "golfcart", "Carrinho de Golfe", false),
             ]
         );
     }

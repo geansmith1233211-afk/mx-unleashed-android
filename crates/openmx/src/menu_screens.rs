@@ -1226,7 +1226,7 @@ impl<'a> Pen<'a> {
             }
             if r.world {
                 let lx = x + 1.3 + self.wide(kw, &label, k) + 0.5;
-                self.tag("World", lx, mid);
+                self.tag("Mundo", lx, mid);
             }
             self.value(r, lit, x + w - 1.1, mid, open == Some(i));
             self.fade = 1.0;
@@ -1317,7 +1317,7 @@ impl<'a> Pen<'a> {
         }
         if t.riding {
             self.fade = 1.0;
-            self.tag("Riding", card[0] + 0.4, card[1] + 1.0);
+            self.tag("Pilotando", card[0] + 0.4, card[1] + 1.0);
         }
         self.fade = 1.0;
     }
@@ -1539,7 +1539,7 @@ impl<'a> Pen<'a> {
         }
         let size = 1.05;
         let mut y = top;
-        self.text(Weight::Bold, &format!("{}P keyboard", p + 1).to_uppercase(), x, y + CAP, 1.0, 0.0, HEADING, Align::Left);
+        self.text(Weight::Bold, &format!("teclado do {}P", p + 1).to_uppercase(), x, y + CAP, 1.0, 0.0, HEADING, Align::Left);
         y += 1.7;
         let mid = x + w * 0.5;
         for (what, keys) in rows {
@@ -1562,20 +1562,20 @@ impl<'a> Pen<'a> {
         let p = |px: f32, py: f32| [x + px * k, top + py * k];
         let seat = menu.control_seat();
         let new = menu.controls.layouts[seat] == Layout::New;
-        let mut l = [("l2", "Look Back"), ("l1", "Clutch"), ("r1", "Stunt Modifier"), ("r2", "Thrill Camera"), ("tri", "Stunts"), ("o", "Stunts"), ("sq", "Brake"), ("x", "Gas")];
+        let mut l = [("l2", "Olhar para Trás"), ("l1", "Embreagem"), ("r1", "Modificador de Manobra"), ("r2", "Câmera Radical"), ("tri", "Manobras"), ("o", "Manobras"), ("sq", "Freio"), ("x", "Acelerador")];
         let set = |l: &mut [(&str, &'static str); 8], key: &str, v: &'static str| {
             if let Some(e) = l.iter_mut().find(|e| e.0 == key) {
                 e.1 = v;
             }
         };
         if new {
-            set(&mut l, "r2", "Gas (pressure)");
-            set(&mut l, "l2", "Brake (pressure)");
-            set(&mut l, "sq", "Look Back");
-            set(&mut l, "x", "Stunts");
+            set(&mut l, "r2", "Acelerador (pressão)");
+            set(&mut l, "l2", "Freio (pressão)");
+            set(&mut l, "sq", "Olhar para Trás");
+            set(&mut l, "x", "Manobras");
         }
         if menu.controls.throttle == Gas::R2 {
-            set(&mut l, "r2", "Gas");
+            set(&mut l, "r2", "Acelerador");
         }
         let say = |key: &str| l.iter().find(|e| e.0 == key).map_or("", |e| e.1);
         // The body: two grips and the bridge, rounded boxes in the drawing's places.
@@ -1628,9 +1628,9 @@ impl<'a> Pen<'a> {
         label(self, 242.0, 270.0, 58.0, say("tri"), true);
         label(self, 242.0, 270.0, 72.0, say("o"), true);
         label(self, 228.0, 270.0, 86.0, say("x"), true);
-        label(self, 30.0, 82.0, 70.0, "Steer + Lean", false);
-        label(self, 30.0, 109.0, 100.0, "Steer + Lean", false);
-        let bottom = format!("Camera  ·  {} on Square", say("sq"));
+        label(self, 30.0, 82.0, 70.0, "Virar + Inclinar", false);
+        label(self, 30.0, 109.0, 100.0, "Virar + Inclinar", false);
+        let bottom = format!("Câmera  ·  {} no Quadrado", say("sq"));
         self.text(Weight::Heavy, &bottom, p(150.0, 0.0)[0], p(0.0, 136.0)[1] + CAP * size / 2.0, size, 0.0, CHALK, Align::Centre);
     }
 }
@@ -1641,46 +1641,46 @@ impl<'a> Pen<'a> {
 fn main_panel(menu: &Menu, at: usize) -> (&'static str, String, Vec<String>) {
     let packs = menu.packs();
     match at {
-        MAIN_FREE => ("Free Ride", "Pick a track and ride it on your own. Disc tracks first, then everything in the mods folder.".into(), Vec::new()),
+        MAIN_FREE => ("Modo Livre", "Escolha uma pista e pilote sozinho. Primeiro as pistas do disco, depois tudo da pasta de mods.".into(), Vec::new()),
         MAIN_RACE => (
-            "Race",
-            "Line up on a Supercross or National track's start grid behind the gate, set the laps and the riders, and go when it drops.".into(),
-            vec![format!("Last set up: *{}*", race::race_track_name(&menu.race.setup.track).unwrap_or_default())],
+            "Corrida",
+            "Alinhe no grid de largada de uma pista de Supercross ou Nacional atrás do portão, ajuste as voltas e os pilotos, e acelere quando ele cair.".into(),
+            vec![format!("Última configuração: *{}*", race::race_track_name(&menu.race.setup.track).unwrap_or_default())],
         ),
         MAIN_LOCAL => (
-            "Local Game",
-            "Up to eight players on one machine. Every pad presses its own way into a seat, then you pick how the screen splits.".into(),
+            "Jogo Local",
+            "Até oito jogadores no mesmo aparelho. Cada controle aperta para entrar numa vaga, depois você escolhe como a tela divide.".into(),
             match menu.devices.len() {
                 0 => vec![],
-                1 => vec!["*1* pad plugged in".into()],
-                n => vec![format!("*{n}* pads plugged in")],
+                1 => vec!["*1* controle conectado".into()],
+                n => vec![format!("*{n}* controles conectados")],
             },
         ),
         MAIN_ONLINE => (
             "Online",
-            "Ride with friends over the internet or the LAN. Quickplay finds an open ride; Host makes one and gives you a code to share.".into(),
-            vec![if menu.lobby.lan { "LAN only".into() } else { "Internet and LAN".into() }],
+            "Pilote com amigos pela internet ou pela rede local. O Jogo Rápido acha uma pilotagem aberta; Criar Sala abre uma e te dá um código para compartilhar.".into(),
+            vec![if menu.lobby.lan { "Só rede local".into() } else { "Internet e rede local".into() }],
         ),
-        MAIN_GARAGE => ("Garage", "Name, number, bike and gear, per player.".into(), Vec::new()),
+        MAIN_GARAGE => ("Garagem", "Nome, número, moto e equipamento, por jogador.".into(), Vec::new()),
         MAIN_MODS => {
             let (on, all) = menu.packs_on();
             let tracks: usize = packs.iter().map(|p| p.tracks).sum();
-            let mut chips = vec![format!("*{on}* of {all} packs on")];
+            let mut chips = vec![format!("*{on}* de {all} pacotes ligados")];
             if !menu.settings.mods {
-                chips = vec!["The mods folder is *Off*".into()];
+                chips = vec!["A pasta de mods está *Desligada*".into()];
             } else if tracks > 0 {
-                chips.push(format!("{tracks} tracks"));
+                chips.push(format!("{tracks} pistas"));
             }
-            ("Mods", "Tracks, maps and music from the mods folder. Switch whole packs on and off.".into(), chips)
+            ("Mods", "Pistas, mapas e músicas da pasta de mods. Ligue e desligue pacotes inteiros.".into(), chips)
         }
-        MAIN_SETTINGS => ("Settings", "Ride, Display, Audio, Controls and Camera, one tab each.".into(), vec!["L1 / R1 between tabs".into()]),
+        MAIN_SETTINGS => ("Configurações", "Pilotagem, Tela, Áudio, Controles e Câmera, uma aba para cada.".into(), vec!["L1 / R1 entre as abas".into()]),
         MAIN_CONTROLLERS => (
-            "Controllers",
-            "Which pad, keyboard or touch pad drives which seat. Every one moves itself with left and right, and lights up when pressed.".into(),
+            "Controles",
+            "Qual controle, teclado ou controle de toque comanda qual vaga. Cada um se move com esquerda e direita, e acende quando apertado.".into(),
             Vec::new(),
         ),
-        _ if cfg!(target_arch = "wasm32") => (QUIT, "Back to the launcher page. Everything is already saved.".into(), Vec::new()),
-        _ => (QUIT, "Back to the desktop. Everything is already saved.".into(), Vec::new()),
+        _ if cfg!(target_arch = "wasm32") => (QUIT, "Voltar para a página do launcher. Tudo já está salvo.".into(), Vec::new()),
+        _ => (QUIT, "Voltar para a área de trabalho. Tudo já está salvo.".into(), Vec::new()),
     }
 }
 
@@ -1696,19 +1696,19 @@ fn shop_item_name(item: &results::ShopItem, kind: usize) -> String {
 /// A pause row's heading and words beside the list, by what the row says.
 fn pause_panel(row: &str) -> (String, &'static str) {
     let about = match row {
-        "Resume" => "",
-        "Restart" => "Back to the start of this track, same machine, same modifiers.",
-        "Settings" => "Every setting takes effect when the pause closes.",
-        "Controllers" => "Which pad, keyboard or touch pad drives which seat. The riders swap when their pads do.",
-        "Main Menu" => "Ends the ride.",
-        "Tricks" => "Every trick this ride has, how to do it and what it scores, each shown done.",
-        "Photo Mode" => "Freezes the ride under a free camera. Fly it, hide the HUD and take a full-size picture.",
-        "Leave Session" => "Gives up your seat: your bike goes and the others ride on. The last one out ends the ride.",
-        QUIT if cfg!(target_arch = "wasm32") => "Ends the ride and goes back to the launcher page.",
-        QUIT => "Ends the ride and closes the game.",
-        "Leave Session" => "Takes you out of the online ride. The others ride on without you.",
-        r if r.starts_with("Seats") => "How many seats the online ride has. Left and right change it.",
-        _ => "Lets online players drop into this ride with the seats the lobby last chose. Your seat stays yours; the code appears here, and Seats under it.",
+        "Continuar" => "",
+        "Reiniciar" => "Voltar para o começo desta pista, mesma máquina, mesmos modificadores.",
+        "Configurações" => "Toda configuração vale quando a pausa fechar.",
+        "Controles" => "Qual controle, teclado ou controle de toque comanda qual vaga. Os pilotos trocam quando os controles trocam.",
+        "Menu Principal" => "Encerra a pilotagem.",
+        "Manobras" => "Toda manobra desta pilotagem, como fazer e quantos pontos vale, cada uma mostrada sendo feita.",
+        "Modo Foto" => "Congela a pilotagem sob uma câmera livre. Voe com ela, oculte o HUD e tire uma foto em tamanho cheio.",
+        "Sair da Sessão" => "Você abre mão da sua vaga: sua moto sai e os outros continuam. O último a sair encerra a pilotagem.",
+        QUIT if cfg!(target_arch = "wasm32") => "Encerra a pilotagem e volta para a página do launcher.",
+        QUIT => "Encerra a pilotagem e fecha o jogo.",
+        "Sair da Sessão" => "Tira você da pilotagem online. Os outros continuam sem você.",
+        r if r.starts_with("Vagas") => "Quantas vagas a pilotagem online tem. Esquerda e direita mudam.",
+        _ => "Deixa jogadores online entrarem nesta pilotagem com as vagas que a sala escolheu por último. Sua vaga continua sua; o código aparece aqui, e as Vagas embaixo.",
     };
     (pause_label(row).0, about)
 }
@@ -1731,9 +1731,9 @@ fn glyph_button(g: super::trick_list::Glyph) -> Btn {
 
 /// A pause row as the list says it: the switch row as "Switch to Biplane", dim with nowhere to go.
 fn pause_label(row: &str) -> (String, bool) {
-    match row.strip_prefix("Switch To Machine: ") {
-        Some("None") => ("Switch Machine".into(), true),
-        Some(m) => (format!("Switch to {}", m.trim_start_matches("< ").trim_end_matches(" >")), false),
+    match row.strip_prefix("Trocar de Máquina: ") {
+        Some("Nenhuma") => ("Trocar de Máquina".into(), true),
+        Some(m) => (format!("Trocar para {}", m.trim_start_matches("< ").trim_end_matches(" >")), false),
         None => (row.to_string(), false),
     }
 }
@@ -1741,11 +1741,11 @@ fn pause_label(row: &str) -> (String, bool) {
 /// What the Online screen's rows say beside the list.
 fn online_panel(at: usize) -> (&'static str, &'static str) {
     match at {
-        0 => ("Quickplay", "Joins the first open ride with a free seat, or hosts one if there's none."),
-        1 => ("Host", "Opens a lobby with your track, wrecks and seats. Friends join with the code it shows."),
-        2 => ("Find Games", "Open rides on the LAN and the internet, newest first."),
-        3 => ("Join by Code", "Type the code a host gave you."),
-        _ => ("Network", "Where Quickplay, Host and Find look: the internet and the LAN, or the LAN only."),
+        0 => ("Jogo Rápido", "Entra na primeira pilotagem aberta com vaga livre, ou cria uma se não houver nenhuma."),
+        1 => ("Criar Sala", "Abre uma sala com sua pista, quedas e vagas. Os amigos entram com o código que ela mostra."),
+        2 => ("Buscar Salas", "Pilotagens abertas na rede local e na internet, as mais novas primeiro."),
+        3 => ("Entrar com Código", "Digite o código que um anfitrião te passou."),
+        _ => ("Rede", "Onde o Jogo Rápido, o Criar Sala e o Buscar procuram: na internet e na rede local, ou só na rede local."),
     }
 }
 
@@ -1755,7 +1755,7 @@ fn modifiers_word(menu: &Menu) -> String {
         .iter()
         .filter(|k| (0..SEATS_MAX).any(|s| menu.settings.modifiers.get(s, **k) != game_sim::modifiers::ORIGINAL))
         .count();
-    if n == 0 { "Original".into() } else { format!("{n} changed") }
+    if n == 0 { "Original".into() } else { format!("{n} alterados") }
 }
 
 /// A track card's height on the pick (P70).
@@ -1788,11 +1788,11 @@ impl Menu {
     /// track is one, and the modifiers; no Wrecks, which are the settings' — and Triangle's hint.
     pub fn pick_strip(&self, id: &str) -> (Vec<String>, &'static str) {
         let favourite = self.is_favourite(id);
-        let mut chips = vec![format!("Modifiers *{}*", modifiers_word(self))];
+        let mut chips = vec![format!("Modificadores *{}*", modifiers_word(self))];
         if favourite {
-            chips.insert(0, "*Favourite*".to_string());
+            chips.insert(0, "*Favorita*".to_string());
         }
-        (chips, if favourite { "Unfavourite" } else { "Favourite" })
+        (chips, if favourite { "Desfavoritar" } else { "Favoritar" })
     }
 }
 
@@ -1800,7 +1800,7 @@ impl Menu {
 /// P333: where Cross leaves the Hall of Fame's pages for, by the results menu's button that led
 /// there.
 fn way_out(r: &Results) -> &'static str {
-    if r.after == Some(race::After::Restart) { "Restart" } else { "Main Menu" }
+    if r.after == Some(race::After::Restart) { "Reiniciar" } else { "Menu Principal" }
 }
 
 fn title_room(count: &str) -> f32 {
@@ -1815,7 +1815,7 @@ pub(super) fn track_name_scrolls(menu: &Menu) -> bool {
     let (_, name) = menu.track_at(at);
     let (title, text) = title_and_text(name);
     let wide = |w: Weight, s: &str, size: f32| ink::ink().measure(w, s, size);
-    let count = format!("{} of {}", lists.list.iter().position(|&i| i == at).unwrap_or(0) + 1, lists.list.len());
+    let count = format!("{} de {}", lists.list.iter().position(|&i| i == at).unwrap_or(0) + 1, lists.list.len());
     let card = card_room(PICK_COLUMN.1);
     wide(Weight::Heavy, title, CARD_NAME) > card
         || wide(Weight::Bold, text, CARD_UNDER) > card
@@ -1865,7 +1865,7 @@ impl Pen<'_> {
             // Opened as Settings' tabs; never on top of the stack.
             Screen::Controls | Screen::Audio | Screen::Camera | Screen::Graphics => {
                 self.title(screen.title());
-                self.hints(&[(Btn::Circle, "Back")]);
+                self.hints(&[(Btn::Circle, "Voltar")]);
             }
         }
         self.ticker(menu, screen);
@@ -1906,7 +1906,7 @@ impl Pen<'_> {
             None => {
                 let number = menu.garages.first().map(|g| g.pick.look.number.clone()).unwrap_or_default();
                 let tail = if number.is_empty() { String::new() } else { format!(" · #{number}") };
-                self.band(&[("Riding as ", false), (&menu.settings.name, true), (&tail, false)]);
+                self.band(&[("Pilotando como ", false), (&menu.settings.name, true), (&tail, false)]);
             }
         }
     }
@@ -1923,17 +1923,17 @@ impl Pen<'_> {
             let track = menu.track_index();
             let (_, town) = menu.track_at(track);
             let b = [x, 7.4, 30.0, 16.875];
-            self.framed_still(menu, track, b, &format!("Last ridden · {town}"));
+            self.framed_still(menu, track, b, &format!("Última pilotada · {town}"));
             let y = self.heading("", h, &p, x, b[1] + b[3] + 1.0, w, 2.6);
             let chips = vec![
-                format!("Wrecks *{}*", if menu.settings.wrecks { "On" } else { "Off" }),
-                format!("Modifiers *{}*", modifiers_word(menu)),
+                format!("Quedas *{}*", if menu.settings.wrecks { "Ligado" } else { "Desligado" }),
+                format!("Modificadores *{}*", modifiers_word(menu)),
             ];
             self.chips(&chips, x, y + 1.0, w);
         } else if at == MAIN_GARAGE {
             let name = menu.rider_name(0);
             let number = menu.garages.first().map(|g| g.pick.look.number.clone()).unwrap_or_default();
-            self.text(Weight::Bold, "RIDING AS", x, 10.0 + CAP, 1.0, 0.0, EYEBROW, Align::Left);
+            self.text(Weight::Bold, "PILOTANDO COMO", x, 10.0 + CAP, 1.0, 0.0, EYEBROW, Align::Left);
             let size = 2.6;
             let base = 11.6 + CAP * size;
             let nb = self.shadowed(Weight::Heavy, &name, x, base, size, SLANT, CHALK, Align::Left, [0.07, 0.09], [0, 0, 0, 89]);
@@ -1950,9 +1950,9 @@ impl Pen<'_> {
             self.chips(&chips, x, y + 1.0, w);
         }
         if menu.newer.is_some() {
-            self.hints(&[(Btn::Square, update_button()), (Btn::Cross, "Select")]);
+            self.hints(&[(Btn::Square, update_button()), (Btn::Cross, "Selecionar")]);
         } else {
-            self.hints(&[(Btn::Cross, "Select")]);
+            self.hints(&[(Btn::Cross, "Selecionar")]);
         }
     }
 
@@ -1965,7 +1965,7 @@ impl Pen<'_> {
             let inner = [b[0] + 0.2, b[1] + 0.2, b[2] - 0.4, b[3] - 0.4];
             self.cover(image, t, inner, CHALK);
         } else {
-            self.text(Weight::Bold, "No picture for this one", b[0] + b[2] / 2.0, Pen::mid(b[1] + b[3] / 2.0, 1.2), 1.2, 0.0, DUST, Align::Centre);
+            self.text(Weight::Bold, "Sem foto para esta", b[0] + b[2] / 2.0, Pen::mid(b[1] + b[3] / 2.0, 1.2), 1.2, 0.0, DUST, Align::Centre);
         }
         self.ring(b, 0.9, 0.2, CHALK);
         if !tag.is_empty() {
@@ -1988,40 +1988,40 @@ impl Pen<'_> {
         self.list(&rows, at, 19.0, 7.5, 18.0);
         let (_, town) = menu.track_at(menu.track_index());
         let who = if menu.riders > 1 { format!("{}P · ", menu.pauser + 1) } else { String::new() };
-        let modified = if menu.modified { " · Modified" } else { "" };
-        let eyebrow = format!("{who}{town} · Free Ride{modified}");
+        let modified = if menu.modified { " · Modificado" } else { "" };
+        let eyebrow = format!("{who}{town} · Modo Livre{modified}");
         let row = raw.get(at).map_or("", String::as_str);
         let (h, about) = pause_panel(row);
         let (x, w) = (34.0, 40.0);
         let y = self.heading(&eyebrow, &h, about, x, 10.0, w, 2.6);
         let mut chips = Vec::new();
         // The song playing is the player's to say (P174).
-        if row == "Resume" {
+        if row == "Continuar" {
             chips.push(menu.settings.mix.label().to_string());
         }
         // Before opening the online row's chip is the only place the pause says the count (P211).
-        if row == "Open to Online" || row.starts_with("Online") || row.starts_with("Seats") {
-            chips.push(format!("Seats *{}*", menu.pause_seats()));
+        if row == "Abrir para o Online" || row.starts_with("Online") || row.starts_with("Vagas") {
+            chips.push(format!("Vagas *{}*", menu.pause_seats()));
         }
         // Another controller can ride in from here (P76). Spelt out (P171): the menu's type has no ✕.
         if menu.seats_open && menu.riders < crate::join::IN_RIDE {
             // In the free pad's word (P281); the keyboard is no free controller, so it says Cross.
             let join = menu.join_buttons();
-            let word = if join.style == Style::Keys { "Cross".to_string() } else { join.word(Control::Cross) };
-            chips.push(format!("*{word}* on a free controller joins"));
+            let word = if join.style == Style::Keys { "Xis".to_string() } else { join.word(Control::Cross) };
+            chips.push(format!("*{word}* num controle livre entra"));
         }
         self.chips(&chips, x, y + 1.0, w);
-        let title = if menu.riders > 1 { format!("{}P Paused", menu.pauser + 1) } else { "Paused".into() };
+        let title = if menu.riders > 1 { format!("{}P Pausado", menu.pauser + 1) } else { "Pausado".into() };
         self.title(&title);
         if menu.player_shown() {
             self.music_player(menu);
         }
         self.last_machine(menu);
         if let Some((ask, rows, row)) = menu.confirming() {
-            self.hints(&[(Btn::Circle, "Stay"), (Btn::Cross, "Select")]);
+            self.hints(&[(Btn::Circle, "Ficar"), (Btn::Cross, "Selecionar")]);
             self.popup(ask, &rows, row);
         } else {
-            self.hints(&[(Btn::Circle, "Resume"), (Btn::Cross, "Select")]);
+            self.hints(&[(Btn::Circle, "Continuar"), (Btn::Cross, "Selecionar")]);
         }
     }
 
@@ -2035,9 +2035,9 @@ impl Pen<'_> {
         self.logo(true);
         let (x, w, top) = page_column(false);
         self.rows(&rows, &tiles, at, x, w, top, None);
-        let title = if menu.riders > 1 { format!("{}P Garage", menu.pauser + 1) } else { "Garage".into() };
+        let title = if menu.riders > 1 { format!("{}P Garagem", menu.pauser + 1) } else { "Garagem".into() };
         self.title(&title);
-        self.hints(&[(Btn::Circle, "Back"), (Btn::L1R1, "Livery"), (Btn::Cross, "Ride")]);
+        self.hints(&[(Btn::Circle, "Voltar"), (Btn::L1R1, "Pintura"), (Btn::Cross, "Pilotar")]);
         let Some(r) = rows.get(at) else { return };
         let pic = pause_garage_picture();
         let (sx, sw) = (pic[0], pic[2]);
@@ -2062,22 +2062,22 @@ impl Pen<'_> {
     /// camera's controls ([`crate::photo`]) and the buttons the menu keeps.
     fn photo(&mut self) {
         const LINES: [&str; 7] = [
-            "Left stick: move",
-            "Right stick: look",
-            "L1 + right stick: orbit",
-            "L2 / R2: down / up",
-            "Left / Right: roll",
-            "Up / Down: zoom",
-            "R1: faster   Square: reset",
+            "Analógico esquerdo: mover",
+            "Analógico direito: olhar",
+            "L1 + analógico direito: orbitar",
+            "L2 / R2: descer / subir",
+            "Esquerda / Direita: girar",
+            "Cima / Baixo: zoom",
+            "R1: mais rápido   Quadrado: resetar",
         ];
         let (x, top, w, row_h) = (2.5, 2.5, 24.0, 1.6);
         self.round([x, top, w, 2.6 + row_h * LINES.len() as f32], 0.9, GLASS, GLASS);
-        self.text(Weight::Bold, "PHOTO MODE", x + 1.2, top + 1.0 + CAP, 0.9, 0.0, HEADING, Align::Left);
+        self.text(Weight::Bold, "MODO FOTO", x + 1.2, top + 1.0 + CAP, 0.9, 0.0, HEADING, Align::Left);
         for (i, line) in LINES.iter().enumerate() {
             let y = top + 2.2 + row_h * i as f32;
             self.text(Weight::Bold, line, x + 1.2, Pen::mid(y + row_h / 2.0, 1.0), 1.0, 0.0, BONE, Align::Left);
         }
-        self.hints(&[(Btn::Cross, "Take Photo"), (Btn::Triangle, "Hide Hints"), (Btn::Circle, "Back"), (Btn::Start, "Resume")]);
+        self.hints(&[(Btn::Cross, "Tirar Foto"), (Btn::Triangle, "Ocultar Dicas"), (Btn::Circle, "Voltar"), (Btn::Start, "Continuar")]);
     }
 
     fn tricks(&mut self, menu: &Menu) {
@@ -2089,7 +2089,7 @@ impl Pen<'_> {
         self.round([x, top, w, bottom - top], 0.9, GLASS, GLASS);
         let (name_x, how_x, points_x) = (x + 1.2, x + 19.0, x + w - 1.2);
         let head = top + 1.0 + CAP;
-        for (word, at_x, align) in [("TRICK", name_x, Align::Left), ("BUTTONS", how_x, Align::Left), ("POINTS", points_x, Align::Right)] {
+        for (word, at_x, align) in [("MANOBRA", name_x, Align::Left), ("BOTÕES", how_x, Align::Left), ("PONTOS", points_x, Align::Right)] {
             self.text(Weight::Bold, word, at_x, head, 0.9, 0.0, HEADING, align);
         }
         let (row_h, gap) = (1.95, 0.2);
@@ -2100,7 +2100,7 @@ impl Pen<'_> {
             self.arrow(x + w / 2.0, first_y - 0.45, [0.0, -1.0], 0.6, BONE);
         }
         if rows.is_empty() {
-            self.text(Weight::Bold, "No ride, no tricks.", name_x, Pen::mid(first_y + row_h / 2.0, 1.15), 1.15, 0.0, DUST, Align::Left);
+            self.text(Weight::Bold, "Sem pilotagem, sem manobras.", name_x, Pen::mid(first_y + row_h / 2.0, 1.15), 1.15, 0.0, DUST, Align::Left);
         }
         let mut y = first_y;
         let mut last_from = rows.get(first.wrapping_sub(1)).map(|r| r.from);
@@ -2130,8 +2130,8 @@ impl Pen<'_> {
             self.ride_keys = true;
             for g in &r.how {
                 if *g == Glyph::Then {
-                    let tw = self.wide(Weight::Bold, "then", 0.8);
-                    self.text(Weight::Bold, "then", gx, Pen::mid(mid, 0.8), 0.8, 0.0, if lit { CHALK } else { DUST }, Align::Left);
+                    let tw = self.wide(Weight::Bold, "depois", 0.8);
+                    self.text(Weight::Bold, "depois", gx, Pen::mid(mid, 0.8), 0.8, 0.0, if lit { CHALK } else { DUST }, Align::Left);
                     gx += tw + 0.35;
                     continue;
                 }
@@ -2159,16 +2159,16 @@ impl Pen<'_> {
             let how = how_words(&r.how);
             let y = self.para(&format!("{how}."), sx, y + 0.5, sw, 1.2, 1.4, PAPER);
             let points = match r.points.as_str() {
-                "—" => "No points: it straightens the bike in the air.".to_string(),
-                p if p.ends_with("/s") => format!("*{p}* on one wheel past a second"),
-                p if p.ends_with('+') => format!("*{}* done through, more held", p.trim_end_matches('+')),
-                p => format!("*{p}* points"),
+                "—" => "Sem pontos: ela endireita a moto no ar.".to_string(),
+                p if p.ends_with("/s") => format!("*{p}* numa roda só por mais de um segundo"),
+                p if p.ends_with('+') => format!("*{}* completada, mais segurando", p.trim_end_matches('+')),
+                p => format!("*{p}* pontos"),
             };
             self.chips(&[points], sx, y + 0.6, sw);
         }
-        let title = if menu.riders > 1 { format!("{}P Tricks", menu.pauser + 1) } else { "Tricks".into() };
+        let title = if menu.riders > 1 { format!("{}P Manobras", menu.pauser + 1) } else { "Manobras".into() };
         self.title(&title);
-        self.hints(&[(Btn::Circle, "Back"), (Btn::Start, "Resume")]);
+        self.hints(&[(Btn::Circle, "Voltar"), (Btn::Start, "Continuar")]);
     }
 
     /// The pause's LAST MACHINE widget (P341), beside the music player and styled like it: the
@@ -2181,10 +2181,10 @@ impl Pen<'_> {
         self.ring(b, 0.9, 0.08, RIM);
         let (x, y) = (b[0] + b[2] - 1.6 - r, b[1] + 2.9);
         let text_w = x - r - 1.0 - (b[0] + 1.2);
-        self.text(Weight::Bold, "LAST MACHINE", b[0] + 1.2, b[1] + 1.4 + CAP, 0.9, 0.0, EYEBROW, Align::Left);
+        self.text(Weight::Bold, "ÚLTIMA MÁQUINA", b[0] + 1.2, b[1] + 1.4 + CAP, 0.9, 0.0, EYEBROW, Align::Left);
         let name = menu.last_machine_name();
         let size = 1.3;
-        let word = self.fit(Weight::Heavy, name.as_deref().unwrap_or("None"), size, text_w);
+        let word = self.fit(Weight::Heavy, name.as_deref().unwrap_or("Nenhuma"), size, text_w);
         self.text(Weight::Heavy, &word, b[0] + 1.2, b[1] + 3.6 + CAP * size, size, 0.0, if name.is_some() { CHALK } else { DUST }, Align::Left);
         let was = self.fade;
         if name.is_none() {
@@ -2211,15 +2211,15 @@ impl Pen<'_> {
         let off = menu.player_off();
         let text_w = centre(Deck::Back)[0] - RADIUS - 1.2 - (b[0] + 1.2);
         let eyebrow = match (off, menu.music_held) {
-            (Some(_), _) => "MUSIC",
-            (None, true) => "PAUSED",
-            (None, false) => "NOW PLAYING",
+            (Some(_), _) => "MÚSICA",
+            (None, true) => "PAUSADA",
+            (None, false) => "TOCANDO AGORA",
         };
         self.text(Weight::Bold, eyebrow, b[0] + 1.2, b[1] + 1.4 + CAP, 0.9, 0.0, EYEBROW, Align::Left);
         let song = match (off, &menu.music_now) {
             (Some(why), _) => why.to_string(),
             (None, Some(now)) => menu.song_label(now),
-            (None, None) => "No song yet".to_string(),
+            (None, None) => "Nenhuma música ainda".to_string(),
         };
         let size = 1.3;
         let song = self.fit(Weight::Heavy, &song, size, text_w);
@@ -2269,8 +2269,8 @@ impl Pen<'_> {
         let at = menu.cursor(Screen::Online);
         self.strip(10.0, 18.0);
         self.logo(true);
-        let network = if menu.lobby.lan { "LAN Only" } else { "Internet + LAN" };
-        let rows: Vec<(String, bool)> = ONLINE.iter().map(|s| s.to_string()).chain([format!("Network: {network}")]).map(|s| (s, false)).collect();
+        let network = if menu.lobby.lan { "Só Rede Local" } else { "Internet + Rede Local" };
+        let rows: Vec<(String, bool)> = ONLINE.iter().map(|s| s.to_string()).chain([format!("Rede: {network}")]).map(|s| (s, false)).collect();
         self.list(&rows, at, 19.0, 10.4, 18.0);
         let (h, p) = online_panel(at);
         let (x, w) = (34.0, 40.0);
@@ -2279,11 +2279,11 @@ impl Pen<'_> {
             self.game_rows(menu, x, y + 1.0, w, None);
         } else if at == 1 {
             let (_, town) = menu.track_at(menu.track_index());
-            y = self.chips(&[format!("Seats *{}*", menu.settings.lobby_seats), town.to_string()], x, y + 1.0, w);
+            y = self.chips(&[format!("Vagas *{}*", menu.settings.lobby_seats), town.to_string()], x, y + 1.0, w);
             let _ = y;
         }
         self.title(Screen::Online.title());
-        self.hints(&[(Btn::Circle, "Back"), (Btn::Cross, "Select")]);
+        self.hints(&[(Btn::Circle, "Voltar"), (Btn::Cross, "Selecionar")]);
     }
 
     /// The lobbies found, a glass row each: its name, its track, its seats.
@@ -2305,7 +2305,7 @@ impl Pen<'_> {
             let seats = format!("{} / {}", l.taken, l.seats);
             let sw = self.wide(Weight::Heavy, &seats, size);
             self.text(Weight::Heavy, &seats, x + w - 0.9 * size, mid, size, 0.0, PEACH, Align::Right);
-            let note = if !l.same_build() { "another version" } else if l.riding { "riding: drop in" } else { "" };
+            let note = if !l.same_build() { "outra versão" } else if l.riding { "pilotando: pode entrar" } else { "" };
             let tw = self.wide(Weight::Bold, track, size);
             let tx = x + w - 0.9 * size - sw - size;
             self.text(Weight::Bold, track, tx, mid, size, 0.0, CHALK, Align::Right);
@@ -2353,32 +2353,32 @@ impl Pen<'_> {
             }
         }
         let title = match screen {
-            Screen::Modifiers => "Game Modifiers",
+            Screen::Modifiers => "Modificadores",
             s => s.title(),
         };
         self.title(title);
         let ok = match r.kind {
-            Kind::Action | Kind::Opens => "Select",
-            _ if r.listed() => "Open",
-            _ => "Change",
+            Kind::Action | Kind::Opens => "Selecionar",
+            _ if r.listed() => "Abrir",
+            _ => "Mudar",
         };
-        let mut hints = vec![(Btn::Circle, "Back")];
+        let mut hints = vec![(Btn::Circle, "Voltar")];
         if screen == Screen::Garage {
-            hints.push((Btn::L2R2, "Tabs"));
+            hints.push((Btn::L2R2, "Abas"));
             if menu.on_machines() {
-                hints.push((Btn::L1R1, "Livery"));
+                hints.push((Btn::L1R1, "Pintura"));
             }
         } else if !tabs.is_empty() {
-            hints.push((Btn::L1R1, "Tabs"));
+            hints.push((Btn::L1R1, "Abas"));
         }
         hints.push((Btn::Cross, ok));
         // A Save Over's question (P229), over the page.
         if let Some((ask, rows, row)) = menu.overwriting() {
-            self.hints(&[(Btn::Circle, "Cancel"), (Btn::Cross, "Select")]);
+            self.hints(&[(Btn::Circle, "Cancelar"), (Btn::Cross, "Selecionar")]);
             self.popup(&ask, &rows, row);
         } else if open.is_some() {
             // P277: the list takes every press but its own
-            self.hints(&[(Btn::Circle, "Close"), (Btn::Cross, "Pick")]);
+            self.hints(&[(Btn::Circle, "Fechar"), (Btn::Cross, "Escolher")]);
         } else {
             self.hints(&hints);
         }
@@ -2462,7 +2462,7 @@ impl Pen<'_> {
             7.6
         } else {
             let base = Pen::mid(8.2 + HEAD_H / 2.0 + 0.2, 1.0);
-            self.text(Weight::Bold, &group.to_uppercase(), 4.2, base, 1.0, 0.0, HEADING, Align::Left);
+            self.text(Weight::Bold, &category_label(&group).to_uppercase(), 4.2, base, 1.0, 0.0, HEADING, Align::Left);
             8.2 + HEAD_H + ROW_GAP + 0.2
         };
         if cats.len() > 1 {
@@ -2472,17 +2472,17 @@ impl Pen<'_> {
             self.filter_pill(lit, 3.8, pill_top, 20.4, true, Some((&l1, &r1)));
             top = pill_top + 3.8;
         }
-        let tag_of = |id: &str| menu.track_game(id);
+        let tag_of = |id: &str| category_label(&menu.track_game(id)).to_string();
         let (id, _) = menu.track_at(at);
         let (chips, triangle) = menu.pick_strip(id);
-        let mut hints = vec![(Btn::Circle, "Back"), (Btn::Triangle, triangle)];
+        let mut hints = vec![(Btn::Circle, "Voltar"), (Btn::Triangle, triangle)];
         if groups.len() > 1 {
-            hints.push((Btn::LeftRight, "Game"));
+            hints.push((Btn::LeftRight, "Jogo"));
         }
         if cats.len() > 1 {
-            hints.push((Btn::L1R1, "Category"));
+            hints.push((Btn::L1R1, "Categoria"));
         }
-        hints.push((Btn::Cross, "Ride"));
+        hints.push((Btn::Cross, "Pilotar"));
         // F10a: fewer cards where the touch pad is up and the title needs their room to rise.
         let bottom = self.above_the_raised_title(Screen::Tracks.title(), &hints, STAGE.1 - BAND - 0.4);
         self.cards(menu, list, at, PICK_COLUMN.0, PICK_COLUMN.1, top, bottom, &tag_of);
@@ -2491,7 +2491,7 @@ impl Pen<'_> {
         let tag = tag_of(id);
         let b = [x, 6.0, 36.0, 20.25];
         self.framed_still(menu, at, b, &tag);
-        let count = format!("{} of {}", list.iter().position(|&i| i == at).unwrap_or(0) + 1, list.len());
+        let count = format!("{} de {}", list.iter().position(|&i| i == at).unwrap_or(0) + 1, list.len());
         // P252: the name as a title card and the text after its colon under it, each scrolling
         // where it is too long. The title stops short of the count beside it.
         let step = menu.tick / MARQUEE_FRAMES;
@@ -2569,9 +2569,9 @@ impl Pen<'_> {
             let under = if !text.is_empty() {
                 text.to_string()
             } else if menu.settings.track == id {
-                "Last ridden".to_string()
+                "Última pilotada".to_string()
             } else if menu.is_favourite(id) {
-                "Favourite".to_string()
+                "Favorita".to_string()
             } else {
                 tag_of(id)
             };
@@ -2624,13 +2624,13 @@ impl Pen<'_> {
             pen.text(Weight::Bold, s, STAGE.0 / 2.0, base, 1.4, 0.0, BONE, Align::Centre);
         };
         match &shop.listed {
-            _ if shop.off => say(self, "The mods folder is off (--mods off): nothing to install into"),
-            Listed::Asking if shown.is_empty() => say(self, "Reading the mod store…"),
+            _ if shop.off => say(self, "A pasta de mods está desligada (--mods off): nada para instalar nela"),
+            Listed::Asking if shown.is_empty() => say(self, "Lendo a loja de mods…"),
             Listed::Failed(why) if shown.is_empty() => {
                 let why = self.fit(Weight::Bold, why, 1.2, w);
                 say(self, &why);
             }
-            _ if shown.is_empty() => say(self, &format!("No {} in the store yet", STORE_TABS[shop.tab].to_lowercase())),
+            _ if shown.is_empty() => say(self, &format!("Ainda não há {} na loja", STORE_TABS[shop.tab].to_lowercase())),
             _ => {}
         }
         let at = shown.iter().position(|&i| Some(i) == lit).unwrap_or(0);
@@ -2675,13 +2675,13 @@ impl Pen<'_> {
             let by = self.fit(Weight::Bold, &by, 0.85, room);
             let dim = if on { PEACH } else { DUST };
             self.text(Weight::Bold, &by, tx, pb[1] + ph + 2.55, 0.85, 0.0, dim, Align::Left);
-            let left = format!("{}{}{}", if c.world { "World · " } else { "" }, size_words(c.size), if c.verified { " · Verified" } else { " · Not reviewed" });
+            let left = format!("{}{}{}", if c.world { "Mundo · " } else { "" }, size_words(c.size), if c.verified { " · Verificado" } else { " · Não revisado" });
             self.text(Weight::Bold, &left, tx, pb[1] + ph + 3.6, 0.85, 0.0, dim, Align::Left);
             let state = match (&c.progress, c.got) {
                 (Some((share, _)), _) => format!("{:.0}%", share * 100.0),
-                (None, Got::Installed) => "Installed".into(),
-                (None, Got::Update) => "Update".into(),
-                (None, Got::Own) => "In your folder".into(),
+                (None, Got::Installed) => "Instalado".into(),
+                (None, Got::Update) => "Atualizar".into(),
+                (None, Got::Own) => "Na sua pasta".into(),
                 (None, Got::No) => String::new(),
             };
             self.text(Weight::Heavy, &state, x + cw - 0.6, pb[1] + ph + 3.6, 0.85, 0.0, if on { CHALK } else { HEADING }, Align::Right);
@@ -2693,31 +2693,31 @@ impl Pen<'_> {
         }
         // P230: what a pack does online, under the grid
         if shop.tab == TEXTURES_TAB && !shop.off {
-            let say = if shop.web { "Texture packs draw in the desktop game; in the browser they are only kept" } else { PACKS_ONLINE };
+            let say = if shop.web { "Pacotes de textura desenham no jogo de computador; no navegador eles só ficam guardados" } else { PACKS_ONLINE };
             let say = self.fit(Weight::Bold, say, 0.9, w);
             self.text(Weight::Bold, &say, x0, Pen::mid(top + 2.0 * (ch + gap) + 1.4, 0.9), 0.9, 0.0, DUST, Align::Left);
         }
         // P241: the browser lists worlds and does not download them
         if shop.tab == 0 && shop.web && shop.shown().iter().any(|&i| shop.cards[i].world) {
-            let say = self.fit(Weight::Bold, "Worlds ride in the desktop and iPhone games: the browser lists them, and doesn't download them", 0.9, w);
+            let say = self.fit(Weight::Bold, "Mundos pilotam nos jogos de computador e iPhone: o navegador lista, mas não baixa", 0.9, w);
             self.text(Weight::Bold, &say, x0, Pen::mid(top + 2.0 * (ch + gap) + 1.4, 0.9), 0.9, 0.0, DUST, Align::Left);
         }
         self.title(Screen::Store.title());
-        let mut hints = vec![(Btn::Circle, "Back"), (Btn::L1R1, "Tabs"), (Btn::Start, "Refresh")];
+        let mut hints = vec![(Btn::Circle, "Voltar"), (Btn::L1R1, "Abas"), (Btn::Start, "Atualizar")];
         if !shop.downloadable().is_empty() {
-            hints.push((Btn::Select, "Download All"));
+            hints.push((Btn::Select, "Baixar Tudo"));
         }
         if filtered && shop.filtering {
-            hints.push((Btn::LeftRight, "Category"));
+            hints.push((Btn::LeftRight, "Categoria"));
         }
         if let Some(c) = lit.map(|i| &shop.cards[i]) {
-            hints.push((Btn::Triangle, "Report"));
+            hints.push((Btn::Triangle, "Denunciar"));
             if c.progress.is_none() && matches!(c.got, Got::Installed | Got::Update) {
-                hints.push((Btn::Square, "Remove"));
+                hints.push((Btn::Square, "Remover"));
             }
             match (c.progress.is_some(), c.got) {
-                (false, Got::No) => hints.push((Btn::Cross, "Install")),
-                (false, Got::Update) => hints.push((Btn::Cross, "Update")),
+                (false, Got::No) => hints.push((Btn::Cross, "Instalar")),
+                (false, Got::Update) => hints.push((Btn::Cross, "Atualizar")),
                 _ => {}
             }
         }
@@ -2736,85 +2736,85 @@ impl Pen<'_> {
         };
         // (label, right-hand words, a second line, lit)
         let mut rows: Vec<(String, String, String)> = Vec::new();
-        let mut hints = vec![(Btn::Circle, "Back"), (Btn::L1R1, "Tabs")];
+        let mut hints = vec![(Btn::Circle, "Voltar"), (Btn::L1R1, "Abas")];
         let c = menu.cursor(Screen::Store);
         if shop.off {
-            line(self, "The mods folder is off (--mods off): nothing to upload or take down", top + 2.0, 1.4, BONE);
+            line(self, "A pasta de mods está desligada (--mods off): nada para enviar ou tirar do ar", top + 2.0, 1.4, BONE);
         } else if shop.tab == PACKS_TAB {
             // P230: every pack in the mods folder, top first: the top one's texture is drawn where two
             // replace the same one
             for (k, r) in shop.packs.iter().enumerate() {
-                let place = if k == 0 { "on top".to_string() } else { format!("{} from the top", k + 1) };
-                rows.push((r.name.clone(), if r.on { "On".into() } else { "Off".into() }, format!("{place} · {} textures · mods/{}", r.textures, r.folder)));
+                let place = if k == 0 { "no topo".to_string() } else { format!("{}º do topo", k + 1) };
+                rows.push((r.name.clone(), if r.on { "Ligado".into() } else { "Desligado".into() }, format!("{place} · {} texturas · mods/{}", r.textures, r.folder)));
             }
             if shop.packs.is_empty() {
-                line(self, "No texture packs in your mods folder: install one from Texture Packs", top + 2.0, 1.4, BONE);
+                line(self, "Nenhum pacote de textura na sua pasta de mods: instale um em Pacotes de Textura", top + 2.0, 1.4, BONE);
             }
             line(self, PACKS_ONLINE, top + 6.0 * (ROW_H + 1.4 + ROW_GAP) + 1.2, 0.9, DUST);
-            hints.push((Btn::Start, "Rescan"));
+            hints.push((Btn::Start, "Reescanear"));
             if !shop.packs.is_empty() {
-                hints.push((Btn::LeftRight, "Move"));
-                hints.push((Btn::Cross, "On / Off"));
+                hints.push((Btn::LeftRight, "Mover"));
+                hints.push((Btn::Cross, "Ligar / Desligar"));
             }
         } else if shop.tab == UPLOAD_TAB && !shop.agreed {
-            self.text(Weight::Heavy, "Before you upload", x, Pen::mid(top + 1.0, 1.6), 1.6, SLANT, HEADING, Align::Left);
+            self.text(Weight::Heavy, "Antes de enviar", x, Pen::mid(top + 1.0, 1.6), 1.6, SLANT, HEADING, Align::Left);
             for (i, r) in STORE_RULES.iter().enumerate() {
                 line(self, &format!("•  {r}"), top + 4.0 + 2.4 * i as f32, 1.25, BONE);
             }
-            hints.push((Btn::Cross, "I agree"));
+            hints.push((Btn::Cross, "Eu concordo"));
         } else if shop.tab == UPLOAD_TAB {
             for r in shop.upload_rows() {
                 rows.push(match r {
-                    UpRow::Tokens => ("Make a token on Hugging Face".into(), String::new(), "Opens huggingface.co: make a token with write access, and copy it".into()),
-                    UpRow::Paste => ("Paste token".into(), if shop.signing { "Checking…".into() } else { String::new() }, "Signs in with the token on the clipboard; it is kept private, beside your settings".into()),
-                    UpRow::SignOut => (format!("Signed in as {}", shop.account.as_deref().unwrap_or("")), "Sign out".into(), "Forgets the token".into()),
-                    UpRow::All => (format!("Upload all ({})", shop.uploadable().len()), String::new(), "Each mod that can go up, one after another, in the background".into()),
+                    UpRow::Tokens => ("Criar um token no Hugging Face".into(), String::new(), "Abre huggingface.co: crie um token com acesso de escrita e copie".into()),
+                    UpRow::Paste => ("Colar token".into(), if shop.signing { "Verificando…".into() } else { String::new() }, "Entra com o token da área de transferência; ele fica privado, junto das suas configurações".into()),
+                    UpRow::SignOut => (format!("Conectado como {}", shop.account.as_deref().unwrap_or("")), "Sair da conta".into(), "Esquece o token".into()),
+                    UpRow::All => (format!("Enviar tudo ({})", shop.uploadable().len()), String::new(), "Cada mod que pode subir, um depois do outro, em segundo plano".into()),
                     UpRow::Mod(i) => {
                         let l = &shop.locals[i];
                         let (state, under) = match &l.status {
-                            Some((Phase::Busy, s)) => ("Uploading".to_string(), s.clone()),
-                            Some((Phase::Done, s)) => ("Done".into(), s.clone()),
-                            Some((Phase::Failed, s)) => ("Failed".into(), s.clone()),
-                            None => ("Not uploaded".into(), format!("{} · {}", l.kind, l.id)),
+                            Some((Phase::Busy, s)) => ("Enviando".to_string(), s.clone()),
+                            Some((Phase::Done, s)) => ("Concluído".into(), s.clone()),
+                            Some((Phase::Failed, s)) => ("Falhou".into(), s.clone()),
+                            None => ("Não enviado".into(), format!("{} · {}", l.kind, l.id)),
                         };
                         (l.name.clone(), state, under)
                     }
                 });
             }
             if shop.account.is_some() && shop.locals.is_empty() {
-                let why = if shop.web { "Uploading runs in the desktop game: the browser's mods folder holds only the store's" } else { "No mods of your own in the mods folder" };
+                let why = if shop.web { "O envio roda no jogo de computador: a pasta de mods do navegador só guarda os da loja" } else { "Nenhum mod seu na pasta de mods" };
                 line(self, why, top + 2.0 * (ROW_H + 1.4) + 1.2, 1.2, BONE);
             }
-            hints.push((Btn::Start, "Rescan"));
+            hints.push((Btn::Start, "Reescanear"));
             if !rows.is_empty() {
-                hints.push((Btn::Cross, if matches!(shop.upload_rows().get(c.min(rows.len() - 1)), Some(UpRow::Mod(_) | UpRow::All)) { "Upload" } else { "Select" }));
+                hints.push((Btn::Cross, if matches!(shop.upload_rows().get(c.min(rows.len() - 1)), Some(UpRow::Mod(_) | UpRow::All)) { "Enviar" } else { "Selecionar" }));
             }
         } else if shop.account.is_none() {
-            line(self, "Sign in on the Upload tab to see your mods on the store", top + 2.0, 1.4, BONE);
+            line(self, "Entre na aba Enviar para ver seus mods na loja", top + 2.0, 1.4, BONE);
         } else {
             match &shop.mine_listed {
-                Listed::Asking if shop.mine.is_empty() => line(self, "Reading your mods on the store…", top + 2.0, 1.4, BONE),
+                Listed::Asking if shop.mine.is_empty() => line(self, "Lendo seus mods na loja…", top + 2.0, 1.4, BONE),
                 Listed::Failed(why) => line(self, why, top + 2.0, 1.4, BONE),
-                _ if shop.mine.is_empty() => line(self, "None of your mods are on the store yet", top + 2.0, 1.4, BONE),
+                _ if shop.mine.is_empty() => line(self, "Nenhum mod seu está na loja ainda", top + 2.0, 1.4, BONE),
                 _ => {}
             }
             for m in &shop.mine {
                 let state = if m.busy {
-                    "Taking down…".to_string()
+                    "Tirando do ar…".to_string()
                 } else if shop.arm.as_deref() == Some(m.key.as_str()) {
-                    "Cross again: take down".into()
+                    "Xis de novo: tirar do ar".into()
                 } else {
                     String::new()
                 };
                 let place = match m.pr {
-                    Some(n) => format!("pull request #{n}, not reviewed"),
-                    None => "Verified".into(),
+                    Some(n) => format!("pull request #{n}, não revisado"),
+                    None => "Verificado".into(),
                 };
                 rows.push((m.name.clone(), state, format!("{} · {} · {}", m.kind, size_words(m.size), place)));
             }
-            hints.push((Btn::Start, "Refresh"));
+            hints.push((Btn::Start, "Atualizar"));
             if !shop.mine.is_empty() {
-                hints.push((Btn::Cross, "Take down"));
+                hints.push((Btn::Cross, "Tirar do ar"));
             }
         }
         // the rows, the lit one kept in view
@@ -2857,7 +2857,7 @@ impl Pen<'_> {
         let (x, w) = (22.0, 36.0);
         let b = [x, 7.0, w, 20.25];
         self.framed_still(menu, l.still, b, &l.pack);
-        let y = self.heading("Loading", &l.name, "", x, b[1] + b[3] + 1.0, w, 2.6);
+        let y = self.heading("Carregando", &l.name, "", x, b[1] + b[3] + 1.0, w, 2.6);
         let bar = [x, y + 1.0, w, 1.1];
         self.round(bar, bar[3] / 2.0, GLASS, GLASS);
         let lit = (w * l.done.clamp(0.0, 1.0)).max(bar[3]);
@@ -2867,8 +2867,8 @@ impl Pen<'_> {
         self.text(Weight::Bold, &l.stage, x, line, 1.2, 0.0, BONE, Align::Left);
         let share = format!("{:.0}%", l.done.clamp(0.0, 1.0) * 100.0);
         self.text(Weight::Bold, &share, x + w, line, 1.2, 0.0, EYEBROW, Align::Right);
-        self.title("Loading");
-        self.hints(&[(Btn::Circle, "Cancel")]);
+        self.title("Carregando");
+        self.hints(&[(Btn::Circle, "Cancelar")]);
         self.ticker(menu, Screen::Tracks);
     }
 
@@ -2895,7 +2895,7 @@ impl Pen<'_> {
             self.round([bx, top, bw, h], r, GLASS, GLASS);
             self.ring([bx, top, bw, h], r, 0.08, RIM);
         }
-        let label = self.fit(Weight::Heavy, name, size, bw - 2.0);
+        let label = self.fit(Weight::Heavy, category_label(name), size, bw - 2.0);
         self.text(Weight::Heavy, &label, bx + bw / 2.0, Pen::mid(mid, size), size, if lit { SLANT } else { 0.0 }, ink, Align::Centre);
         match shoulders {
             None => {
@@ -2937,14 +2937,14 @@ impl Pen<'_> {
                     self.dashed(b, 1.1);
                     self.text(Weight::Heavy, &format!("{}P", i + 1), mid, cy + ch * 0.42, big, SLANT, [255, 240, 225, 128], Align::Centre);
                     let y = cy + ch * 0.68;
-                    let pw = self.wide(Weight::Bold, "Press", 1.2);
-                    let jw = self.wide(Weight::Bold, "to join", 1.2);
+                    let pw = self.wide(Weight::Bold, "Aperte", 1.2);
+                    let jw = self.wide(Weight::Bold, "para entrar", 1.2);
                     let xw = self.button_wide(Btn::Cross, 1.5);
                     let total = pw + 0.4 + xw + 0.4 + jw;
                     let lx = mid - total / 2.0;
-                    self.text(Weight::Bold, "Press", lx, Pen::mid(y, 1.2), 1.2, 0.0, BONE, Align::Left);
+                    self.text(Weight::Bold, "Aperte", lx, Pen::mid(y, 1.2), 1.2, 0.0, BONE, Align::Left);
                     self.button(Btn::Cross, lx + pw + 0.4 + xw / 2.0, y, 1.5);
-                    self.text(Weight::Bold, "to join", lx + pw + 2.3, Pen::mid(y, 1.2), 1.2, 0.0, BONE, Align::Left);
+                    self.text(Weight::Bold, "para entrar", lx + pw + 2.3, Pen::mid(y, 1.2), 1.2, 0.0, BONE, Align::Left);
                 }
                 join::Seat::Taken(d) | join::Seat::Gone(d) => {
                     let gone = matches!(seat, join::Seat::Gone(_));
@@ -2953,12 +2953,12 @@ impl Pen<'_> {
                     self.round(b, 1.1, [142, 15, 23, 235], [70, 6, 10, 235]);
                     self.ring(b, 1.1, 0.18, CHALK);
                     self.text(Weight::Heavy, &format!("{}P", i + 1), mid, cy + ch * 0.42, big, SLANT, CHALK, Align::Centre);
-                    let name = menu.devices.get(*d).cloned().unwrap_or_else(|| format!("Pad {}", d + 1));
+                    let name = menu.devices.get(*d).cloned().unwrap_or_else(|| format!("Controle {}", d + 1));
                     let name = self.fit(Weight::Bold, &name, 1.2, cw - 2.0);
                     self.text(Weight::Bold, &name, mid, Pen::mid(cy + ch * 0.64, 1.2), 1.2, 0.0, CHALK, Align::Centre);
                     let y = cy + ch * 0.82;
                     if gone {
-                        self.text(Weight::Bold, "Gone: plug it back in", mid, Pen::mid(y, 1.05), 1.05, 0.0, PEACH, Align::Centre);
+                        self.text(Weight::Bold, "Sumiu: conecte de novo", mid, Pen::mid(y, 1.05), 1.05, 0.0, PEACH, Align::Centre);
                     } else {
                         if (0..i).any(open) {
                             self.arrow(cx + 1.4, y, [-1.0, 0.0], 0.9, CHALK);
@@ -2974,12 +2974,12 @@ impl Pen<'_> {
         self.title(Screen::Join.title());
         let mut hints = Vec::new();
         if seats.iter().any(|s| matches!(s, join::Seat::Gone(_))) {
-            hints.push((Btn::Square, "Let Go"));
+            hints.push((Btn::Square, "Soltar"));
         }
-        hints.push((Btn::Circle, "Leave"));
-        hints.push((Btn::Cross, "Join"));
+        hints.push((Btn::Circle, "Sair"));
+        hints.push((Btn::Cross, "Entrar"));
         if menu.join.can_start() {
-            hints.push((Btn::Start, "Pick Track"));
+            hints.push((Btn::Start, "Escolher Pista"));
         }
         self.hints(&hints);
     }
@@ -2999,7 +2999,7 @@ impl Pen<'_> {
         let loose = a.loose();
         let loose_box = |k: usize| spots.loose_box(k);
         self.round([lx - 0.5, top - 0.5, lw + 1.0, bottom - top + 1.0], 1.0, [10, 5, 2, 110], [10, 5, 2, 110]);
-        self.text(Weight::Heavy, "No seat", lx + lw / 2.0, Pen::mid(top + 0.9, 1.3), 1.3, SLANT, [255, 240, 225, 160], Align::Centre);
+        self.text(Weight::Heavy, "Sem vaga", lx + lw / 2.0, Pen::mid(top + 0.9, 1.3), 1.3, SLANT, [255, 240, 225, 160], Align::Centre);
         // Where a column's card goes: a seat's box, or the next free place in no seat's column.
         let home = |d: &Dev| match a.column(d) {
             0 => loose_box(loose.iter().position(|l| l == d).unwrap_or(0)),
@@ -3068,9 +3068,9 @@ impl Pen<'_> {
             }
             let y = b[1] + b[3] * if seat > 0 { 0.86 } else { 0.76 };
             if gone {
-                self.text(Weight::Bold, "Gone: plug it back in", mid, Pen::mid(y, 0.95), 0.95, 0.0, PEACH, Align::Centre);
+                self.text(Weight::Bold, "Sumiu: conecte de novo", mid, Pen::mid(y, 0.95), 0.95, 0.0, PEACH, Align::Centre);
             } else if glow > 0.0 {
-                self.text(Weight::Bold, "This is you", mid, Pen::mid(y, 0.95), 0.95, 0.0, PEACH, Align::Centre);
+                self.text(Weight::Bold, "Este é você", mid, Pen::mid(y, 0.95), 0.95, 0.0, PEACH, Align::Centre);
             } else {
                 if seat > 0 {
                     self.arrow(b[0] + 1.2, y, [-1.0, 0.0], 0.8, CHALK);
@@ -3082,7 +3082,7 @@ impl Pen<'_> {
             self.fade = 1.0;
         }
         self.title(Screen::Assign.title());
-        self.hints(&[(Btn::Circle, "Done"), (Btn::Square, "Take Off|Off"), (Btn::Cross, "Find / Join|Join"), (Btn::LeftRight, "Move|")]);
+        self.hints(&[(Btn::Circle, "Pronto"), (Btn::Square, "Tirar do Assento|Tirar"), (Btn::Cross, "Procurar / Entrar|Entrar"), (Btn::LeftRight, "Mover|")]);
     }
 
     /// A dashed rim round a box: short chalk dashes along its straight sides.
@@ -3113,7 +3113,7 @@ impl Pen<'_> {
         self.list(&rows, at, 19.0, 10.4, 18.0);
         if let Some(layout) = all.get(at) {
             let (x, y) = (34.0, 10.0);
-            let h = self.heading("openMX", layout_label(*layout), "How the screen splits between the riders.", x, y, 40.0, 2.6);
+            let h = self.heading("openMX", layout_label(*layout), "Como a tela divide entre os pilotos.", x, y, 40.0, 2.6);
             let (fw, fh) = (32.0, 18.0);
             let top = h + 1.2;
             self.round([x + 0.35, top + 0.4, fw, fh], 0.6, SHADOW, SHADOW);
@@ -3132,7 +3132,7 @@ impl Pen<'_> {
             }
         }
         self.title(Screen::Split.title());
-        self.hints(&[(Btn::Circle, "Back"), (Btn::Cross, "Select")]);
+        self.hints(&[(Btn::Circle, "Voltar"), (Btn::Cross, "Selecionar")]);
     }
 
     /// P327's race-track pick: the kind's tracks, nine at a time round the cursor, and the kind's
@@ -3146,7 +3146,7 @@ impl Pen<'_> {
         let first = at.saturating_sub(SHOWN / 2).min(tracks.len().saturating_sub(SHOWN));
         let rows: Vec<(String, bool)> = tracks.iter().skip(first).take(SHOWN).map(|(_, n)| (n.clone(), false)).collect();
         // P363: Square's Statistics named only where the touch pad leaves the hints their room.
-        let stats_hint = [(Btn::Circle, "Back"), (Btn::Square, "Statistics"), (Btn::LeftRight, "Supercross / National|Series"), (Btn::Cross, "Select")];
+        let stats_hint = [(Btn::Circle, "Voltar"), (Btn::Square, "Estatísticas"), (Btn::LeftRight, "Supercross / Nacional|Série"), (Btn::Cross, "Selecionar")];
         let hints: &[(Btn, &str)] = if self.pad_up() { &[stats_hint[0], stats_hint[2], stats_hint[3]] } else { &stats_hint };
         // F10a: the rows closer where the touch pad is up and the title needs their room to rise;
         // the down arrow an em under them, clear of it too.
@@ -3161,10 +3161,10 @@ impl Pen<'_> {
         let kind = race::RACE_KINDS[menu.race.kind % race::RACE_KINDS.len()];
         let (x, w) = (34.0, 40.0);
         let name = tracks.get(at).map_or("", |(_, n)| n.as_str());
-        let about = if menu.race.kind == 0 { "A stadium's track: tight turns, whoops and rhythm sections." } else { "An outdoor national: long, fast and rough." };
+        let about = if menu.race.kind == 0 { "Pista de estádio: curvas fechadas, whoops e seções de ritmo." } else { "Uma nacional ao ar livre: longa, rápida e bruta." };
         let y = self.heading(kind, name, about, x, 10.0, w, 2.6);
         let id = tracks.get(at).map_or(String::new(), |(id, _)| id.clone());
-        self.chips(&[format!("*{}* of {}", at + 1, tracks.len()), id], x, y + 1.0, w);
+        self.chips(&[format!("*{}* de {}", at + 1, tracks.len()), id], x, y + 1.0, w);
         self.title(Screen::Race.title());
         self.hints(hints);
     }
@@ -3177,8 +3177,8 @@ impl Pen<'_> {
         let record = menu.race.records.seats.first().copied().unwrap_or_default();
         let (x, w) = (12.0, 56.0);
         let name = if menu.settings.name.trim().is_empty() { "Rider" } else { menu.settings.name.as_str() };
-        let about = "Counted as you race: a race when the gate drops, a win at the flag, and the rest when you leave the results.";
-        let top = self.heading("Player 1", name, about, x, 8.0, w, 2.6) + 1.4;
+        let about = "Contado enquanto você corre: uma corrida quando o portão cai, uma vitória na bandeira, e o resto quando você sai dos resultados.";
+        let top = self.heading("Jogador 1", name, about, x, 8.0, w, 2.6) + 1.4;
         let size = 1.0;
         let h = size * 2.0;
         let cw = (w - 2.0) / 2.0;
@@ -3195,7 +3195,7 @@ impl Pen<'_> {
             }
         }
         self.title(Screen::Stats.title());
-        self.hints(&[(Btn::Circle, "Back"), (Btn::LeftRight, if menu.stats_metric { "Miles" } else { "Kilometres" })]);
+        self.hints(&[(Btn::Circle, "Voltar"), (Btn::LeftRight, if menu.stats_metric { "Milhas" } else { "Quilômetros" })]);
     }
 
     /// P369's unlock shop: the lit category's items, nine at a time round the cursor, each with its
@@ -3208,12 +3208,12 @@ impl Pen<'_> {
         let shop = &menu.race.shop;
         let record = menu.race.records.seats.first().copied().unwrap_or_default();
         let (x, w) = (34.0, 40.0);
-        let points = format!("*{}* points", record.points);
+        let points = format!("*{}* pontos", record.points);
         let Some(cat) = shop.categories.get(menu.race.shop_tab) else {
-            let y = self.heading("Unlock Shop", "Nothing for sale", "The disc's store list (appstart.res's ui\\store.dat) could not be read.", x, 10.0, w, 2.6);
+            let y = self.heading("Loja de Desbloqueios", "Nada à venda", "A lista da loja do disco (ui\\store.dat do appstart.res) não pôde ser lida.", x, 10.0, w, 2.6);
             self.chips(&[points], x, y + 1.0, w);
             self.title(Screen::Shop.title());
-            self.hints(&[(Btn::Circle, "Back")]);
+            self.hints(&[(Btn::Circle, "Voltar")]);
             return;
         };
         let at = menu.cursor(Screen::Shop).min(cat.items.len().saturating_sub(1));
@@ -3226,10 +3226,10 @@ impl Pen<'_> {
             .take(SHOWN)
             .map(|it| {
                 let owned = record.owns(it.category, it.index);
-                (if owned { format!("{} (Owned)", shop_item_name(it, cat.kind)) } else { format!("{}: {}", shop_item_name(it, cat.kind), it.price) }, owned)
+                (if owned { format!("{} (Seu)", shop_item_name(it, cat.kind)) } else { format!("{}: {}", shop_item_name(it, cat.kind), it.price) }, owned)
             })
             .collect();
-        let hints = [(Btn::Circle, "Back"), (Btn::LeftRight, "Category"), (Btn::Cross, "Buy")];
+        let hints = [(Btn::Circle, "Voltar"), (Btn::LeftRight, "Categoria"), (Btn::Cross, "Comprar")];
         let floor = self.above_the_raised_title(Screen::Shop.title(), &hints, LIST_BOTTOM + 1.0);
         self.list_to(&rows, at - first, 19.0, 10.4, 18.0, floor - 1.0);
         if first > 0 {
@@ -3241,21 +3241,21 @@ impl Pen<'_> {
         let item = cat.items.get(at);
         let name = item.map_or(String::new(), |it| shop_item_name(it, cat.kind));
         let about = match (item, menu.race.shop_said) {
-            (_, Some((results::Bought::Bought, k))) if k == at => "Bought: it is yours, and its price is off your points.",
-            (Some(it), _) if record.owns(it.category, it.index) => "Already yours.",
-            _ => "Points come from the tricks you bank in races. Cross buys the lit item when you have its price.",
+            (_, Some((results::Bought::Bought, k))) if k == at => "Comprado: é seu, e o preço saiu dos seus pontos.",
+            (Some(it), _) if record.owns(it.category, it.index) => "Já é seu.",
+            _ => "Os pontos vêm das manobras que você garante nas corridas. O Xis compra o item aceso quando você tem o preço.",
         };
         let y = self.heading(&cat.name, &name, about, x, 10.0, w, 2.6);
         let mut chips = vec![points];
         if let Some(it) = item {
-            chips.push(format!("Cost *{}*", it.price));
+            chips.push(format!("Custa *{}*", it.price));
         }
-        chips.push(format!("*{}* of {}", menu.race.shop_tab + 1, shop.categories.len()));
+        chips.push(format!("*{}* de {}", menu.race.shop_tab + 1, shop.categories.len()));
         self.chips(&chips, x, y + 1.0, w);
         self.title(Screen::Shop.title());
         self.hints(&hints);
         if menu.race.shop_said.is_some_and(|(b, _)| b == results::Bought::NotEnoughPoints) {
-            self.popup("Not Enough Points", &["OK"], 0);
+            self.popup("Pontos Insuficientes", &["OK"], 0);
         }
     }
 
@@ -3279,14 +3279,14 @@ impl Pen<'_> {
         let (x, w) = (34.0, 40.0);
         let name = race::race_track_name(&s.track).unwrap_or_else(|| s.track.clone());
         let about = match at {
-            0 => "How many laps the race runs.",
-            1 => "How many riders the start grid is laid out for. The other riders' bikes come with the AI riders; for now you line up alone in your lane.",
-            _ => "Line up on the grid. The gate drops when the countdown runs out.",
+            0 => "Quantas voltas a corrida tem.",
+            1 => "Para quantos pilotos o grid de largada é montado. As motos dos outros pilotos vêm com os pilotos da IA; por enquanto você alinha sozinho na sua raia.",
+            _ => "Alinhe no grid. O portão cai quando a contagem acaba.",
         };
-        let y = self.heading("Race", &name, about, x, 10.0, w, 2.6);
-        self.chips(&[format!("*{}* laps", s.laps), format!("*{}* riders", s.riders)], x, y + 1.0, w);
+        let y = self.heading("Corrida", &name, about, x, 10.0, w, 2.6);
+        self.chips(&[format!("*{}* voltas", s.laps), format!("*{}* pilotos", s.riders)], x, y + 1.0, w);
         self.title(Screen::RaceSetup.title());
-        self.hints(&[(Btn::Circle, "Back"), (Btn::LeftRight, "Change"), (Btn::Cross, "Select")]);
+        self.hints(&[(Btn::Circle, "Voltar"), (Btn::LeftRight, "Mudar"), (Btn::Cross, "Selecionar")]);
     }
 
     /// P327's results: a glass row a rider in finishing order — place, number, name, laps, best lap
@@ -3301,11 +3301,11 @@ impl Pen<'_> {
         }
         let (x, w) = (12.0, 56.0);
         let name = race::race_track_name(&r.track).unwrap_or_else(|| r.track.clone());
-        let y = self.heading("Results", &name, &format!("{} laps, {} riders.", r.laps, r.riders), x, 8.0, w, 2.6);
+        let y = self.heading("Resultados", &name, &format!("{} voltas, {} pilotos.", r.laps, r.riders), x, 8.0, w, 2.6);
         let size = 1.15;
         let h = size * 2.2;
         let top = y + 1.4;
-        let cols = [(0.0, "POS", Align::Left), (5.0, "NO.", Align::Left), (10.0, "RIDER", Align::Left), (34.0, "LAPS", Align::Right), (45.0, "BEST LAP", Align::Right), (55.0, "TIME", Align::Right)];
+        let cols = [(0.0, "POS", Align::Left), (5.0, "Nº", Align::Left), (10.0, "PILOTO", Align::Left), (34.0, "VOLTAS", Align::Right), (45.0, "MELHOR VOLTA", Align::Right), (55.0, "TEMPO", Align::Right)];
         for (cx, head, align) in cols {
             self.text(Weight::Bold, head, x + 0.9 + cx, top, 0.9, 0.0, DUST, align);
         }
@@ -3328,7 +3328,7 @@ impl Pen<'_> {
             y += h + 0.4;
         }
         self.title(Screen::Results.title());
-        self.hints(&[(Btn::Cross, "Main Menu")]);
+        self.hints(&[(Btn::Cross, "Menu Principal")]);
     }
 
     /// P330's race end: the tip popup, one of the results menu's pages as it wrote them, or the
@@ -3336,11 +3336,11 @@ impl Pen<'_> {
     fn race_end(&mut self, r: &Results) {
         let (x, w) = (12.0, 56.0);
         let name = race::race_track_name(&r.track).unwrap_or_else(|| r.track.clone());
-        let about = format!("{} laps, {} riders.", r.laps, r.riders);
+        let about = format!("{} voltas, {} pilotos.", r.laps, r.riders);
         match r.stage {
             race::Stage::Tips => {
                 // P333: the popup's page as the original writes it — who missed the move, and its line.
-                let y = self.heading("Race Over", &name, &race::tip_title(&r.tips, r.tip_page), x, 8.0, w, 2.6);
+                let y = self.heading("Corrida Encerrada", &name, &race::tip_title(&r.tips, r.tip_page), x, 8.0, w, 2.6);
                 let said = if r.tip_page == race::TipPage::Preload { race::PRELOAD_TIP } else { race::CLUTCH_TIP };
                 self.para(said, x, y + 1.4, w, 1.1, 1.5, CHALK);
                 self.title(Screen::Results.title());
@@ -3350,13 +3350,13 @@ impl Pen<'_> {
                 let y = self.heading(race::QUIT_TITLE, &name, &about, x, 8.0, w, 2.6);
                 self.para(race::QUIT_ASK, x, y + 1.4, w, 1.1, 1.5, CHALK);
                 self.title(Screen::Results.title());
-                self.hints(&[(Btn::Cross, "Yes"), (Btn::Circle, "No")]);
+                self.hints(&[(Btn::Cross, "Sim"), (Btn::Circle, "Não")]);
             }
             race::Stage::Fame if r.fame_try().is_some() && !r.earned.is_empty() => {
                 // P334: the entry page — the seat's new records, then its name on the keyboard.
                 let seat = r.fame_at.unwrap_or(0);
-                let y = self.heading("Hall of Fame", &name, &format!("Congratulations, Player {}!", seat + 1), x, 8.0, w, 2.6);
-                let y = self.para("You set a new record. Enter your name for the Hall of Fame.", x, y + 1.4, w, 1.1, 1.5, CHALK) + 1.0;
+                let y = self.heading("Hall da Fama", &name, &format!("Parabéns, Jogador {}!", seat + 1), x, 8.0, w, 2.6);
+                let y = self.para("Você fez um novo recorde. Digite seu nome para o Hall da Fama.", x, y + 1.4, w, 1.1, 1.5, CHALK) + 1.0;
                 let size = 1.15;
                 let h = size * 2.2;
                 let mut y = y;
@@ -3368,19 +3368,19 @@ impl Pen<'_> {
                     y += h + 0.4;
                 }
                 self.title(Screen::Results.title());
-                self.hints(&[(Btn::Cross, "Enter Name"), (Btn::Circle, "Skip")]);
+                self.hints(&[(Btn::Cross, "Digitar Nome"), (Btn::Circle, "Pular")]);
             }
             race::Stage::Fame => {
-                let y = self.heading("Hall of Fame", &name, "A new record!", x, 8.0, w, 2.6);
-                let seats: Vec<String> = [(r.fame.seat0, 1), (r.fame.seat1, 2)].iter().filter(|(m, _)| *m).map(|(_, n)| format!("Player {n}")).collect();
-                let said = format!("{} set a time that earns a place in the Hall of Fame.", seats.join(" and "));
+                let y = self.heading("Hall da Fama", &name, "Um novo recorde!", x, 8.0, w, 2.6);
+                let seats: Vec<String> = [(r.fame.seat0, 1), (r.fame.seat1, 2)].iter().filter(|(m, _)| *m).map(|(_, n)| format!("Jogador {n}")).collect();
+                let said = format!("{} fez um tempo que merece um lugar no Hall da Fama.", seats.join(" e "));
                 self.para(&said, x, y + 1.4, w, 1.1, 1.5, CHALK);
                 self.title(Screen::Results.title());
                 self.hints(&[(Btn::Cross, way_out(r))]);
             }
             race::Stage::Table => {
                 // P334: the tables the names went in, the new entries picked out.
-                let mut y = self.heading("Hall of Fame", &name, &about, x, 8.0, w, 2.6) + 1.4;
+                let mut y = self.heading("Hall da Fama", &name, &about, x, 8.0, w, 2.6) + 1.4;
                 let size = 1.0;
                 let h = size * 2.0;
                 for t in &r.fame_tables {
@@ -3427,12 +3427,12 @@ impl Pen<'_> {
                 }
                 self.title(Screen::Results.title());
                 // P333: the results menu's own button bar.
-                let mut hints = vec![(Btn::LeftRight, "Page")];
+                let mut hints = vec![(Btn::LeftRight, "Página")];
                 for b in r.buttons() {
                     hints.push(match b {
-                        race::After::Quit => (Btn::Triangle, "Quit"),
-                        race::After::Restart => (Btn::Cross, "Restart"),
-                        race::After::Next => (Btn::Cross, "Next"),
+                        race::After::Quit => (Btn::Triangle, "Sair"),
+                        race::After::Restart => (Btn::Cross, "Reiniciar"),
+                        race::After::Next => (Btn::Cross, "Próxima"),
                     });
                 }
                 self.hints(&hints);
@@ -3490,7 +3490,7 @@ impl Pen<'_> {
             }
         }
         self.title(menu.typing_for.title());
-        self.hints(&[(Btn::Square, "Delete"), (Btn::Circle, "Cancel"), (Btn::Cross, "Type")]);
+        self.hints(&[(Btn::Square, "Apagar"), (Btn::Circle, "Cancelar"), (Btn::Cross, "Digitar")]);
     }
 
     fn games(&mut self, menu: &Menu) {
@@ -3507,32 +3507,32 @@ impl Pen<'_> {
                 r.kind = Kind::Action;
                 r.label = l.name.clone();
                 r.value = format!("{track}  {}/{}", l.taken, l.seats);
-                r.off = (!l.same_build()).then(|| "Another version of the game: it can't join this one".to_string());
+                r.off = (!l.same_build()).then(|| "Outra versão do jogo: não pode entrar nesta".to_string());
                 r
             })
             .collect();
         let mut refresh = Row::heading_row();
         refresh.kind = Kind::Action;
-        refresh.label = "Refresh".into();
+        refresh.label = "Atualizar".into();
         rows.push(refresh);
         self.rows(&rows, &[], at, 3.8, 36.4, 8.2, None);
         let (x, w) = (45.0, 31.0);
         if let Some(l) = menu.lobby.found.get(at) {
             let track = TRACKS.iter().find(|t| t.0 == l.track).map_or(l.track.as_str(), |t| t.1);
-            let mut about = format!("{track}, {} of {} seats taken.", l.taken, l.seats);
+            let mut about = format!("{track}, {} de {} vagas ocupadas.", l.taken, l.seats);
             if l.riding {
-                about += " Riding now: you drop in.";
+                about += " Pilotando agora: você entra direto.";
             }
-            let y = self.heading("Open ride", &l.name, &about, x, 7.6, w, 2.3);
+            let y = self.heading("Pilotagem aberta", &l.name, &about, x, 7.6, w, 2.3);
             if !l.same_build() {
-                self.note("Another version of the game: it can't join this one", x, y + 0.9, w);
+                self.note("Outra versão do jogo: não pode entrar nesta", x, y + 0.9, w);
             }
         } else {
-            let p = if menu.lobby.found.is_empty() { "No games listed yet: Refresh to look again." } else { "Look again for open rides." };
-            self.heading("Find Games", "Refresh", p, x, 7.6, w, 2.3);
+            let p = if menu.lobby.found.is_empty() { "Nenhum jogo listado ainda: Atualizar para procurar de novo." } else { "Procurar de novo pilotagens abertas." };
+            self.heading("Buscar Salas", "Atualizar", p, x, 7.6, w, 2.3);
         }
         self.title(Screen::Games.title());
-        self.hints(&[(Btn::Circle, "Back"), (Btn::Cross, "Join")]);
+        self.hints(&[(Btn::Circle, "Voltar"), (Btn::Cross, "Entrar")]);
     }
 
     fn lobby(&mut self, menu: &Menu) {
@@ -3546,13 +3546,13 @@ impl Pen<'_> {
         self.round([x - 1.2, 7.0, w + 1.2, 31.0], 1.0, [0, 0, 0, 120], [0, 0, 0, 120]);
         match (&l.room, l.code.as_str()) {
             (None, _) => {
-                self.heading("Lobby", "Not in a lobby yet", "", x, 8.0, w - 1.0, 2.3);
+                self.heading("Sala", "Ainda não está numa sala", "", x, 8.0, w - 1.0, 2.3);
             }
             (Some(_), "") => {
-                self.heading("Room code", "Waiting…", "", x, 8.0, w - 1.0, 2.3);
+                self.heading("Código da sala", "Esperando…", "", x, 8.0, w - 1.0, 2.3);
             }
             (Some(_), code) => {
-                self.text(Weight::Bold, "ROOM CODE", x, 8.0 + CAP, 1.0, 0.0, EYEBROW, Align::Left);
+                self.text(Weight::Bold, "CÓDIGO DA SALA", x, 8.0 + CAP, 1.0, 0.0, EYEBROW, Align::Left);
                 let size = 3.4;
                 let spaced: String = code.chars().map(|c| c.to_string()).collect::<Vec<_>>().join(" ");
                 self.text(Weight::Heavy, &spaced, x, 9.6 + CAP * size, size, 0.14, CHALK, Align::Left);
@@ -3581,14 +3581,14 @@ impl Pen<'_> {
         }
         self.title(Screen::Lobby.title());
         let ok = match l.items().get(at) {
-            Some(Item::Start) => "Start",
-            Some(Item::Ready) => "Ready",
-            Some(Item::Leave) => "Leave",
+            Some(Item::Start) => "Começar",
+            Some(Item::Ready) => "Estou Pronto",
+            Some(Item::Leave) => "Sair",
             Some(Item::Chat) => "Chat",
-            Some(Item::Modifiers) => "Open",
-            _ => "Change",
+            Some(Item::Modifiers) => "Abrir",
+            _ => "Mudar",
         };
-        self.hints(&[(Btn::Circle, "Leave"), (Btn::Cross, ok)]);
+        self.hints(&[(Btn::Circle, "Sair"), (Btn::Cross, ok)]);
     }
 
     /// The splash: the last track's still dimmed over the whole frame, the logo, what to press or
@@ -3606,36 +3606,36 @@ impl Pen<'_> {
         let pb = self.b([x, 9.0, w, h]);
         self.parts.push(Part::Logo(pb));
         if menu.claimed.is_some() || menu.p1.is_some() {
-            let who = format!("Player 1  {}", menu.p1_name);
+            let who = format!("Jogador 1  {}", menu.p1_name);
             self.shadowed(Weight::Heavy, &who, 40.0, 27.0, 3.0, SLANT, PEACH, Align::Centre, [0.08, 0.1], [0, 0, 0, 102]);
         } else {
             let breath = (menu.tick as f32 * 2.6 / 60.0).cos().abs();
             self.fade = 0.6 + 0.4 * breath;
             let size = 3.0;
             let d = 3.0;
-            let (press, or) = (self.wide(Weight::Heavy, "Press", size), self.wide(Weight::Heavy, "or", size));
+            let (press, or) = (self.wide(Weight::Heavy, "Aperte", size), self.wide(Weight::Heavy, "ou", size));
             let sw = self.button_wide(Btn::Start, d);
             let cw = self.button_wide(Btn::Cross, d);
             let total = press + 1.0 + sw + 1.0 + or + 1.0 + cw;
             let mut x = 40.0 - total / 2.0;
             let mid = 26.0;
             let base = Pen::mid(mid, size);
-            self.text(Weight::Heavy, "Press", x, base, size, SLANT, CHALK, Align::Left);
+            self.text(Weight::Heavy, "Aperte", x, base, size, SLANT, CHALK, Align::Left);
             x += press + 1.0;
             self.button(Btn::Start, x + sw / 2.0, mid, d);
             x += sw + 1.0;
-            self.text(Weight::Heavy, "or", x, base, size, SLANT, CHALK, Align::Left);
+            self.text(Weight::Heavy, "ou", x, base, size, SLANT, CHALK, Align::Left);
             x += or + 1.0;
             self.button(Btn::Cross, x + cw / 2.0, mid, d);
             self.fade = 1.0;
-            self.text(Weight::Bold, "Enter or Space on the keyboard", 40.0, 31.0, 1.35, 0.0, BONE, Align::Centre);
-            self.text(Weight::Bold, "Whoever presses it rides as Player 1", 40.0, 33.2, 1.35, 0.0, BONE, Align::Centre);
+            self.text(Weight::Bold, "Enter ou Espaço no teclado", 40.0, 31.0, 1.35, 0.0, BONE, Align::Centre);
+            self.text(Weight::Bold, "Quem apertar joga como Jogador 1", 40.0, 33.2, 1.35, 0.0, BONE, Align::Centre);
             if !menu.heard.is_empty() {
-                let line = self.fit(Weight::Bold, &format!("Controllers: {}", names_line(&menu.heard)), 1.2, 70.0);
+                let line = self.fit(Weight::Bold, &format!("Controles: {}", names_line(&menu.heard)), 1.2, 70.0);
                 self.text(Weight::Bold, &line, 40.0, 36.4, 1.2, 0.0, BONE, Align::Centre);
             }
             if !menu.skipped.is_empty() {
-                let line = self.fit(Weight::Bold, &format!("Not read: {}", names_line(&menu.skipped)), 1.2, 70.0);
+                let line = self.fit(Weight::Bold, &format!("Não lidos: {}", names_line(&menu.skipped)), 1.2, 70.0);
                 self.text(Weight::Bold, &line, 40.0, 38.4, 1.2, 0.0, DUST, Align::Centre);
             }
         }
@@ -3643,14 +3643,14 @@ impl Pen<'_> {
         if menu.p1.is_none() {
             let mut hints = Vec::new();
             if HAS_QUIT {
-                hints.push((Btn::Circle, if cfg!(target_arch = "wasm32") { "Launcher" } else { "Quit" }));
+                hints.push((Btn::Circle, if cfg!(target_arch = "wasm32") { "Launcher" } else { "Sair" }));
             }
             // F14: Square for the New version card's button
             if let Some(n) = &menu.newer {
                 self.new_version(n);
                 hints.push((Btn::Square, update_button()));
             }
-            hints.push((Btn::Cross, "Start"));
+            hints.push((Btn::Cross, "Começar"));
             // P278: with no band under it, the tab sits on the frame's bottom edge, not over the
             // scene at the band's height.
             let foot = self.bottom();
@@ -3683,7 +3683,7 @@ impl Pen<'_> {
         self.round([x + 0.35, y + 0.4, w, h], 1.0, SHADOW, SHADOW);
         self.round([x, y, w, h], 1.0, [0x2a, 0x14, 0x08, 240], [0x12, 0x09, 0x04, 240]);
         self.ring([x, y, w, h], 1.0, 0.1, [255, 255, 255, 60]);
-        self.text(Weight::Bold, "NEW VERSION", cx, y + 1.0 + CAP, 1.0, 0.0, EYEBROW, Align::Centre);
+        self.text(Weight::Bold, "NOVA VERSÃO", cx, y + 1.0 + CAP, 1.0, 0.0, EYEBROW, Align::Centre);
         let (name, says) = update_card(n);
         let name = self.fit(Weight::Heavy, &name, 1.8, w - 2.0);
         self.shadowed(Weight::Heavy, &name, cx, y + 2.6 + CAP * 1.8, 1.8, SLANT, PEACH, Align::Centre, [0.07, 0.09], [0, 0, 0, 89]);
@@ -3700,7 +3700,7 @@ impl Pen<'_> {
                 let mid = pb[1] + pb[3] / 2.0;
                 self.button(Btn::Square, pb[0] + PILL_PAD + bw / 2.0, mid, d);
                 self.text(Weight::Heavy, word, pb[0] + PILL_PAD + bw + 0.6, Pen::mid(mid, size), size, SLANT, CHALK, Align::Left);
-                self.text(Weight::Bold, "Settings and mods stay", cx, y + 8.4 + CAP * 0.8, 0.8, 0.0, DUST, Align::Centre);
+                self.text(Weight::Bold, "As configurações e os mods ficam", cx, y + 8.4 + CAP * 0.8, 0.8, 0.0, DUST, Align::Centre);
             }
         }
     }
@@ -3782,7 +3782,7 @@ impl Pen<'_> {
                 self.fill([bar[0], bar[1], bar[2] * s.share.clamp(0.0, 1.0), bar[3]], PEACH);
             }
         } else if menu.reload_button() {
-            let (size, word) = (1.1, "Reload Mods");
+            let (size, word) = (1.1, "Recarregar Mods");
             let d = 1.15 * size;
             let bw = self.button_wide(Btn::Select, d);
             let w = 1.0 + bw + 0.5 + self.wide(Weight::Heavy, word, size) + 1.0;
@@ -3793,8 +3793,8 @@ impl Pen<'_> {
         }
         if let Some((ask, rows, row)) = menu.reload_asking() {
             self.popup(ask, &rows, row);
-            let back = if rows == PLAY_ROWS { "Back" } else { "Later" };
-            self.hints(&[(Btn::Circle, back), (Btn::Cross, "Select")]);
+            let back = if rows == PLAY_ROWS { "Voltar" } else { "Depois" };
+            self.hints(&[(Btn::Circle, back), (Btn::Cross, "Selecionar")]);
         }
     }
 }

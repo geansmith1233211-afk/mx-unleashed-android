@@ -1296,7 +1296,7 @@ fn flying_the_plane_shows_the_planes_bar() {
     now += step;
     let b = bar(&seats, 0, &h);
     assert!(show(&b, now), "a Left press onto the spawn shows no bar");
-    assert_eq!(label(&b), "spawn");
+    assert_eq!(label(&b), "início");
     seat_pass(&mut seats, 0, Report::from_buttons(GAS));
     let (did, h) = seat_pass(&mut seats, 0, Report::from_buttons(GAS | Control::Left.mask()));
     assert_eq!(did, Some(Did::Stepped(Pick::Slot(SLOTS - 1))));
@@ -1335,7 +1335,7 @@ fn flying_the_plane_shows_the_planes_bar() {
     let b = bar(&seats, 0, &hands);
     assert_eq!((b.pick, b.filled.clone()), (Pick::Slot(0), vec![false; SLOTS]), "the bike shows the plane's set");
     assert!(show(&b, now), "the switch's new set put no bar up");
-    assert_eq!(label(&b), "marker 1 empty");
+    assert_eq!(label(&b), "marcador 1 vazio");
     assert!(overlay::marker_blips(&seats[0].0.markers, b.pick).is_empty());
     let mut seen = vec![];
     let mut placed = None;
@@ -1370,11 +1370,11 @@ fn a_split_shows_each_players_own_machines_bar() {
     }
     let (did, _, b) = both(&mut seats, GAS | Control::Left.mask());
     assert_eq!(did, Some(Did::Stepped(Pick::Spawn)));
-    assert_eq!(label(&b), "spawn");
+    assert_eq!(label(&b), "início");
     both(&mut seats, GAS);
     let (did, _, b) = both(&mut seats, GAS | Control::Left.mask());
     assert_eq!(did, Some(Did::Stepped(Pick::Player(0))));
-    assert_eq!(label(&b), "to P1");
+    assert_eq!(label(&b), "para P1");
     assert_eq!(markers::Markers::others(1, 2, &[true, true]), vec![0]);
     both(&mut seats, GAS);
     let (did, _, b) = both(&mut seats, GAS | Control::Left.mask());
@@ -2012,13 +2012,13 @@ fn the_bar_shows_the_spawn_and_the_clear() {
     let read = |sim: &Sim| MarkerBar::read(&sim.markers, 0, &[true], sim.input.pad(0), sim.table(), true).homed(sim.home.has(sim.markers.on, 0));
     let b = read(&sim);
     assert!(b.home);
-    assert_eq!((b.pick, b.label(&[])), (Pick::Slot(0), "marker 1 empty".to_string()));
+    assert_eq!((b.pick, b.label(&[])), (Pick::Slot(0), "marcador 1 vazio".to_string()));
     hold_to(&mut sim, Control::Down, GAS, 100);
     assert_eq!(read(&sim).holding, 100, "a slot's Down fills over 200 ms");
     tick(&mut sim, GAS);
     onto_spawn(&mut sim);
     let b = read(&sim);
-    assert_eq!((b.pick, b.label(&[])), (Pick::Spawn, "spawn".to_string()));
+    assert_eq!((b.pick, b.label(&[])), (Pick::Spawn, "início".to_string()));
     hold_to(&mut sim, Control::Up, 0, 100);
     assert_eq!(read(&sim).holding, 100, "the spawn's Up fills over 200 ms");
     tick(&mut sim, 0);
@@ -2048,26 +2048,26 @@ fn the_bar_shows_the_spawn_and_the_clear() {
             done = Some(b);
             break;
         }
-        assert_eq!(b.label(&[]), "spawn", "the bar said Cleared before the clear");
+        assert_eq!(b.label(&[]), "início", "the bar said Cleared before the clear");
     }
     for &(held, fill) in &fills {
         assert_eq!(fill, held.min(500) * HOLD_MS / 500, "{held} ms held on the spawn");
         assert!(held >= 500 || fill < HOLD_MS, "the bar was full at {held} ms");
     }
     let b = done.expect("no clear in a second");
-    assert_eq!((b.holding, b.label(&[])), (HOLD_MS, "cleared".to_string()));
+    assert_eq!((b.holding, b.label(&[])), (HOLD_MS, "limpos".to_string()));
     let (_, shown, b) = frame(&mut sim, GAS, &mut banner);
-    assert!(shown && b.label(&[]) == "cleared", "the bar does not say Cleared after");
+    assert!(shown && b.label(&[]) == "limpos", "the bar does not say Cleared after");
     let (_, _, b) = frame(&mut sim, GAS | Control::Right.mask(), &mut banner);
-    assert_eq!(b.label(&[]), "marker 1 empty", "Cleared stayed past the spawn");
+    assert_eq!(b.label(&[]), "marcador 1 vazio", "Cleared stayed past the spawn");
 }
 
-/// The bar's label with 63 slots set (P139): the + reads "marker 64 new". (The software bar that
+/// The bar's label with 63 slots set (P139): the + reads "marcador 64 novo". (The software bar that
 /// drew it scrolled went with the debug HUD in P170; the ride HUD's marker menu draws it now.)
 #[test]
 fn the_plus_reads_the_slot_it_adds_among_sixty_three() {
     let filled = vec![true; game_sim::markers::MAX_SLOTS - 1];
-    assert_eq!(hud::marker_label(Pick::More, &filled, &[]), "marker 64 new");
+    assert_eq!(hud::marker_label(Pick::More, &filled, &[]), "marcador 64 novo");
 }
 
 // ---------------------------------------------------------------------------------------------------

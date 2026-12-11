@@ -894,11 +894,11 @@ pub fn bay_plane(bay: &Bay) -> Plane {
 /// and the rest (`appstart.res`'s `loc\l_ui_eng.bin`).
 pub fn offer_text(machine: Machine) -> &'static str {
     match machine {
-        Machine::Biplane => "Would you like to switch to the Biplane?",
-        Machine::Helicopter => "Would you like to switch to the Helicopter?",
-        Machine::Buggy => "Would you like to switch to the Dune Buggy?",
-        Machine::Monster => "Would you like to switch to the Monster Truck?",
-        Machine::Baja => "Would you like to switch to the Trophy Truck?",
+        Machine::Biplane => "Quer trocar para o Biplano?",
+        Machine::Helicopter => "Quer trocar para o Helicoptero?",
+        Machine::Buggy => "Quer trocar para o Buggy das Dunas?",
+        Machine::Monster => "Quer trocar para o Monster Truck?",
+        Machine::Baja => "Quer trocar para o Trophy Truck?",
     }
 }
 
@@ -4662,7 +4662,7 @@ pub fn atv_label(phy: &str) -> String {
         last = Some(c);
     }
     if sport {
-        out.push_str(" Sport");
+        out.push_str(" Esporte");
     }
     out
 }
@@ -4994,7 +4994,7 @@ pub fn mxvatv_car_label(machine: game_sim::car::MxvatvMachine) -> &'static str {
         M::Buggy => "Buggy",
         M::MonsterTruck => "Monster Truck",
         M::Baja => "Baja",
-        M::GolfCart => "Golf Cart",
+        M::GolfCart => "Carrinho de Golfe",
         M::Sandrail => "Sandrail",
     }
 }

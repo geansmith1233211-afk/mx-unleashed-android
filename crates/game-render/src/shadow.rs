@@ -46,9 +46,9 @@ impl Shadows {
     /// Its row's name for it.
     pub fn label(self) -> &'static str {
         match self {
-            Shadows::Off => "Off",
-            Shadows::On => "On",
-            Shadows::All => "All",
+            Shadows::Off => "Desligado",
+            Shadows::On => "Ligado",
+            Shadows::All => "Todos",
         }
     }
 
@@ -96,8 +96,8 @@ impl ShadowQuality {
     pub fn label(self) -> &'static str {
         match self {
             ShadowQuality::Original => "Original",
-            ShadowQuality::Low => "Low",
-            ShadowQuality::High => "High",
+            ShadowQuality::Low => "Baixa",
+            ShadowQuality::High => "Alta",
         }
     }
 

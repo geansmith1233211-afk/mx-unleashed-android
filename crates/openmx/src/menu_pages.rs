@@ -12,45 +12,45 @@ pub mod physics;
 /// Display is the screen's HUD and its aspect ratio (P176); Graphics (P128) the world's draw, the picture and its rate, under
 /// headings, with the Original Game page's graphics sub-switches (P126). The Original Game page is
 /// the Ride tab's, a row there opening it (P179), and no tab of its own.
-pub const SETTINGS_TABS: [&str; 6] = ["Ride", "Display", "Graphics", "Audio", "Controls", "Camera"];
+pub const SETTINGS_TABS: [&str; 6] = ["Pilotagem", "Tela", "Gráficos", "Áudio", "Controles", "Câmera"];
 pub const TAB_RIDE: usize = 0;
 /// The Tricks row's help (MD16): what MX vs. ATV's tricks add, and what is the port's own.
-const TRICKS_HELP: &str = "Original is MX Unleashed's tricks. Trick Packs adds the packs switched on below, from the mods folder: \
-     extra stunts on Cross and Square (the bike layout's free buttons), alone, together and with Circle, Triangle and R1, \
-     and with R1 held a sideways flick off a lip \
-     for a 360 and a forward one for a front flip. The front flip is the port's own, in neither game, and shows the \
-     backflip's pose. Online rides are always Original.";
+const TRICKS_HELP: &str = "Original são as manobras do MX Unleashed. Pacotes de Manobras adiciona os pacotes ligados abaixo, da pasta de mods: \
+     manobras extras no Xis e no Quadrado (os botões livres do esquema da moto), sozinhos, juntos e com Círculo, Triângulo e R1, \
+     e, segurando o R1, um toque para o lado ao sair da rampa \
+     para um 360 e um para frente para um mortal para frente. O mortal para frente é próprio desta versão, não está em nenhum dos jogos, e mostra a pose do \
+     mortal para trás. Online é sempre Original.";
 /// The Garage's Handling row's help (MD40, P315d).
-const HANDLING_HELP: &str = "How this player's bike handles. Original is MX Unleashed's bikes. MX vs. ATV rides that game's own bike files \
-     from a trick pack in the mods folder, and its backflip, which only arms with R1 held as you pull back on the lip. Untamed rides the same \
-     files with the steps MX vs. ATV Untamed reworked, as far as they are ported. A lobby you host rides 1P's \
-     (Untamed's as MX vs. ATV's), and only players with the same trick pack can join its ride.";
+const HANDLING_HELP: &str = "Como a moto deste jogador se comporta. Original são as motos do MX Unleashed. MX vs. ATV usa os arquivos de moto daquele jogo, \
+     de um pacote de manobras na pasta de mods, e o mortal para trás dele, que só arma segurando o R1 ao puxar para trás na rampa. Untamed usa os mesmos \
+     arquivos com as etapas que o MX vs. ATV Untamed refez, até onde foram portadas. Num lobby que você hospeda, vale a do 1P \
+     (a do Untamed como a do MX vs. ATV), e só jogadores com o mesmo pacote de manobras podem entrar.";
 /// The Brake Gyro row's help (P226).
-const BRAKE_GYRO_HELP: &str = "MX vs. ATV's option: a brake held in the air spins the bike nose-up. On is that game's default. \
-     Online and in a lobby the bikes keep the default.";
+const BRAKE_GYRO_HELP: &str = "Opção do MX vs. ATV: segurar o freio no ar gira a moto com a frente para cima. Ligado é o padrão daquele jogo. \
+     Online e no lobby as motos mantêm o padrão.";
 /// The Gas Gyro row's help (P226).
-const GAS_GYRO_HELP: &str = "MX vs. ATV's option: the throttle held in the air spins the bike nose-down, when Brake Gyro is not \
-     already pitching it. Off is that game's default. Online and in a lobby the bikes keep the default.";
+const GAS_GYRO_HELP: &str = "Opção do MX vs. ATV: segurar o acelerador no ar gira a moto com a frente para baixo, quando o Giro no Freio não está \
+     girando ela. Desligado é o padrão daquele jogo. Online e no lobby as motos mantêm o padrão.";
 /// The Air Wrecks row's help (P138). The nose-down landing is S325's: off, a bike nosed past straight
 /// down reads its pitch folded back under the ground's limit, so it touches down on its front wheel
 /// and rides on where the original throws the rider in the air.
-const AIR_WRECKS_HELP: &str = "Whether the bike's angle in the air throws the rider off: upside down, nosed over or rolled too far. \
-     Off, you ride every jump out and only the landing is judged: come down upside down, or nosed past straight down, and the \
-     rider is thrown off as it touches, where the original game throws them off before. On is the original game.";
+const AIR_WRECKS_HELP: &str = "Se o ângulo da moto no ar derruba o piloto: de cabeça para baixo, com a frente demais para baixo ou rolada demais. \
+     Desligado, você completa todo salto e só o pouso é julgado: desça de cabeça para baixo, ou com a frente além da vertical, e o \
+     piloto cai ao tocar o chão, onde o jogo original derruba antes. Ligado é o jogo original.";
 /// The Backwards Landings Bail row's help (S161).
-const BACKWARDS_BAIL_HELP: &str = "Whether a landing with the bike facing back against the way it is going throws the rider off. \
-     The original game judges a crossed-up landing by an angle that reads one past about 135 degrees as nearly straight, so the bike \
-     rides it out and swings round. Off is the original game.";
+const BACKWARDS_BAIL_HELP: &str = "Se pousar com a moto virada contra o sentido do movimento derruba o piloto. \
+     O jogo original julga o pouso atravessado por um ângulo que lê um pouco além de 135 graus como quase reto, então a moto \
+     segue e gira de volta. Desligado é o jogo original.";
 /// The Props Put Back row's help (S475).
-const PROPS_PUT_BACK_HELP: &str = "Whether knocked props go back on their spots when you poof or cross the start line in a race. \
-     The original game leaves them where they lie until each comes back on its own. Off is the original game. Not online.";
+const PROPS_PUT_BACK_HELP: &str = "Se os objetos derrubados voltam ao lugar quando você respawna ou cruza a linha de largada numa corrida. \
+     O jogo original deixa eles onde caíram até cada um voltar sozinho. Desligado é o jogo original. Não vale online.";
 pub const TAB_DISPLAY: usize = 1;
 pub const TAB_GRAPHICS: usize = 2;
 pub const TAB_AUDIO: usize = 3;
 pub const TAB_CONTROLS: usize = 4;
 pub const TAB_CAMERA: usize = 5;
 /// The Garage's tabs, each starting with the same Player row.
-pub const GARAGE_TABS: [&str; 3] = ["Rider", "Machines", "Gear"];
+pub const GARAGE_TABS: [&str; 3] = ["Piloto", "Máquinas", "Equipamento"];
 /// The Garage's machine picker (P315c): the bike's class, model and paint and every flier kind on
 /// one tab, MX Unleashed's beside each installed machine pack's. Its stage shows the bike, or the
 /// flier whose row is under the cursor (P315a).
@@ -63,43 +63,43 @@ pub const PLAYERS: usize = 4;
 
 /// The six sliders in the concept's order, by their index in [`Mix::levels`].
 const LEVELS: [(usize, &str, &str); 6] = [
-    (0, "Music", "The disc's soundtrack."),
-    (2, "Sound FX", "Landings, crashes, the world."),
-    (4, "Engine", "Your bike and everyone else's."),
-    (3, "Crowd", "The stands at the tracks that have them."),
-    (5, "Menu FX", "Clicks and swooshes in these menus."),
-    (1, "User Soundtracks", "Songs from the music folder beside the disc, and from mods' music packs."),
+    (0, "Música", "A trilha sonora do disco."),
+    (2, "Efeitos sonoros", "Pousos, batidas, o mundo."),
+    (4, "Motor", "Sua moto e a de todo mundo."),
+    (3, "Torcida", "As arquibancadas das pistas que têm."),
+    (5, "Efeitos do menu", "Cliques e sons nestes menus."),
+    (1, "Trilhas do usuário", "Músicas da pasta de músicas ao lado do disco e dos pacotes de música dos mods."),
 ];
 
 /// The camera sliders' names and what they do, in [`CameraView::get`]'s order.
 const CAMERAS: [(&str, &str); 5] = [
-    ("Field of View", "How wide the view is: the original's angle, opened or narrowed by this many degrees."),
-    ("Bike Distance", "How far behind the bike the follow camera sits."),
-    ("Bike Height", "How high above the bike it sits."),
-    ("Biplane Distance", "How far behind the biplane."),
-    ("Biplane Height", "How high above the biplane."),
+    ("Campo de visão", "A largura da visão: o ângulo original, aberto ou fechado por estes graus."),
+    ("Distância da moto", "Quão atrás da moto fica a câmera que acompanha."),
+    ("Altura da moto", "Quão acima da moto ela fica."),
+    ("Distância do biplano", "Quão atrás do biplano."),
+    ("Altura do biplano", "Quão acima do biplano."),
 ];
 
 /// One preset's sliders (P163), in [`cameras::Look::get`]'s order.
 const PRESET_CAMERAS: [(&str, &str); cameras::SLIDERS] = [
-    ("Field of View", "How wide this preset's view is: the original's angle, opened or narrowed by this many degrees."),
-    ("Distance", "How far behind its machine this preset sits."),
-    ("Height", "How high above its machine this preset sits."),
-    ("Angle", "How steeply this preset looks down at its machine: the eye swung up or down by this many degrees, as far away."),
-    ("Look Lag", "How slowly this preset's aim follows its machine: lower keeps it dead on, higher lets it drift behind."),
-    ("Follow Lag", "How slowly this preset's eye follows its machine: lower keeps it tight, higher lets it swing wide and catch up."),
+    ("Campo de visão", "A largura da visão desta predefinição: o ângulo original, aberto ou fechado por estes graus."),
+    ("Distância", "Quão atrás da máquina esta predefinição fica."),
+    ("Altura", "Quão acima da máquina esta predefinição fica."),
+    ("Ângulo", "O quanto esta predefinição olha de cima para a máquina: o olho sobe ou desce estes graus, mantendo a distância."),
+    ("Atraso da mira", "O quão devagar a mira desta predefinição acompanha a máquina: menor mantém cravada, maior deixa atrasar."),
+    ("Atraso de acompanhamento", "O quão devagar o olho desta predefinição acompanha a máquina: menor mantém colado, maior deixa abrir e alcançar depois."),
 ];
 
 /// The first-person camera's sliders (P389), in [`FpTrim::get`]'s order.
 const FIRST_PERSON: [(&str, &str); FP_SLIDERS] = [
-    ("Head Bob", "How much of the rider's head sway the first-person eye keeps: all of it as the original, none holds it still on the bike."),
-    ("Eye Up", "The first-person eye moved up or down, in feet along the bike."),
-    ("Eye Forward", "The first-person eye moved forward or back, in feet along the bike."),
-    ("First Person FOV", "How wide the first-person view is: the original's angle, opened or narrowed by this many degrees."),
+    ("Balanço da cabeça", "Quanto do balanço da cabeça do piloto o olho em primeira pessoa mantém: tudo, como o original; nada mantém parado na moto."),
+    ("Olho para cima", "O olho em primeira pessoa movido para cima ou para baixo, em pés ao longo da moto."),
+    ("Olho para frente", "O olho em primeira pessoa movido para frente ou para trás, em pés ao longo da moto."),
+    ("Campo de visão em 1ª pessoa", "A largura da visão em primeira pessoa: o ângulo original, aberto ou fechado por estes graus."),
 ];
 
 /// What Music Plays offers, as `settings.txt`'s words; One Song is a song's id there.
-const PLAYS: [&str; 4] = ["Shuffle", "In Order", "One Song", "Off"];
+const PLAYS: [&str; 4] = ["Aleatório", "Em ordem", "Uma música", "Desligado"];
 const PLAYS_ONE: usize = 2;
 
 /// The game a song's id is from (P317), as [`super::MusicGame`]'s key and whether it is a pack's:
@@ -323,7 +323,7 @@ impl Row {
     }
 
     fn on_off(key: Key, label: &str, on: bool, about: &str) -> Row {
-        Row::choice(key, label, &["On", "Off"], usize::from(!on), about)
+        Row::choice(key, label, &["Ligado", "Desligado"], usize::from(!on), about)
     }
 
     fn slider(key: Key, label: &str, value: String, meter: f32, about: &str) -> Row {
@@ -383,64 +383,64 @@ pub const LIST: usize = 3;
 /// own has none.
 fn hint(key: Key, choice: &str) -> &'static str {
     match (key, choice) {
-        (Key::DeadZone, "Off") => "the original's 0.30",
-        (Key::DeadZone, "0.00") => "none: every byte off centre counts",
-        (Key::DeadZone, _) => "experimental: a smaller zone",
-        (Key::Updates, "Ask") => "Square updates",
-        (Key::Updates, "Always") => "updates by itself",
-        (Key::Updates, "Never") => "never asks GitHub",
-        (Key::AspectRatio, "Auto") => "fills the window",
-        (Key::AspectRatio, "4:3") => "the original's television",
-        (Key::AspectRatio, "16:9") => "widescreen",
-        (Key::AspectRatio, "16:10") => "a laptop's shape",
-        (Key::AspectRatio, "21:9") => "ultrawide",
-        (Key::AspectRatio, "Stretch") => "fills, as Auto",
-        (Key::ButtonIcons, "Auto") => "each controller's own",
-        (Key::ButtonIcons, "PlayStation") => "Cross, Circle, Square, Triangle",
+        (Key::DeadZone, "Desligado") => "o 0,30 original",
+        (Key::DeadZone, "0.00") => "nenhuma: qualquer movimento conta",
+        (Key::DeadZone, _) => "experimental: zona menor",
+        (Key::Updates, "Perguntar") => "Quadrado atualiza",
+        (Key::Updates, "Sempre") => "atualiza sozinho",
+        (Key::Updates, "Nunca") => "nunca consulta o GitHub",
+        (Key::AspectRatio, "Automático") => "preenche a janela",
+        (Key::AspectRatio, "4:3") => "a TV do original",
+        (Key::AspectRatio, "16:9") => "tela larga",
+        (Key::AspectRatio, "16:10") => "formato de notebook",
+        (Key::AspectRatio, "21:9") => "ultralarga",
+        (Key::AspectRatio, "Esticar") => "preenche, como o Automático",
+        (Key::ButtonIcons, "Automático") => "o de cada controle",
+        (Key::ButtonIcons, "PlayStation") => "Xis, Círculo, Quadrado, Triângulo",
         (Key::ButtonIcons, "Xbox") => "A, B, X, Y",
-        (Key::ButtonIcons, "Switch") => "Nintendo's B, A, Y, X",
-        (Key::ButtonIcons, "Generic") => "where each button sits",
-        (Key::VideoPreset, "Auto") => "picks and tunes itself",
-        (Key::VideoPreset, "High") => "every shadow, far fog",
-        (Key::VideoPreset, "Medium") => "High with speed-ups",
-        (Key::VideoPreset, "Low") => "less detail, more fps",
-        (Key::VideoPreset, "Steam Deck") => "for the Deck's screen",
-        (Key::VideoPreset, "Phone") => "for phones and tablets",
-        (Key::VideoPreset, "Custom") => "your own mix",
-        (Key::DrawDistance, "Whole Map") => "everything, a light haze",
-        (Key::DrawDistance, "Farther Fog") => "eight times as far",
-        (Key::DrawDistance, "Far Fog") => "four times as far",
-        (Key::DrawDistance, "Original Fog") => "the game's haze",
-        (Key::TextureFiltering, "16x") => "sharpest far off",
-        (Key::TextureFiltering, "8x" | "4x") => "sharp, a little faster",
-        (Key::TextureFiltering, "2x") => "softer far off",
-        (Key::TextureFiltering, "Off") => "the original's blur",
-        (Key::Shadows, "Off") => "the ground's alone",
-        (Key::Shadows, "On") => "bikes, riders, machines",
-        (Key::Shadows, "All") => "the whole world too",
-        (Key::ShadowQuality, "Original") => "the game's soft patch",
-        (Key::ShadowQuality, "Low") => "cast onto everything",
-        (Key::ShadowQuality, "High") => "sharper up close",
-        (Key::RenderScale, "Auto") => "drops when frames run long",
-        (Key::RenderScale, "100%") => "the window's resolution",
-        (Key::RenderScale, "75%" | "50%") => "faster, softer",
-        (Key::RenderScale, "40%") => "fastest",
-        (Key::FrameLimit, "Off") => "as fast as it can",
-        (Key::FrameLimit, "30 fps") => "the ride's own rate",
-        (Key::FrameLimit, "Refresh rate") => "the display's",
-        (Key::Mix, "Game Mix") => "the original's",
-        (Key::Mix, "Rock-n-Roll Mix") => "music up, no crowd",
-        (Key::Mix, "Night-time Mix") => "no music, quiet",
-        (Key::Mix, "Engine Mix") => "no music, engines up",
-        (Key::Mix, "Custom Mix") => "your own sliders",
-        (Key::MusicPlays, "Shuffle") => "any song next",
-        (Key::MusicPlays, "In Order") => "down the list",
-        (Key::MusicPlays, "One Song") => "repeats the Song row's",
-        (Key::MusicPlays, "Off") => "no music",
-        (Key::CameraPreset, "All Presets") => "every camera at once",
-        (Key::Handling, "Original") => "MX Unleashed's bikes",
-        (Key::Handling, "MX vs. ATV") => "a trick pack's bike files",
-        (Key::Handling, "Untamed") => "those files, Untamed's steps",
+        (Key::ButtonIcons, "Switch") => "B, A, Y, X da Nintendo",
+        (Key::ButtonIcons, "Genérico") => "onde cada botão fica",
+        (Key::VideoPreset, "Automático") => "escolhe e ajusta sozinho",
+        (Key::VideoPreset, "Alto") => "todas as sombras, névoa longe",
+        (Key::VideoPreset, "Médio") => "Alto com otimizações",
+        (Key::VideoPreset, "Baixo") => "menos detalhe, mais fps",
+        (Key::VideoPreset, "Steam Deck") => "para a tela do Deck",
+        (Key::VideoPreset, "Celular") => "para celulares e tablets",
+        (Key::VideoPreset, "Personalizado") => "sua própria mistura",
+        (Key::DrawDistance, "Mapa inteiro") => "tudo, com uma névoa leve",
+        (Key::DrawDistance, "8x") => "oito vezes mais longe",
+        (Key::DrawDistance, "4x") => "quatro vezes mais longe",
+        (Key::DrawDistance, "Original") => "a névoa do jogo",
+        (Key::TextureFiltering, "16x") => "mais nítida de longe",
+        (Key::TextureFiltering, "8x" | "4x") => "nítida, um pouco mais rápida",
+        (Key::TextureFiltering, "2x") => "mais suave de longe",
+        (Key::TextureFiltering, "Desligado") => "o borrão do original",
+        (Key::Shadows, "Desligado") => "só a do chão",
+        (Key::Shadows, "Ligado") => "motos, pilotos, máquinas",
+        (Key::Shadows, "Todos") => "o mundo inteiro também",
+        (Key::ShadowQuality, "Original") => "a mancha suave do jogo",
+        (Key::ShadowQuality, "Baixa") => "projetadas em tudo",
+        (Key::ShadowQuality, "Alta") => "mais nítidas de perto",
+        (Key::RenderScale, "Automático") => "cai quando o fps aperta",
+        (Key::RenderScale, "100%") => "a resolução da janela",
+        (Key::RenderScale, "75%" | "50%") => "mais rápido, mais suave",
+        (Key::RenderScale, "40%") => "o mais rápido",
+        (Key::FrameLimit, "Desligado") => "o mais rápido possível",
+        (Key::FrameLimit, "30 fps") => "a taxa do próprio jogo",
+        (Key::FrameLimit, "Taxa da tela") => "a da tela",
+        (Key::Mix, "Mix do Jogo") => "a do original",
+        (Key::Mix, "Mix Rock-n-Roll") => "música alta, sem torcida",
+        (Key::Mix, "Mix Noturno") => "sem música, quieta",
+        (Key::Mix, "Mix do Motor") => "sem música, motor alto",
+        (Key::Mix, "Mix Personalizado") => "seus próprios controles",
+        (Key::MusicPlays, "Aleatório") => "qualquer música em seguida",
+        (Key::MusicPlays, "Em ordem") => "seguindo a lista",
+        (Key::MusicPlays, "Uma música") => "repete a da linha Faixa",
+        (Key::MusicPlays, "Desligado") => "sem música",
+        (Key::CameraPreset, "Todas as predefinições") => "todas as câmeras de uma vez",
+        (Key::Handling, "Original") => "as motos do MX Unleashed",
+        (Key::Handling, "MX vs. ATV") => "arquivos de moto de um pacote de manobras",
+        (Key::Handling, "Untamed") => "esses arquivos, etapas do Untamed",
         _ => "",
     }
 }
@@ -476,8 +476,8 @@ pub fn pack_name(prefix: &str) -> String {
     match prefix {
         "mxvatv" => "MX vs. ATV Unleashed".into(),
         "untamed" => "MX vs. ATV Untamed".into(),
-        "elev" => "Real Elevation".into(),
-        "world" => "Worlds".into(),
+        "elev" => "Elevação Real".into(),
+        "world" => "Mundos".into(),
         p => {
             let mut c = p.chars();
             c.next().map_or(String::new(), |f| f.to_ascii_uppercase().to_string() + c.as_str())
@@ -490,9 +490,13 @@ impl Screen {
     /// case, `display` or `gear`, so every tab gets a `--shot`. The tabs that were screens of their
     /// own (graphics, audio, controls, camera) keep [`Screen::from_word`]'s words, which win.
     pub fn tab_from_word(w: &str) -> Option<(Screen, usize)> {
-        [(Screen::Settings, &SETTINGS_TABS[..]), (Screen::Garage, &GARAGE_TABS[..])]
+        // The `--screen` words stay the tabs' English names, as the CLI has always taken them;
+        // the tabs themselves are drawn in pt-BR.
+        const SETTINGS_WORDS: [&str; 6] = ["ride", "display", "graphics", "audio", "controls", "camera"];
+        const GARAGE_WORDS: [&str; 3] = ["rider", "machines", "gear"];
+        [(Screen::Settings, &SETTINGS_WORDS[..]), (Screen::Garage, &GARAGE_WORDS[..])]
             .into_iter()
-            .find_map(|(s, tabs)| tabs.iter().position(|t| t.to_lowercase() == w).map(|i| (s, i)))
+            .find_map(|(s, tabs)| tabs.iter().position(|t| *t == w).map(|i| (s, i)))
             .or_else(|| MACHINES_WAS.contains(&w).then_some((Screen::Garage, TAB_MACHINES)))
     }
 }
@@ -567,7 +571,8 @@ impl Menu {
         let Some(screen) = self.screen() else { return };
         // the pause's Garage (P326's shot): its tiles by name
         let rows = if screen == Screen::PauseGarage { self.pause_garage_rows() } else { self.page_of(screen) };
-        if let Some(at) = rows.iter().position(|r| r.selectable() && r.label.starts_with(label)) {
+        // An exact label wins over a prefix: "Música" the slider and "Música" the song row.
+        if let Some(at) = rows.iter().position(|r| r.selectable() && r.label == label).or_else(|| rows.iter().position(|r| r.selectable() && r.label.starts_with(label))) {
             self.cursor[screen.index()] = at;
         }
     }
@@ -619,7 +624,7 @@ impl Menu {
 
     fn player_row(&self, about: &str) -> Row {
         let names: Vec<String> = (1..=PLAYERS).map(|i| format!("{i}P")).collect();
-        let mut r = Row::new(Key::Player, Kind::Player, "Player", about);
+        let mut r = Row::new(Key::Player, Kind::Player, "Jogador", about);
         r.value = names[self.player.min(PLAYERS - 1)].clone();
         r.now = Some(self.player.min(PLAYERS - 1));
         r.choices = names;
@@ -632,25 +637,25 @@ impl Menu {
             .filter(|k| (0..SEATS_MAX).any(|s| self.settings.modifiers.get(s, **k) != game_sim::modifiers::ORIGINAL))
             .count()
             + self.wrecks_changed();
-        let mut mods = Row::new(Key::Modifiers, Kind::Opens, "Game Modifiers", "Speed, grip, gravity, wrecks and the rest, per player. Saved presets live here too.");
+        let mut mods = Row::new(Key::Modifiers, Kind::Opens, "Modificadores do jogo", "Velocidade, aderência, gravidade, quedas e o resto, por jogador. As predefinições salvas também ficam aqui.");
         mods.value = match changed {
             0 => "Original".into(),
-            n => format!("{n} Changed"),
+            n => format!("{n} alterados"),
         };
         // The Original Game page (P179), once a tab of Settings' own: Cross goes in, Circle back.
         let mut original = Row::new(
             Key::OriginalPage,
             Kind::Opens,
-            "Original Game",
-            "The game as it shipped, or openmx's enhancements: the master switch and the controls, cameras and markers' own switches. Cross opens them.",
+            "Jogo original",
+            "O jogo como foi lançado, ou as melhorias do openmx: o interruptor geral e os dos controles, câmeras e marcadores. O Xis abre.",
         );
         original.value = self.original().label().into();
         // P191: only where there is an updater (the desktop's)
         let updates = UPDATER.get().map(|_| {
-            Row::choice(Key::Updates, "Updates", &Updates::ALL.map(Updates::label), Updates::ALL.iter().position(|u| *u == self.settings.updates).unwrap_or(0), UPDATES_HELP)
+            Row::choice(Key::Updates, "Atualizações", &Updates::ALL.map(Updates::label), Updates::ALL.iter().position(|u| *u == self.settings.updates).unwrap_or(0), UPDATES_HELP)
         });
         let mut rows = vec![
-            Row::on_off(Key::Bays, "Machines at Bays", self.settings.bays, "The lot's bikes and the biplane stand at their bays, see-through, and the original's pop-up offers them when you stop beside one."),
+            Row::on_off(Key::Bays, "Máquinas nas vagas", self.settings.bays, "As motos do pátio e o biplano ficam nas vagas deles, transparentes, e o aviso do original oferece eles quando você para do lado."),
             mods,
         ];
         rows.extend(self.trick_rows());
@@ -667,37 +672,37 @@ impl Menu {
         let packs = self.trick_packs();
         let ids = self.trick_pack_ids();
         let on = s.trick_packs_on(&ids);
-        let folder_off = (!s.mods).then_some("Needs a trick pack in the mods folder");
+        let folder_off = (!s.mods).then_some("Precisa de um pacote de manobras na pasta de mods");
         let over = self.tricks_without_a_button();
         let warning = (over > 0).then(|| {
-            let stunts = if over == 1 { "1 stunt".to_string() } else { format!("{over} stunts") };
-            format!("{stunts} of the packs on have no button: past the {} gestures", game_sim::trick::EXTRA_SLOTS)
+            let stunts = if over == 1 { "1 manobra".to_string() } else { format!("{over} manobras") };
+            format!("{stunts} dos pacotes ligados ficam sem botão: além dos {} gestos", game_sim::trick::EXTRA_SLOTS)
         });
-        let mut tricks = Row::choice(Key::Tricks, "Tricks", &Tricks::ALL.map(Tricks::label), Tricks::ALL.iter().position(|t| *t == s.tricks).unwrap_or(0), TRICKS_HELP);
+        let mut tricks = Row::choice(Key::Tricks, "Manobras", &Tricks::ALL.map(Tricks::label), Tricks::ALL.iter().position(|t| *t == s.tricks).unwrap_or(0), TRICKS_HELP);
         if s.tricks == Tricks::MxVsAtv && !packs.is_empty() {
             tricks.value = match on.len() {
-                0 => "None On".into(),
+                0 => "Nenhum ligado".into(),
                 1 => packs.iter().find(|p| p.id == on[0]).map_or_else(|| on[0].clone(), |p| p.name.clone()),
-                n => format!("{n} Packs"),
+                n => format!("{n} pacotes"),
             };
         }
         tricks.note = warning.clone();
         let mut rows = vec![tricks.off_if(folder_off.is_some(), folder_off.unwrap_or_default())];
         for (i, p) in packs.iter().enumerate() {
             let about = format!(
-                "Trick pack, {} stunts past the rider's own on Cross, Square and their combinations. Packs on stack: a stunt two of them have is the first's, in this order.",
+                "Pacote de manobras, {} manobras além das do piloto no Xis, no Quadrado e nas combinações deles. Pacotes ligados se somam: manobra que dois têm vale a do primeiro, nesta ordem.",
                 p.extras.len()
             );
             let lit = on.contains(&p.id);
             let mut r = Row::on_off(Key::TrickPack(i), &p.name, lit, &about);
-            r.note = if lit { warning.clone() } else { None }.or_else(|| Some(format!("tricks/{} in the mods folder", p.id)));
+            r.note = if lit { warning.clone() } else { None }.or_else(|| Some(format!("tricks/{} na pasta de mods", p.id)));
             rows.push(r.off_if(folder_off.is_some(), folder_off.unwrap_or_default()));
         }
         // P226: MX vs. ATV's own two gyro options, which Untamed's steps read as well; the handling
         // itself is each player's, on the Garage's Bike tab (P315d)
         let handled = self.picks.0.iter().any(|p| p.handling_of(roster::BIKE).is_some());
-        let why = if folder_off.is_some() { folder_off } else { (!handled).then_some("Only on MX vs. ATV or Untamed handling: the Garage's Machines tab") };
-        for (key, name, on, help) in [(Key::BrakeGyro, "Brake Gyro", s.gyro.brake, BRAKE_GYRO_HELP), (Key::GasGyro, "Gas Gyro", s.gyro.gas, GAS_GYRO_HELP)] {
+        let why = if folder_off.is_some() { folder_off } else { (!handled).then_some("Só com a pilotagem MX vs. ATV ou Untamed: aba Máquinas da Garagem") };
+        for (key, name, on, help) in [(Key::BrakeGyro, "Giro no freio", s.gyro.brake, BRAKE_GYRO_HELP), (Key::GasGyro, "Giro no acelerador", s.gyro.gas, GAS_GYRO_HELP)] {
             rows.push(Row::on_off(key, name, on, help).off_if(why.is_some(), why.unwrap_or_default()));
         }
         rows
@@ -715,80 +720,80 @@ impl Menu {
     /// alone; Air Wrecks has nothing to switch with Wrecks off, and under the pause it takes as the
     /// pause closes, unless the ride holds it.
     fn wrecks_rows(&self) -> Vec<Row> {
-        let host_only = self.mods_own().map(|_| "The world's: only the host sets it.");
-        let mut wrecks = Row::on_off(Key::Wrecks, "Wrecks", self.settings.wrecks, "Whether a hard landing throws the rider off. Off, you ride out every crash.");
+        let host_only = self.mods_own().map(|_| "Do mundo: só o anfitrião define.");
+        let mut wrecks = Row::on_off(Key::Wrecks, "Quedas", self.settings.wrecks, "Se um pouso forte derruba o piloto. Desligado, você sai pilotando de toda batida.");
         wrecks.world = true;
-        wrecks.note = Some("The world's: one value for every player. On is the original game.".into());
-        let mut air = Row::on_off(Key::AirWrecks, "Air Wrecks", self.settings.air_wrecks, AIR_WRECKS_HELP);
+        wrecks.note = Some("Do mundo: um valor para todos os jogadores. Ligado é o jogo original.".into());
+        let mut air = Row::on_off(Key::AirWrecks, "Quedas no ar", self.settings.air_wrecks, AIR_WRECKS_HELP);
         air.world = true;
         air.note = Some(match self.stack.first() {
-            Some(Screen::Pause) => "Changes take when the pause closes.".into(),
-            _ => "The world's: one value for every player. On is the original game.".into(),
+            Some(Screen::Pause) => "As mudanças valem quando a pausa fechar.".into(),
+            _ => "Do mundo: um valor para todos os jogadores. Ligado é o jogo original.".into(),
         });
         let air = air
-            .off_if(!self.settings.wrecks, "Wrecks are off")
+            .off_if(!self.settings.wrecks, "As quedas estão desligadas")
             .off_if(self.air_held().is_some(), self.air_held().unwrap_or(""))
             .off_if(host_only.is_some(), host_only.unwrap_or(""));
         // S161's, not the original's: off is the original, and like Air Wrecks it is the world's.
-        let mut back = Row::on_off(Key::BackwardsBail, "Backwards Landings Bail", self.settings.backwards_bail, BACKWARDS_BAIL_HELP);
+        let mut back = Row::on_off(Key::BackwardsBail, "Pouso de costas", self.settings.backwards_bail, BACKWARDS_BAIL_HELP);
         back.world = true;
         back.note = Some(match self.stack.first() {
-            Some(Screen::Pause) => "Changes take when the pause closes.".into(),
-            _ => "The world's: one value for every player. Off is the original game.".into(),
+            Some(Screen::Pause) => "As mudanças valem quando a pausa fechar.".into(),
+            _ => "Do mundo: um valor para todos os jogadores. Desligado é o jogo original.".into(),
         });
         // Held where Air Wrecks is (a played tape, an online room), for the same reasons.
         let back = back
-            .off_if(!self.settings.wrecks, "Wrecks are off")
-            .off_if(self.air_held().is_some(), "The tape or the room holds it for the ride")
+            .off_if(!self.settings.wrecks, "As quedas estão desligadas")
+            .off_if(self.air_held().is_some(), "A gravação ou a sala segura isso nesta pilotagem")
             .off_if(host_only.is_some(), host_only.unwrap_or(""));
-        vec![Row::heading("Wrecks"), wrecks.off_if(host_only.is_some(), host_only.unwrap_or("")), air, back]
+        vec![Row::heading("Quedas"), wrecks.off_if(host_only.is_some(), host_only.unwrap_or("")), air, back]
     }
 
     /// The modifiers page's Props Put Back (S475): the world's, one switch for the ride's prop set,
     /// taken as the next ride starts or the pause closes (P394); held in an online room, where it
     /// stays off, and under a played tape's pause, where the tape switches it.
     fn props_rows(&self) -> Vec<Row> {
-        let mut props = Row::on_off(Key::PropsPutBack, "Props Put Back", self.settings.props_put_back, PROPS_PUT_BACK_HELP);
+        let mut props = Row::on_off(Key::PropsPutBack, "Recolocar objetos", self.settings.props_put_back, PROPS_PUT_BACK_HELP);
         props.world = true;
         props.note = Some(match self.stack.first() {
-            Some(Screen::Pause) => "Changes take when the pause closes.".into(),
-            _ => "The world's. Changes take when the next ride starts. Off is the original game.".into(),
+            Some(Screen::Pause) => "As mudanças valem quando a pausa fechar.".into(),
+            _ => "Do mundo. As mudanças valem na próxima pilotagem. Desligado é o jogo original.".into(),
         });
         let online = self.lobby.room.is_some() || self.guest;
-        let props = props.off_if(self.air_held().is_some(), "The tape or the room holds it for the ride").off_if(online, "Off online");
-        vec![Row::heading("Props"), props]
+        let props = props.off_if(self.air_held().is_some(), "A gravação ou a sala segura isso nesta pilotagem").off_if(online, "Desligado online");
+        vec![Row::heading("Objetos"), props]
     }
 
     fn display_rows(&self) -> Vec<Row> {
         let s = &self.settings;
         let hud = Overlay::CHOICES.map(Overlay::label);
         let speed = Speedometer::ALL.map(Speedometer::label);
-        let speed_off = (s.overlay == Overlay::None).then_some("The HUD is off");
+        let speed_off = (s.overlay == Overlay::None).then_some("O HUD está desligado");
         vec![
-            Row::choice(Key::Hud, "HUD", &hud, at(&Overlay::CHOICES, s.overlay), "What a ride draws over the picture. HUD is openmx's own, sharp at any size; None leaves the picture clean.")
-                .tips(&["Sharp at any size", "Nothing over the ride"]),
-            Row::choice(Key::Speedometer, "Speedometer", &speed, at(&Speedometer::ALL, s.speedometer), "How the HUD shows your speed: the readout or the dial.")
+            Row::choice(Key::Hud, "HUD", &hud, at(&Overlay::CHOICES, s.overlay), "O que a pilotagem desenha sobre a imagem. O HUD é próprio do openmx, nítido em qualquer tamanho; Nenhum deixa a imagem limpa.")
+                .tips(&["Nítido em qualquer tamanho", "Nada sobre a pilotagem"]),
+            Row::choice(Key::Speedometer, "Velocímetro", &speed, at(&Speedometer::ALL, s.speedometer), "Como o HUD mostra sua velocidade: o número ou o mostrador.")
                 .off_if(speed_off.is_some(), speed_off.unwrap_or("")),
             // V52: the radar alone, and the whole HUD's size about its corners.
-            Row::on_off(Key::Minimap, "Minimap", s.minimap, "The HUD's radar in the corner. Off, it goes from every view and the speedometer stays.")
+            Row::on_off(Key::Minimap, "Minimapa", s.minimap, "O radar do HUD no canto. Desligado, some de todas as telas e o velocímetro fica.")
                 .off_if(speed_off.is_some(), speed_off.unwrap_or("")),
             Row::slider(
                 Key::HudScale,
-                "HUD Scale",
+                "Escala do HUD",
                 format!("{}%", s.hud_scale),
                 f32::from(s.hud_scale - HUD_SCALE_MIN) / f32::from(HUD_SCALE_MAX - HUD_SCALE_MIN),
-                "The size of the whole HUD, each piece in its own corner. 100% is the original's.",
+                "O tamanho do HUD inteiro, cada peça no seu canto. 100% é o original.",
             )
-            .off_if(s.overlay == Overlay::None, "The HUD is off"),
+            .off_if(s.overlay == Overlay::None, "O HUD está desligado"),
             // P176: opentennis's Aspect Ratio, the Picture departure's switch.
-            Row::choice(Key::AspectRatio, "Aspect Ratio", &Picture::ALL.map(Picture::label), at(&Picture::ALL, s.picture), ASPECT_HELP),
+            Row::choice(Key::AspectRatio, "Proporção da tela", &Picture::ALL.map(Picture::label), at(&Picture::ALL, s.picture), ASPECT_HELP),
             // P281: opentennis's Button Icons, Auto by default.
-            Row::choice(Key::ButtonIcons, "Button Icons", &ButtonIcons::ALL.map(ButtonIcons::label), at(&ButtonIcons::ALL, s.button_icons), super::pads::HELP),
+            Row::choice(Key::ButtonIcons, "Ícones dos botões", &ButtonIcons::ALL.map(ButtonIcons::label), at(&ButtonIcons::ALL, s.button_icons), super::pads::HELP),
             // P390: photo mode's pictures taken on their own, as MXA's player shots are.
-            Row::heading("Auto Photos"),
-            Row::on_off(Key::AutoPhoto(0), "Wrecks", s.auto_photos.wrecks, "A picture of every wreck, a moment after the rider leaves the bike, saved in the photos folder without the HUD."),
-            Row::on_off(Key::AutoPhoto(1), "Landed Tricks", s.auto_photos.tricks, "A picture of every trick you land, as it lands, saved in the photos folder without the HUD."),
-            Row::on_off(Key::AutoPhoto(2), "Race Results", s.auto_photos.results, "A picture of the results screen after each race, saved in the photos folder."),
+            Row::heading("Fotos automáticas"),
+            Row::on_off(Key::AutoPhoto(0), "Quedas", s.auto_photos.wrecks, "Uma foto de cada queda, um instante depois que o piloto sai da moto, salva na pasta de fotos sem o HUD."),
+            Row::on_off(Key::AutoPhoto(1), "Manobras pousadas", s.auto_photos.tricks, "Uma foto de cada manobra que você pousa, ao pousar, salva na pasta de fotos sem o HUD."),
+            Row::on_off(Key::AutoPhoto(2), "Resultados da corrida", s.auto_photos.results, "Uma foto da tela de resultados depois de cada corrida, salva na pasta de fotos."),
         ]
     }
 
@@ -806,62 +811,62 @@ impl Menu {
         let preset_at = super::video::row_at(s);
         let mut preset = Row::choice(
             Key::VideoPreset,
-            "Preset",
+            "Predefinição",
             &presets,
             preset_at,
-            "Sets every row below that costs frames. Auto picks for this device and, in the first seconds of each ride, steps them down until the frames keep up with the display. Changing a row yourself turns Auto off.",
+            "Define todas as linhas abaixo que custam fps. Automático escolhe para este aparelho e, nos primeiros segundos de cada pilotagem, reduz até acompanhar a tela. Mudar uma linha na mão desliga o Automático.",
         );
         if preset_at == presets.len() - 1 {
-            preset.note = Some("Rows set by hand. A press goes back to Auto.".into());
+            preset.note = Some("Linhas definidas na mão. Apertar volta para Automático.".into());
         }
         vec![
             preset,
-            Row::heading("World"),
+            Row::heading("Mundo"),
             self.fog_row(),
             self.departure_row(Departure::Foliage),
             self.departure_row(Departure::Textures),
             // MD9: a combined world's sky and light, one for all of it or each map its own.
             Row::choice(
                 Key::WorldSky,
-                "World Sky",
+                "Céu do mundo",
                 &WorldSky::ALL.map(WorldSky::label),
                 at(&WorldSky::ALL, s.world_sky),
-                "For combined worlds of several maps. Global keeps one sky and fog everywhere, each map still lit by its own sun; Per Map gives each map its own sky too, blended where they meet.",
+                "Para mundos combinados de vários mapas. Global mantém um céu e uma névoa em tudo, cada mapa ainda iluminado pelo seu sol; Por mapa dá a cada mapa seu próprio céu também, misturados onde se encontram.",
             )
-            .tips(&["One sky for the whole world", "Each map its own"]),
-            Row::heading("Picture"),
+            .tips(&["Um céu para o mundo inteiro", "Cada mapa o seu"]),
+            Row::heading("Imagem"),
             // V83: the Original switch's too, but five choices to its two, as Draw Distance's three.
             Row::choice(
                 Key::TextureFiltering,
-                "Texture Filtering",
+                "Filtragem de texturas",
                 &Filtering::ALL.map(Filtering::label),
                 at(&Filtering::ALL, s.filtering),
                 FILTERING_HELP,
             ),
             // V108 (user 2026-10-30): what casts, and how it is drawn, the Original switch's.
-            Row::choice(Key::Shadows, "Shadows", &Shadows::ALL.map(Shadows::label), at(&Shadows::ALL, s.shadows), SHADOWS_HELP),
+            Row::choice(Key::Shadows, "Sombras", &Shadows::ALL.map(Shadows::label), at(&Shadows::ALL, s.shadows), SHADOWS_HELP),
             Row::choice(
                 Key::ShadowQuality,
-                "Shadow Quality",
+                "Qualidade das sombras",
                 &ShadowQuality::ALL.map(ShadowQuality::label),
                 at(&ShadowQuality::ALL, s.shadow_quality),
                 SHADOW_QUALITY_HELP,
             )
-            .off_if(s.shadows == Shadows::Off, "Shadows are off"),
+            .off_if(s.shadows == Shadows::Off, "As sombras estão desligadas"),
             Row::choice(
                 Key::Detail,
-                "Model Detail",
+                "Detalhe dos modelos",
                 &super::video::Detail::ALL.map(super::video::Detail::label),
                 at(&super::video::Detail::ALL, s.detail),
-                "Full draws each model as detailed as the game picks for its distance. Reduced switches to the simpler ones at half the distance, which is faster.",
+                "Completo desenha cada modelo com o detalhe que o jogo escolhe para a distância. Reduzido troca para os mais simples na metade da distância, o que é mais rápido.",
             ),
             // F114 (K89, user 2026-12-09): the original's 16-bit frame, off unless turned on.
-            Row::on_off(Key::Colour16, "16-Bit Colour", s.colour16, COLOUR16_HELP),
-            Row::heading("Performance"),
-            Row::choice(Key::RenderScale, "Render Scale", &scales, at(&RenderScale::ALL, s.render_scale), "How much of the window's resolution the 3D is drawn at. Auto drops it when frames run long and climbs back when there's room."),
-            Row::on_off(Key::VSync, "VSync", s.vsync, "Waits for the display before showing a frame. No tearing. Off draws as fast as it can."),
-            Row::choice(Key::FrameLimit, "Frame Limit", &limits, at(&FrameLimit::ALL, s.frame_limit), "The most frames a second. Only the picture's rate; the ride itself always ticks at the game's 30 Hz."),
-            Row::on_off(Key::ShowFps, "Show FPS", s.show_fps, "The frame rate in the top right corner while you ride, updated twice a second."),
+            Row::on_off(Key::Colour16, "Cores de 16 bits", s.colour16, COLOUR16_HELP),
+            Row::heading("Desempenho"),
+            Row::choice(Key::RenderScale, "Escala de renderização", &scales, at(&RenderScale::ALL, s.render_scale), "Em quanto da resolução da janela o 3D é desenhado. Automático reduz quando o fps aperta e volta a subir quando sobra folga."),
+            Row::on_off(Key::VSync, "VSync", s.vsync, "Espera a tela antes de mostrar um quadro. Sem cortes na imagem. Desligado desenha o mais rápido possível."),
+            Row::choice(Key::FrameLimit, "Limite de FPS", &limits, at(&FrameLimit::ALL, s.frame_limit), "O máximo de quadros por segundo. Só a taxa da imagem; a pilotagem sempre roda nos 30 Hz do jogo."),
+            Row::on_off(Key::ShowFps, "Mostrar FPS", s.show_fps, "A taxa de quadros no canto superior direito enquanto pilota, atualizada duas vezes por segundo."),
         ]
     }
 
@@ -872,20 +877,20 @@ impl Menu {
         let g = self.settings.graphics;
         let at = Graphics::SLIDER.iter().position(|s| *s == g).unwrap_or(0);
         let value = match (g.multiple(), self.ride_fog.filter(|_| self.stack.first() == Some(&Screen::Pause))) {
-            (Some(k), Some(end)) => format!("{} · {} ft", graphics_label(g), thousands((k * end).round() as u64)),
+            (Some(k), Some(end)) => format!("{} · {} pés", graphics_label(g), thousands((k * end).round() as u64)),
             _ => graphics_label(g).to_string(),
         };
         let mut r = Row::slider(
             Key::DrawDistance,
-            "Fog",
+            "Névoa",
             value,
             at as f32 / (Graphics::SLIDER.len() - 1) as f32,
-            "How far out the haze and the draw distance are. Original is the game's own; each step right is the same haze further out, up to sixteen times as far, then Whole Map, which draws everything with only a light haze far off.",
+            "Até onde vão a névoa e a distância de desenho. Original é a do jogo; cada passo para a direita é a mesma névoa mais longe, até dezesseis vezes mais, depois Mapa inteiro, que desenha tudo com só uma névoa leve ao longe.",
         );
         r.note = Some(match g.multiple() {
-            Some(k) if k <= 1.0 => "The original game's fog.".into(),
-            Some(k) => format!("{} times as far as the original's.", k as u32),
-            None => "No fog end: the whole map, everywhere.".into(),
+            Some(k) if k <= 1.0 => "A névoa do jogo original.".into(),
+            Some(k) => format!("{} vezes mais longe que a original.", k as u32),
+            None => "Sem fim da névoa: o mapa inteiro, em tudo.".into(),
         });
         r
     }
@@ -895,21 +900,21 @@ impl Menu {
     fn original_rows(&self) -> Vec<Row> {
         let mut master = Row::choice(
             Key::Original,
-            "Original Game",
-            &["Off", "On"],
+            "Jogo original",
+            &["Desligado", "Ligado"],
             0,
-            "On puts everything back to the original game: its controls, cameras, fog, leaves, aspect ratio, texture filtering and shadows; the HUD stays openmx's. Each switch below can be set on its own, the fog, leaves, texture filtering and shadows on the Graphics tab, and the aspect ratio on the Display tab. The ride itself is the original's either way; Game Modifiers change it.",
+            "Ligado volta tudo ao jogo original: controles, câmeras, névoa, folhas, proporção da tela, filtragem de texturas e sombras; o HUD continua o do openmx. Cada interruptor abaixo pode ser definido sozinho, a névoa, as folhas, a filtragem e as sombras na aba Gráficos, e a proporção na aba Tela. A pilotagem em si é a original de qualquer jeito; os Modificadores do jogo mudam ela.",
         )
-        .tips(&["Every enhancement on", "The game as it shipped"]);
+        .tips(&["Todas as melhorias ligadas", "O jogo como foi lançado"]);
         match self.original() {
             Original::Off => {}
-            Original::On => (master.now, master.value) = (Some(1), "On".into()),
+            Original::On => (master.now, master.value) = (Some(1), "Ligado".into()),
             Original::Mixed => {
                 (master.now, master.value) = (None, Original::Mixed.label().into());
-                master.note = Some("Some switches below are the original's and some are ours.".into());
+                master.note = Some("Alguns interruptores abaixo são do original e outros são nossos.".into());
             }
         }
-        let mut rows = vec![master, Row::heading("Enhancements")];
+        let mut rows = vec![master, Row::heading("Melhorias")];
         for d in Departure::ALL.into_iter().filter(|d| d.tab() == TAB_RIDE) {
             rows.push(self.departure_row(d));
         }
@@ -921,7 +926,7 @@ impl Menu {
         let mut r = Row::choice(Key::Departure(d), d.label(), &d.choices(), usize::from(self.is_original(d)), d.about());
         if !self.is_original(d) && self.some_original(d) {
             (r.now, r.value) = (None, Original::Mixed.label().into());
-            r.note = Some("Some players are on the original's. A press sets every player.".into());
+            r.note = Some("Alguns jogadores estão no original. Apertar define todos os jogadores.".into());
         }
         r
     }
@@ -940,48 +945,48 @@ impl Menu {
         let s = &self.settings;
         let mixes = Mix::ALL.map(Mix::label);
         let at = Mix::ALL.iter().position(|m| *m == s.mix).unwrap_or(0);
-        let mut rows = vec![Row::choice(Key::Mix, "Audio Preset", &mixes, at, "The original's mixes set all six sliders at once. Moving any slider makes it a Custom Mix, which is kept.")];
+        let mut rows = vec![Row::choice(Key::Mix, "Predefinição de áudio", &mixes, at, "As mixagens originais definem os seis controles de uma vez. Mover qualquer controle vira um Mix Personalizado, que fica salva.")];
         let l = s.levels();
         for (i, label, about) in LEVELS {
             let mut r = Row::slider(Key::Level(i), label, l[i].to_string(), f32::from(l[i]) / f32::from(VOLUME_MAX), about);
             if s.mix != Mix::Custom {
-                r.note = Some("Moving this makes it a Custom Mix.".into());
+                r.note = Some("Mover isto vira um Mix Personalizado.".into());
             }
             rows.push(r);
         }
         rows.extend(self.songs_from_rows());
         // Every game off is the music off (P317), not a shuffle of nothing.
         let none = self.no_music_games();
-        rows.push(Row::heading("Soundtrack"));
-        let mut plays = Row::choice(Key::MusicPlays, "Music Plays", &PLAYS, self.plays(), "How the next song is picked. One Song repeats the song below.");
+        rows.push(Row::heading("Trilha sonora"));
+        let mut plays = Row::choice(Key::MusicPlays, "Reprodução da música", &PLAYS, self.plays(), "Como a próxima música é escolhida. Uma música repete a música abaixo.");
         if none {
-            plays.value = "Off".into();
+            plays.value = "Desligado".into();
         }
-        rows.push(plays.off_if(none, "Every game under Songs From is off, so the music is off"));
+        rows.push(plays.off_if(none, "Todos os jogos em Músicas de estão desligados, então a música está desligada"));
         let one = self.plays() == PLAYS_ONE;
-        let mut song = Row::new(Key::Song, Kind::Choice, "Song", "The song One Song repeats, of the games under Songs From.");
+        let mut song = Row::new(Key::Song, Kind::Choice, "Faixa", "A música que Uma música repete, dos jogos em Músicas de.");
         song.choices = self.music_choices.iter().map(|(_, l)| l.clone()).collect();
         song.now = if one { self.music_choices.iter().position(|(id, _)| *id == s.music) } else { None };
         song.value = match (one, song.now) {
             (true, Some(i)) => song.choices[i].clone(),
-            (true, None) if s.music.contains(':') => "Its game is off".into(),
+            (true, None) if s.music.contains(':') => "O jogo dela está desligado".into(),
             (true, None) => self.song_label(&s.music),
-            _ => self.music_now.as_deref().or(self.song_at()).map_or("None".into(), |id| self.song_label(id)),
+            _ => self.music_now.as_deref().or(self.song_at()).map_or("Nenhuma".into(), |id| self.song_label(id)),
         };
         self.song_headings(&mut song);
-        rows.push(song.off_if(!one, "Only with Music Plays: One Song").off_if(none, "The music is off"));
+        rows.push(song.off_if(!one, "Só com Reprodução da música: Uma música").off_if(none, "A música está desligada"));
         let off = s.music == "off" || none;
-        let mut skip = Row::action(Key::SkipSong, "Skip Song", "On to the next song.").off_if(off, "The music is off");
+        let mut skip = Row::action(Key::SkipSong, "Pular música", "Vai para a próxima música.").off_if(off, "A música está desligada");
         if let Some(now) = &self.music_now {
             skip.value = self.song_label(now);
         }
         rows.push(skip);
-        rows.push(Row::action(Key::BackSong, "Previous Song", "Back to the song before this one.").off_if(off, "The music is off"));
+        rows.push(Row::action(Key::BackSong, "Música anterior", "Volta para a música anterior a esta.").off_if(off, "A música está desligada"));
         rows.push(match self.music_held {
-            true => Row::action(Key::HoldMusic, "Play Music", "The music is paused. On from where it stopped."),
-            false => Row::action(Key::HoldMusic, "Pause Music", "Hold the song where it is, until Play Music."),
+            true => Row::action(Key::HoldMusic, "Tocar música", "A música está pausada. Continua de onde parou."),
+            false => Row::action(Key::HoldMusic, "Pausar música", "Segura a música onde está, até Tocar música."),
         }
-        .off_if(off, "The music is off"));
+        .off_if(off, "A música está desligada"));
         rows
     }
 
@@ -1006,19 +1011,19 @@ impl Menu {
         if self.music_games.is_empty() {
             return Vec::new();
         }
-        let mut rows = vec![Row::heading("Songs From")];
+        let mut rows = vec![Row::heading("Músicas de")];
         for (i, g) in self.music_games.iter().enumerate() {
-            let songs = if g.songs == 1 { "1 song".to_string() } else { format!("{} songs", g.songs) };
+            let songs = if g.songs == 1 { "1 música".to_string() } else { format!("{} músicas", g.songs) };
             let label = format!("{} \u{b7} {songs}", g.name);
             let about = match (g.pack, g.key.as_str()) {
-                (true, _) => format!("{}'s songs in Music Plays and Song, from its music pack. Off, they are left out.", g.name),
-                (false, "folder") => "Your own .wav files in the music folder, for the User Soundtracks slider. Off, they are left out.".to_string(),
-                _ => format!("{}'s own songs. Off, they are left out.", g.name),
+                (true, _) => format!("As músicas de {} na Reprodução da música e em Música, do pacote de música dele. Desligado, ficam de fora.", g.name),
+                (false, "folder") => "Seus arquivos .wav na pasta de músicas, para o controle Trilhas do usuário. Desligado, ficam de fora.".to_string(),
+                _ => format!("As músicas próprias de {}. Desligado, ficam de fora.", g.name),
             };
             let mut r = Row::on_off(Key::MusicGame(i), &label, self.music_game_on(g), &about);
             if g.pack {
-                r.note = Some(format!("music/{} in the mods folder", g.key));
-                r = r.off_if(!self.settings.mods, "The mods folder is off");
+                r.note = Some(format!("music/{} na pasta de mods", g.key));
+                r = r.off_if(!self.settings.mods, "A pasta de mods está desligada");
             }
             rows.push(r);
         }
@@ -1082,16 +1087,16 @@ impl Menu {
         let first = p != 0;
         let pad = c.pad.clone().or_else(|| self.pad_kept.clone());
         let mut device = match &pad {
-            Some(d) => Row::choice(Key::Controller, "Controller", &["First Found", d], usize::from(c.pad.is_some()), "Which device this player rides on."),
-            None => Row::choice(Key::Controller, "Controller", &["First Found"], 0, "Which device this player rides on."),
+            Some(d) => Row::choice(Key::Controller, "Controle", &["Primeiro encontrado", d], usize::from(c.pad.is_some()), "Em qual aparelho este jogador pilota."),
+            None => Row::choice(Key::Controller, "Controle", &["Primeiro encontrado"], 0, "Em qual aparelho este jogador pilota."),
         };
-        device = device.off_if(first, "Other players ride the pad they joined on").off_if(!first && pad.is_none(), "Name a device in controls.txt");
+        device = device.off_if(first, "Os outros jogadores usam o controle com que entraram").off_if(!first && pad.is_none(), "Indique um aparelho no controls.txt");
         let map = if c.pressure.is_empty() { self.pressure_kept.clone() } else { Some(c.pressure.clone()) };
         let mut pressure = match &map {
-            Some(m) => Row::choice(Key::Pressure, "Pressure Axes", &["None", m], usize::from(!c.pressure.is_empty()), "Maps a pad's analog axes onto the PS2's pressure-sensitive buttons."),
-            None => Row::choice(Key::Pressure, "Pressure Axes", &["None"], 0, "Maps a pad's analog axes onto the PS2's pressure-sensitive buttons."),
+            Some(m) => Row::choice(Key::Pressure, "Eixos de pressão", &["Nenhum", m], usize::from(!c.pressure.is_empty()), "Mapeia os eixos analógicos do controle para os botões sensíveis à pressão do PS2."),
+            None => Row::choice(Key::Pressure, "Eixos de pressão", &["Nenhum"], 0, "Mapeia os eixos analógicos do controle para os botões sensíveis à pressão do PS2."),
         };
-        pressure = pressure.off_if(first, "Other players ride the pad they joined on").off_if(!first && map.is_none(), "Name a map in controls.txt");
+        pressure = pressure.off_if(first, "Os outros jogadores usam o controle com que entraram").off_if(!first && map.is_none(), "Indique um mapa no controls.txt");
         // One choice for the bike (P81): New, or Original with the original's controller presets
         // inside it. The throttle is no row: each layout's gas is its own.
         let choices = control_choices();
@@ -1099,54 +1104,54 @@ impl Menu {
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let preset = if c.layouts[p] == Layout::Original { c.presets[p] } else { 0 };
         let now = choices.iter().position(|ch| *ch == (c.layouts[p], preset)).unwrap_or(0);
-        let tips = ["R2 gas, L2 brake", "Cross gas, Square brake", "The disc's second preset", "Its third", "Its fourth"];
+        let tips = ["R2 acelera, L2 freia", "Xis acelera, Quadrado freia", "A segunda predefinição do disco", "A terceira", "A quarta"];
         let bike = Row::choice(
             Key::BikeLayout,
-            "Button Layout",
+            "Esquema de botões",
             &names,
             now,
-            "New: R2 the gas and L2 the brake, by how far they are pulled. Original: the disc's own buttons, on any of its four controller presets.",
+            "Novo: R2 acelera e L2 freia, conforme o quanto são apertados. Original: os botões do disco, em qualquer uma das quatro predefinições de controle dele.",
         )
         .tips(&tips);
         // The new layout's keyboard (P207): which keys, not which buttons, so the original's layout,
         // which keeps the keyboard it always had, has no say in it.
         let keyboard = Row::choice(
             Key::Keyboard,
-            "Keyboard",
-            &["Modern", "Home Row"],
+            "Teclado",
+            &["Moderno", "Linha central"],
             usize::from(c.home_row_keys),
-            "Modern: W the gas, S the brake, A and D steer, I and K lean, Shift the clutch, F G and E the tricks, R the reset, as modern MX games have it. Home Row: J the gas and K the brake, WASD and YUIO the sticks.",
+            "Moderno: W acelera, S freia, A e D viram, I e K inclinam, Shift é a embreagem, F, G e E são as manobras, R respawna, como nos jogos de MX atuais. Linha central: J acelera e K freia, WASD e YUIO são os analógicos.",
         )
-        .tips(&["W gas, S brake", "J gas, K brake"])
-        .off_if(c.layouts[p] == Layout::Original, "The original layout keeps its own keyboard");
+        .tips(&["W acelera, S freia", "J acelera, K freia"])
+        .off_if(c.layouts[p] == Layout::Original, "O esquema original mantém o teclado dele");
         // The plane's stick (P50, P69): the hint under the cursor says what the choice it is on does.
         let planes = Layout::ALL.map(Layout::plane_label);
         let plane_now = usize::from(c.planes[p] == Layout::Original);
         let hints = [
-            "Normal: down pulls the nose up, always relative to the plane, at every bank and upside down.",
-            "Like the original: the disc's own stick, which stops pitching the plane while it is on its side.",
+            "Normal: para baixo levanta a frente, sempre em relação ao avião, em qualquer inclinação e de cabeça para baixo.",
+            "Como o original: o analógico do disco, que para de inclinar o avião enquanto ele está de lado.",
         ];
-        let plane = Row::choice(Key::PlaneLayout, "Plane Stick", &planes, plane_now, hints[plane_now])
-            .tips(&["Relative to the plane", "Dead on its side"]);
+        let plane = Row::choice(Key::PlaneLayout, "Analógico do avião", &planes, plane_now, hints[plane_now])
+            .tips(&["Em relação ao avião", "Morto de lado"]);
         // The d-pad's job (P129): the session markers', or the original's ride and trick gestures.
         let markers = Row::choice(
             Key::Markers,
-            "Markers",
-            &["On", "Off"],
+            "Marcadores",
+            &["Ligado", "Desligado"],
             usize::from(!self.settings.markers[p.min(SEATS_MAX - 1)]),
-            "On: the d-pad saves and rides back to markers, and the left stick alone steers and does tricks. Off: the d-pad steers, leans and does tricks as in the original.",
+            "Ligado: o direcional salva e volta para os marcadores, e o analógico esquerdo sozinho vira e faz manobras. Desligado: o direcional vira, inclina e faz manobras como no original.",
         );
         // Untamed's analogue preload (P367): a pad axis, or none bound, as Untamed ships.
         let axes = PreloadAxis::ALL.map(PreloadAxis::label);
         let preload_now = PreloadAxis::ALL.iter().position(|a| *a == self.settings.preload_axes[p.min(SEATS_MAX - 1)]).unwrap_or(0);
-        let preload = Row::choice(Key::PreloadAxis, "Preload Axis", &axes, preload_now, PRELOAD_AXIS_HELP)
-            .tips(&["As Untamed ships", "Pull the left stick back", "Push the left stick right", "Pull the right stick back", "Push the right stick left"]);
+        let preload = Row::choice(Key::PreloadAxis, "Eixo de pré-carga", &axes, preload_now, PRELOAD_AXIS_HELP)
+            .tips(&["Como o Untamed vem", "Puxe o analógico esquerdo para trás", "Empurre o analógico esquerdo para a direita", "Puxe o analógico direito para trás", "Empurre o analógico direito para a esquerda"]);
         // Which stick leans (P386): the original's one, or the right stick beside the left's steer.
-        let sticks = Row::choice(Key::Sticks, "Sticks", &["Single Stick", "Dual Stick"], usize::from(self.settings.dual_sticks[p.min(SEATS_MAX - 1)]), STICKS_HELP)
-            .tips(&["Left stick steers and leans", "Right stick leans, R3 looks back"]);
+        let sticks = Row::choice(Key::Sticks, "Analógicos", &["Um analógico", "Dois analógicos"], usize::from(self.settings.dual_sticks[p.min(SEATS_MAX - 1)]), STICKS_HELP)
+            .tips(&["Analógico esquerdo vira e inclina", "Analógico direito inclina, R3 olha para trás"]);
         let mut rows = Vec::new();
         if self.many_seats() {
-            rows.push(self.player_row("Whose controls these rows change. Every player's pad keeps its own."));
+            rows.push(self.player_row("De quem são os controles que estas linhas mudam. O controle de cada jogador mantém os seus."));
         }
         rows.extend([
             bike,
@@ -1158,17 +1163,17 @@ impl Menu {
             Row::choice(
                 Key::Nintendo,
                 "Nintendo A/B",
-                &["By Position", "By Label"],
+                &["Pela posição", "Pelo rótulo"],
                 usize::from(!c.nintendo_positions),
-                "By Position: the bottom button confirms, as on every other pad. By Label: A confirms, as on a Switch.",
+                "Pela posição: o botão de baixo confirma, como em qualquer outro controle. Pelo rótulo: o A confirma, como no Switch.",
             ),
             device,
             pressure,
             Row::on_off(
                 Key::Vibration,
-                "Vibration",
+                "Vibração",
                 self.settings.vibration,
-                "Whether a pad rumbles when its rider wrecks, as the original's did. Every player's pad. On is the original game.",
+                "Se o controle vibra quando o piloto cai, como o original fazia. Vale para o controle de todos os jogadores. Ligado é o jogo original.",
             ),
         ]);
         rows.push(Row::heading("Experimental"));
@@ -1199,11 +1204,11 @@ impl Menu {
         let lock = self.mods_held().map(str::to_string).or(self.knob_held(knob).map(str::to_string));
         Row::choice(
             Key::DeadZone,
-            "Stick Dead Zone",
+            "Zona morta do analógico",
             &names,
             now,
-            "Experimental. How far the stick moves before the rider answers. Off is the original game: the first 0.30 of the stick's travel does nothing. \
-             A smaller zone lets small corrections through. It changes the ride, so a tape records it, and online each player's own goes to every machine.",
+            "Experimental. Quanto o analógico se move antes de o piloto responder. Desligado é o jogo original: os primeiros 0,30 do curso não fazem nada. \
+             Uma zona menor deixa passar correções pequenas. Muda a pilotagem, então a gravação registra, e online a de cada jogador vai para todas as máquinas.",
         )
         .off_if(lock.is_some(), lock.as_deref().unwrap_or(""))
     }
@@ -1212,16 +1217,16 @@ impl Menu {
         let seat = self.camera_seat();
         let v = self.settings.cameras[seat];
         let set = &self.settings.camera_sets[seat];
-        let mut rows = vec![self.player_row("Whose camera these sliders move. Split-screen players each have their own.")];
+        let mut rows = vec![self.player_row("De quem é a câmera que estes controles movem. Jogadores em tela dividida têm cada um a sua.")];
         let picked = self.camera_picked();
-        let mut choices = vec!["All Presets".to_string()];
+        let mut choices = vec!["Todas as predefinições".to_string()];
         choices.extend(self.camera_choices().iter().map(cameras::Pick::label));
-        let mut r = Row::new(Key::CameraPreset, Kind::Choice, "Preset", "Which camera the sliders below move: all of them at once, or one preset on its own. A preset you have not moved follows All Presets.");
+        let mut r = Row::new(Key::CameraPreset, Kind::Choice, "Predefinição", "Qual câmera os controles abaixo movem: todas de uma vez, ou uma predefinição sozinha. Uma predefinição que você não mexeu segue Todas as predefinições.");
         r.now = Some(if picked.is_some() { self.camera_pick } else { 0 });
         r.value = choices[r.now.unwrap_or(0)].clone();
         let lone = choices.len() == 1;
         r.choices = choices;
-        rows.push(r.off_if(lone, "The disc's camera presets were not read, and you have none of your own."));
+        rows.push(r.off_if(lone, "As predefinições de câmera do disco não foram lidas, e você não tem nenhuma sua."));
         let meter = |slider: usize, v: i32| {
             let (lo, hi) = match slider {
                 0 => (i32::from(CAMERA_FOV.0), i32::from(CAMERA_FOV.1)),
@@ -1233,11 +1238,11 @@ impl Menu {
             None => {
                 for (i, (label, about)) in CAMERAS.iter().enumerate() {
                     let mut r = Row::slider(Key::Camera(i), label, v.label(i), meter(i, v.get(i)), about);
-                    r.note = Some("Cross puts it back to the original's.".into());
+                    r.note = Some("O Xis volta para o original.".into());
                     rows.push(r);
                 }
-                rows.push(Row::action(Key::CameraDefault, "Reset to Default", "Back to the port's defaults for this player."));
-                rows.push(Row::action(Key::CameraOriginal, "Reset to Original", "Back to the disc's camera for this player."));
+                rows.push(Row::action(Key::CameraDefault, "Restaurar padrão", "Volta aos padrões desta versão para este jogador."));
+                rows.push(Row::action(Key::CameraOriginal, "Restaurar original", "Volta à câmera do disco para este jogador."));
             }
             Some(pick) => {
                 let look = self.camera_look(pick);
@@ -1245,15 +1250,15 @@ impl Menu {
                     let (lo, hi) = cameras::Look::span(i);
                     let meter = (look.get(i) - lo) as f32 / (hi - lo) as f32;
                     let mut r = Row::slider(Key::CameraOwn(i), label, look.label(i), meter, about);
-                    r.note = Some("Cross puts it back to the original's.".into());
+                    r.note = Some("O Xis volta para o original.".into());
                     rows.push(r);
                 }
                 if pick.custom {
-                    rows.push(Row::action(Key::CameraDelete, "Delete Preset", "Forget this preset of yours."));
+                    rows.push(Row::action(Key::CameraDelete, "Excluir predefinição", "Esquece esta predefinição sua."));
                 } else {
                     rows.push(
-                        Row::action(Key::CameraFollow, "Same as All Presets", "This preset back on All Presets' numbers.")
-                            .off_if(set.own_of(pick.machine, &pick.name).is_none(), "It is on All Presets' numbers already."),
+                        Row::action(Key::CameraFollow, "Igual a todas as predefinições", "Esta predefinição volta aos números de Todas as predefinições.")
+                            .off_if(set.own_of(pick.machine, &pick.name).is_none(), "Já está nos números de Todas as predefinições."),
                     );
                 }
             }
@@ -1261,33 +1266,33 @@ impl Menu {
         rows.push(
             Row::action(
                 Key::CameraSave,
-                "Save as New Preset",
-                "Keep this preset, framed as it is now, under a name of your own: the camera button reaches it after the disc's. On All Presets, the preset this player's rides start on, as All Presets frames it.",
+                "Salvar como nova predefinição",
+                "Guarda esta predefinição, enquadrada como está agora, com um nome seu: o botão de câmera chega nela depois das do disco. Em Todas as predefinições, a predefinição com que as pilotagens deste jogador começam, como Todas as predefinições enquadra.",
             )
-            .off_if(self.camera_to_save().is_none(), "The disc's camera presets were not read, and you have none of your own."),
+            .off_if(self.camera_to_save().is_none(), "As predefinições de câmera do disco não foram lidas, e você não tem nenhuma sua."),
         );
         let overs: Vec<String> = self.camera_over_choices().iter().map(cameras::Pick::label).collect();
-        let about = "What Save as New Preset would keep, written over a preset of your own in its place and under its name. Left and right pick which; Cross asks first.";
+        let about = "O que Salvar como nova predefinição guardaria, escrito por cima de uma predefinição sua no lugar e com o nome dela. Esquerda e direita escolhem qual; o Xis pergunta antes.";
         let over = match overs.is_empty() {
-            true => Row::choice(Key::CameraSaveOver, "Save Over", &["None of Yours"], 0, about),
+            true => Row::choice(Key::CameraSaveOver, "Salvar por cima", &["Nenhuma sua"], 0, about),
             false => {
                 let names: Vec<&str> = overs.iter().map(String::as_str).collect();
-                Row::choice(Key::CameraSaveOver, "Save Over", &names, self.camera_over, about)
+                Row::choice(Key::CameraSaveOver, "Salvar por cima", &names, self.camera_over, about)
             }
         };
-        rows.push(over.off_if(overs.is_empty(), "You have no preset of your own on this machine to save over."));
+        rows.push(over.off_if(overs.is_empty(), "Você não tem predefinição sua nesta máquina para salvar por cima."));
         let cycles: Vec<&str> = cameras::Cycle::ALL.iter().map(|c| c.label()).collect();
         rows.push(
-            Row::choice(Key::CameraCycle, "Camera Button", &cycles, at(&cameras::Cycle::ALL, set.cycle), "What the camera button steps through: the disc's presets, the disc's and then yours, or yours in place of the disc's.")
-                .tips(&["The disc's presets alone.", "The disc's, then yours.", "Yours alone, while you have some for that machine."]),
+            Row::choice(Key::CameraCycle, "Botão de câmera", &cycles, at(&cameras::Cycle::ALL, set.cycle), "Pelo que o botão de câmera passa: as predefinições do disco, as do disco e depois as suas, ou as suas no lugar das do disco.")
+                .tips(&["Só as predefinições do disco.", "As do disco, depois as suas.", "Só as suas, enquanto você tiver alguma para esta máquina."]),
         );
-        rows.push(Row::heading("First Person"));
+        rows.push(Row::heading("Primeira pessoa"));
         let fp = self.settings.fp_adjust[seat];
         for (i, (label, about)) in FIRST_PERSON.iter().enumerate() {
             let (lo, hi) = FpTrim::span(i);
             let meter = (fp.get(i) - lo) as f32 / (hi - lo) as f32;
             let mut r = Row::slider(Key::FirstPerson(i), label, fp.label(i), meter, about);
-            r.note = Some("Cross puts it back to the original's.".into());
+            r.note = Some("O Xis volta para o original.".into());
             rows.push(r);
         }
         rows
@@ -1412,35 +1417,35 @@ impl Menu {
             r.value = value(row);
             r
         };
-        let mut rows = vec![self.player_row("Whose rider and bike this is. Each player in a local game has their own.")];
+        let mut rows = vec![self.player_row("De quem são este piloto e esta moto. Cada jogador num jogo local tem os seus.")];
         match self.tab(Screen::Garage) {
             0 => {
-                let mut name = Row::new(Key::Garage(G::Name), Kind::Opens, "Name", "Painted on the back of the jersey and shown to other players online. Opens the on-screen keyboard.");
+                let mut name = Row::new(Key::Garage(G::Name), Kind::Opens, "Nome", "Pintado nas costas da camisa e mostrado aos outros jogadores online. Abre o teclado na tela.");
                 name.value = self.rider_name(seat);
                 rows.push(name);
-                let mut number = row(G::Number, "Number", "The number on the plate and the jersey.");
-                number.note = Some("Cross types one.".into());
+                let mut number = row(G::Number, "Número", "O número na placa e na camisa.");
+                number.note = Some("O Xis digita um.".into());
                 rows.push(number);
-                rows.push(row(G::Rider, "Gear Set", "Whose gear the rider wears: a maker's, or a pro's own."));
-                rows.push(row(G::Colours, "Colours", "The rider's two colours, used on the gear below."));
-                rows.push(row(G::Outfit, "Jersey/Pants", "One pick for the two, as they come as a set."));
-                let mut save = Row::new(Key::Garage(G::Preset), Kind::Action, "Save as Preset", "Keeps this rider, bike and gear under a name, for the next session or another seat.");
+                rows.push(row(G::Rider, "Conjunto de equipamento", "De quem é o equipamento que o piloto usa: de uma marca, ou o de um profissional."));
+                rows.push(row(G::Colours, "Cores", "As duas cores do piloto, usadas no equipamento abaixo."));
+                rows.push(row(G::Outfit, "Camisa/Calça", "Uma escolha para os dois, pois vêm como conjunto."));
+                let mut save = Row::new(Key::Garage(G::Preset), Kind::Action, "Salvar como predefinição", "Guarda este piloto, moto e equipamento com um nome, para a próxima sessão ou outro jogador.");
                 save.value = value(G::Preset);
-                save.note = Some("Left and right load a saved one.".into());
+                save.note = Some("Esquerda e direita carregam um salvo.".into());
                 rows.push(save);
             }
             // P341: the machines as a grid of tiles, the bike's setup under it.
             TAB_MACHINES => {
                 rows.extend(super::tiles::tile_rows(&self.garage_tiles()));
-                rows.push(Row::heading("Setup"));
-                rows.push(row(G::Tier, "Driving Model", "Race Physics, or Pro Physics: faster bikes."));
+                rows.push(Row::heading("Ajustes"));
+                rows.push(row(G::Tier, "Modelo de pilotagem", "Física de Corrida, ou Física Pro: motos mais rápidas."));
                 rows.push(self.handling_row(seat));
             }
             _ => {
-                rows.push(row(G::Piece(Piece::Helmet), "Helmet", "The helmet, in the rider's colours."));
-                rows.push(row(G::Piece(Piece::Goggles), "Goggles", "The goggles."));
-                rows.push(row(G::Piece(Piece::Gloves), "Gloves", "The gloves."));
-                rows.push(row(G::Piece(Piece::Boots), "Boots", "The boots."));
+                rows.push(row(G::Piece(Piece::Helmet), "Capacete", "O capacete, nas cores do piloto."));
+                rows.push(row(G::Piece(Piece::Goggles), "Óculos", "Os óculos."));
+                rows.push(row(G::Piece(Piece::Gloves), "Luvas", "As luvas."));
+                rows.push(row(G::Piece(Piece::Boots), "Botas", "As botas."));
             }
         }
         rows
@@ -1471,14 +1476,14 @@ impl Menu {
         let pick = self.garages.get(seat).map(|g| g.pick.clone()).unwrap_or_default();
         let first = self.first_handling_pack();
         let now = roster::handling_of(&choices, &pick, roster::BIKE, first.as_deref());
-        let mut r = Row::new(Key::Handling, Kind::Choice, "Handling", HANDLING_HELP);
+        let mut r = Row::new(Key::Handling, Kind::Choice, "Pilotagem", HANDLING_HELP);
         r.choices = choices.iter().map(|c| c.label.clone()).collect();
         r.now = choices.iter().position(|c| c == now);
         r.value = now.label.clone();
         r.note = Some(now.about.clone());
         let why = match (self.settings.mods, choices.len()) {
-            (false, _) => Some("Needs a trick pack in the mods folder"),
-            (true, 1) => Some("MX vs. ATV's and Untamed's come in trick packs in the mods folder's tricks/"),
+            (false, _) => Some("Precisa de um pacote de manobras na pasta de mods"),
+            (true, 1) => Some("As do MX vs. ATV e do Untamed vêm em pacotes de manobras em tricks/ na pasta de mods"),
             _ => None,
         };
         r.off_if(why.is_some(), why.unwrap_or_default())
@@ -1491,7 +1496,7 @@ impl Menu {
         match (look.is_empty(), seat) {
             (false, _) => look,
             (true, 0) => self.settings.name.clone(),
-            _ => "None".into(),
+            _ => "Nenhum".into(),
         }
     }
 
@@ -1521,7 +1526,7 @@ impl Menu {
 
     /// Whose the page is, for its tag: `All` or `2P`.
     pub fn mods_whose(&self) -> String {
-        self.mods_seat().map_or_else(|| "All".into(), |s| format!("{}P", s + 1))
+        self.mods_seat().map_or_else(|| "Todos".into(), |s| format!("{}P", s + 1))
     }
 
     /// The knobs that are not this page's to set: the world's for anyone but the host, and online
@@ -1529,21 +1534,21 @@ impl Menu {
     fn knob_held(&self, knob: Knob) -> Option<&'static str> {
         // P272: online rides have no helicopter to take (P289 carries the cars' to every seat's own).
         if knob.category() == Category::Kiowa && (self.guest || self.lobby.room.is_some()) {
-            return Some("Online rides have no Kiowa yet.");
+            return Some("Pilotagens online ainda não têm Kiowa.");
         }
         // MD37d: the quad is offline only.
         if knob.category() == Category::Atv && (self.guest || self.lobby.room.is_some()) {
-            return Some("Online rides have no quad yet.");
+            return Some("Pilotagens online ainda não têm quadriciclo.");
         }
         // MD39c: MX vs. ATV's cars are offline only.
         if knob.category() == Category::MxvatvCars && (self.guest || self.lobby.room.is_some()) {
-            return Some("Online rides have no MX vs. ATV car yet.");
+            return Some("Pilotagens online ainda não têm carro do MX vs. ATV.");
         }
         match self.mods_own() {
             None => None,
-            Some(_) if !knob.per_seat() => Some("The world's: only the host sets it."),
+            Some(_) if !knob.per_seat() => Some("Do mundo: só o anfitrião define."),
             Some(_) if self.guest || self.lobby.room.is_some() => {
-                (!game_sim::modifiers::online::seat_own(knob)).then_some("Online every seat flies the host's biplane: only the host sets it.")
+                (!game_sim::modifiers::online::seat_own(knob)).then_some("Online todo jogador voa no biplano do anfitrião: só o anfitrião define.")
             }
             Some(_) => None,
         }
@@ -1568,14 +1573,14 @@ impl Menu {
         let mut player = match own {
             // Not the host: their own seat, and nobody else's.
             Some(s) => {
-                let mut r = self.player_row("Your own modifiers. The world's, and everyone else's, are the host's to set.");
+                let mut r = self.player_row("Seus próprios modificadores. Os do mundo, e os de todo mundo, quem define é o anfitrião.");
                 r.choices = vec![format!("{}P", s + 1)];
                 (r.now, r.value) = (Some(0), r.choices[0].clone());
-                r.off_if(true, "Only the host sets another player's.")
+                r.off_if(true, "Só o anfitrião define os de outro jogador.")
             }
             None => {
-                let mut r = self.player_row("Whose modifiers these are. All Players sets every player's at once. Gravity, air drag and time scale are the world's, so they're everyone's.");
-                r.choices.insert(0, "All Players".into());
+                let mut r = self.player_row("De quem são estes modificadores. Todos os jogadores define os de todos de uma vez. Gravidade, resistência do ar e escala de tempo são do mundo, então são de todos.");
+                r.choices.insert(0, "Todos os jogadores".into());
                 let at = if self.mods_all { 0 } else { self.player.min(PLAYERS - 1) + 1 };
                 (r.now, r.value) = (Some(at), r.choices[at].clone());
                 r
@@ -1584,8 +1589,8 @@ impl Menu {
         // When a change takes (P98): the ride under the pause's as it closes, else the next ride's.
         player.note = Some(match (self.stack.first(), &held) {
             (_, Some(why)) => why.clone(),
-            (Some(Screen::Pause), None) => "Changes take when the pause closes.".into(),
-            _ => "Changes are the next ride's.".into(),
+            (Some(Screen::Pause), None) => "As mudanças valem quando a pausa fechar.".into(),
+            _ => "As mudanças valem na próxima pilotagem.".into(),
         });
         let mut rows = vec![player, self.mods_machine_row()];
         let category = self.mods_category();
@@ -1597,17 +1602,17 @@ impl Menu {
                 Knob::PlaneMaxG if shown == game_sim::modifiers::ORIGINAL => 1.0,
                 _ => f32::from(shown.saturating_sub(knob.least())) / f32::from(knob.most() - knob.least()),
             };
-            let value = v.map_or_else(|| "Mixed".into(), |v| knob.shown(v));
+            let value = v.map_or_else(|| "Misto".into(), |v| knob.shown(v));
             let mut r = Row::slider(Key::Knob(knob), knob.label(), value, meter, knob.blurb());
             r.world = !knob.per_seat();
             r.note = Some(
                 match (r.world, v, knob) {
-                    (true, _, _) => "The world's: one value for every player.",
-                    (false, None, _) => "Players differ. A step sets every player's from 1P's; Cross puts them all back.",
-                    (false, Some(_), Knob::PlaneMaxG) if self.mods_seat().is_none() => "Every player's. Off is the original game.",
-                    (false, Some(_), Knob::PlaneMaxG) => "This player's. Off is the original game.",
-                    (false, Some(_), _) if self.mods_seat().is_none() => "Every player's. 100% is the original game.",
-                    _ => "This player's. 100% is the original game.",
+                    (true, _, _) => "Do mundo: um valor para todos os jogadores.",
+                    (false, None, _) => "Os jogadores diferem. Um passo define todos a partir do 1P; o Xis volta todos.",
+                    (false, Some(_), Knob::PlaneMaxG) if self.mods_seat().is_none() => "De todos os jogadores. Desligado é o jogo original.",
+                    (false, Some(_), Knob::PlaneMaxG) => "Deste jogador. Desligado é o jogo original.",
+                    (false, Some(_), _) if self.mods_seat().is_none() => "De todos os jogadores. 100% é o jogo original.",
+                    _ => "Deste jogador. 100% é o jogo original.",
                 }
                 .into(),
             );
@@ -1619,35 +1624,35 @@ impl Menu {
             rows.extend(self.wrecks_rows());
             rows.extend(self.props_rows());
         }
-        rows.push(Row::heading("Presets"));
+        rows.push(Row::heading("Predefinições"));
         let names: Vec<&str> = self.settings.presets.iter().map(|(n, _)| n.as_str()).collect();
         let none = names.is_empty();
         let whose = match self.mods_seat() {
-            None => "every player's",
-            Some(_) => "this player's",
+            None => "de todos os jogadores",
+            Some(_) => "deste jogador",
         };
         let load = match none {
-            true => Row::choice(Key::LoadPreset, "Load Preset", &["None Saved"], 0, "A saved set of modifiers."),
-            false => Row::choice(Key::LoadPreset, "Load Preset", &names, self.mod_preset, &format!("A saved set of modifiers, as {whose}.")),
+            true => Row::choice(Key::LoadPreset, "Carregar predefinição", &["Nenhuma salva"], 0, "Um conjunto salvo de modificadores."),
+            false => Row::choice(Key::LoadPreset, "Carregar predefinição", &names, self.mod_preset, &format!("Um conjunto salvo de modificadores, {whose}.")),
         };
-        rows.push(load.off_if(none, "No presets saved yet").off_if(held.is_some(), held.as_deref().unwrap_or("")));
-        rows.push(Row::action(Key::SavePreset, "Save Preset", &format!("Name and keep {whose} set, with the world's. Any player can load it.")));
+        rows.push(load.off_if(none, "Nenhuma predefinição salva ainda").off_if(held.is_some(), held.as_deref().unwrap_or("")));
+        rows.push(Row::action(Key::SavePreset, "Salvar predefinição", &format!("Nomeie e guarde o conjunto {whose}, com os do mundo. Qualquer jogador pode carregar.")));
         let over = match names.get(self.mod_preset.min(names.len().saturating_sub(1))) {
-            Some(name) => format!("Save Over {name}"),
-            None => "Save Over".into(),
+            Some(name) => format!("Salvar por cima de {name}"),
+            None => "Salvar por cima".into(),
         };
         rows.push(
-            Row::action(Key::SaveOverPreset, &over, &format!("Keep {whose} set, with the world's, over the preset Load Preset is on, under its name. Asks first."))
-                .off_if(none, "No presets saved yet")
+            Row::action(Key::SaveOverPreset, &over, &format!("Guarda o conjunto {whose}, com os do mundo, por cima da predefinição em que Carregar predefinição está, com o nome dela. Pergunta antes."))
+                .off_if(none, "Nenhuma predefinição salva ainda")
                 .off_if(held.is_some(), held.as_deref().unwrap_or("")),
         );
-        rows.push(Row::action(Key::DeletePreset, "Delete Preset", "Forgets the preset Load Preset is on.").off_if(none, "No presets saved yet"));
+        rows.push(Row::action(Key::DeletePreset, "Excluir predefinição", "Esquece a predefinição em que Carregar predefinição está.").off_if(none, "Nenhuma predefinição salva ainda"));
         let reset = match self.mods_seat() {
-            None => "Every modifier back to the original game, Wrecks and Air Wrecks on.",
-            Some(_) if own.is_some() => "Your own modifiers back to the original game.",
-            Some(_) => "This player's modifiers back to the original game; the world's stay.",
+            None => "Todos os modificadores de volta ao jogo original, Quedas e Quedas no ar ligadas.",
+            Some(_) if own.is_some() => "Seus modificadores de volta ao jogo original.",
+            Some(_) => "Os modificadores deste jogador de volta ao jogo original; os do mundo ficam.",
         };
-        rows.push(Row::action(Key::ResetMods, "Reset to Original", reset).off_if(held.is_some(), held.as_deref().unwrap_or("")));
+        rows.push(Row::action(Key::ResetMods, "Restaurar original", reset).off_if(held.is_some(), held.as_deref().unwrap_or("")));
         rows
     }
 
@@ -1692,10 +1697,10 @@ impl Menu {
         let now = all.iter().position(|c| *c == self.mods_category()).unwrap_or(0);
         let mut r = Row::choice(
             Key::ModsMachine,
-            "Machine",
+            "Máquina",
             &names,
             now,
-            "Whose modifiers show below: one machine's at a time, or the world's. Every one is kept, shown or not, and a preset holds them all.",
+            "De quem são os modificadores abaixo: de uma máquina por vez, ou do mundo. Todos ficam guardados, mostrados ou não, e uma predefinição guarda todos.",
         );
         let m = &self.settings.modifiers;
         r.tips = all
@@ -1705,7 +1710,7 @@ impl Menu {
                 if *c == Category::Bike {
                     n += self.wrecks_changed();
                 }
-                if n == 0 { "Original".into() } else { format!("{n} changed") }
+                if n == 0 { "Original".into() } else { format!("{n} alterados") }
             })
             .collect();
         r
@@ -1821,28 +1826,28 @@ impl Menu {
     }
 
     fn mods_rows(&self) -> Vec<Row> {
-        let mut rows = vec![Row::on_off(Key::ModsFolder, "Read the Mods Folder", self.settings.mods, "Off, nothing is read from mods/ beside the disc and every pick is the disc's alone.")];
-        rows.push(Row::new(Key::Store, Kind::Opens, "Browse the Store", "Tracks, trick packs and music from the openMX mod store, checked and installed into the mods folder."));
-        rows.push(Row::new(Key::Upload, Kind::Opens, "Upload to the Store", "Share mods you made on the openMX mod store, signed in with a Hugging Face token; and take yours down."));
-        rows.push(Row::heading("Installed"));
+        let mut rows = vec![Row::on_off(Key::ModsFolder, "Ler a pasta de mods", self.settings.mods, "Desligado, nada é lido de mods/ ao lado do disco e toda escolha é só do disco.")];
+        rows.push(Row::new(Key::Store, Kind::Opens, "Explorar a loja", "Pistas, pacotes de manobras e música da loja de mods do openMX, conferidos e instalados na pasta de mods."));
+        rows.push(Row::new(Key::Upload, Kind::Opens, "Enviar para a loja", "Compartilhe mods que você fez na loja de mods do openMX, conectado com um token do Hugging Face; e retire os seus."));
+        rows.push(Row::heading("Instalados"));
         let packs = self.packs();
         if packs.is_empty() && self.music_seen.is_empty() {
-            rows.push(Row::heading("Nothing in the mods folder"));
+            rows.push(Row::heading("Nada na pasta de mods"));
         }
         for (i, p) in packs.iter().enumerate() {
             let on = !self.settings.mods_off.contains(&p.prefix);
-            let tracks = if p.tracks == 1 { "1 track".to_string() } else { format!("{} tracks", p.tracks) };
-            let mut r = Row::on_off(Key::Pack(i), &p.name, on, &format!("{tracks}, listed under Mods on Free Ride."));
-            r.note = Some(format!("{} in the folder", p.prefix));
-            rows.push(r.off_if(!self.settings.mods, "The mods folder is off"));
+            let tracks = if p.tracks == 1 { "1 pista".to_string() } else { format!("{} pistas", p.tracks) };
+            let mut r = Row::on_off(Key::Pack(i), &p.name, on, &format!("{tracks}, listadas em Mods no Free Ride."));
+            r.note = Some(format!("{} na pasta", p.prefix));
+            rows.push(r.off_if(!self.settings.mods, "A pasta de mods está desligada"));
         }
         // The music packs beside them (P122), each switched by its whole id.
         for (i, (id, name, songs)) in self.music_packs().iter().enumerate() {
             let on = !self.settings.mods_off.contains(id);
-            let songs = if *songs == 1 { "1 song".to_string() } else { format!("{songs} songs") };
-            let mut r = Row::on_off(Key::MusicPack(i), name, on, &format!("Music pack, {songs}, for the User Soundtracks slider."));
-            r.note = Some(format!("music/{id} in the folder"));
-            rows.push(r.off_if(!self.settings.mods, "The mods folder is off"));
+            let songs = if *songs == 1 { "1 música".to_string() } else { format!("{songs} músicas") };
+            let mut r = Row::on_off(Key::MusicPack(i), name, on, &format!("Pacote de música, {songs}, para o controle Trilhas do usuário."));
+            r.note = Some(format!("music/{id} na pasta"));
+            rows.push(r.off_if(!self.settings.mods, "A pasta de mods está desligada"));
         }
         rows
     }
@@ -2440,7 +2445,7 @@ impl Departure {
 /// The Fog slider's names for its steps (P276): how many times the original's.
 pub fn graphics_label(g: Graphics) -> &'static str {
     match g {
-        Graphics::Full => "Whole Map",
+        Graphics::Full => "Mapa inteiro",
         Graphics::Original => "Original",
         Graphics::Far => "4x",
         Graphics::Farther => "8x",
@@ -2449,7 +2454,7 @@ pub fn graphics_label(g: Graphics) -> &'static str {
         Graphics::Times(6) => "6x",
         Graphics::Times(12) => "12x",
         Graphics::Times(16) => "16x",
-        Graphics::Times(_) => "Custom",
+        Graphics::Times(_) => "Personalizado",
     }
 }
 

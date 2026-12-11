@@ -54,7 +54,7 @@ impl Up {
     /// Its status line.
     pub fn line(&self) -> &str {
         match self {
-            Up::Waiting => "Waiting to upload",
+            Up::Waiting => "Aguardando para enviar",
             Up::Working(s) | Up::Done(s) | Up::Skipped(s) | Up::Failed(s) => s,
         }
     }
@@ -93,7 +93,7 @@ pub fn account(dir: &Path) -> Option<(String, String)> {
 /// Keeps `text` as the token (empty: signed out).
 fn keep(dir: &Path, text: &str) -> Result<(), String> {
     #[cfg(not(target_arch = "wasm32"))]
-    return write_private(&dir.join(TOKEN), text).map_err(|e| format!("can't keep the token: {e}"));
+    return write_private(&dir.join(TOKEN), text).map_err(|e| format!("não foi possível guardar o token: {e}"));
     #[cfg(target_arch = "wasm32")]
     {
         let _ = dir;
@@ -125,7 +125,7 @@ pub fn clipboard() -> Result<String, String> {
     {
         let t = crate::web_host::pasted();
         if t.is_empty() {
-            return Err("Paste the token into the page (Ctrl+V), then pick Paste token".into());
+            return Err("Cole o token na página (Ctrl+V) e depois escolha Colar token".into());
         }
         Ok(t)
     }
@@ -145,7 +145,7 @@ pub fn clipboard() -> Result<String, String> {
                 }
             }
         }
-        Err("Can't read the clipboard (wl-paste, xclip or xsel)".into())
+        Err("Não foi possível ler a área de transferência (wl-paste, xclip ou xsel)".into())
     }
 }
 
@@ -216,42 +216,42 @@ pub fn locals(mods: &Path) -> Vec<Local> {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn files_of(dir: &Path) -> Result<Vec<(String, PathBuf)>, String> {
     fn walk(at: &Path, rel: &str, out: &mut Vec<(String, PathBuf)>, total: &mut u64) -> Result<(), String> {
-        let mut list: Vec<_> = std::fs::read_dir(at).map_err(|e| format!("can't read {}: {e}", at.display()))?.flatten().collect();
+        let mut list: Vec<_> = std::fs::read_dir(at).map_err(|e| format!("não foi possível ler {}: {e}", at.display()))?.flatten().collect();
         list.sort_by_key(|e| e.file_name());
         for e in list {
-            let name = e.file_name().into_string().map_err(|_| format!("a file name in {} that isn't UTF-8", at.display()))?;
+            let name = e.file_name().into_string().map_err(|_| format!("um nome de arquivo em {} que não é UTF-8", at.display()))?;
             let path = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
-            let meta = std::fs::symlink_metadata(e.path()).map_err(|err| format!("can't read {path}: {err}"))?;
+            let meta = std::fs::symlink_metadata(e.path()).map_err(|err| format!("não foi possível ler {path}: {err}"))?;
             if name == ".DS_Store" || (rel.is_empty() && name == STAMP) {
                 continue;
             }
             if !plain(&path) {
-                return Err(format!("`{path}`: not a plain file name"));
+                return Err(format!("`{path}`: não é um nome de arquivo simples"));
             }
             if meta.file_type().is_symlink() {
-                return Err(format!("`{path}`: a link, and a mod is plain files"));
+                return Err(format!("`{path}`: um link, e um mod é só arquivos simples"));
             }
             if meta.is_dir() {
                 walk(&e.path(), &path, out, total)?;
                 continue;
             }
             if !meta.is_file() {
-                return Err(format!("`{path}`: not a plain file"));
+                return Err(format!("`{path}`: não é um arquivo simples"));
             }
             let ext = name.rsplit_once('.').map(|x| x.1.to_ascii_lowercase()).unwrap_or_default();
             if !EXTENSIONS.contains(&ext.as_str()) {
-                return Err(format!("`{path}`: a .{ext} file, and a mod is data only"));
+                return Err(format!("`{path}`: um arquivo .{ext}, e um mod é só dados"));
             }
             if meta.len() > MAX_FILE {
-                return Err(format!("`{path}` is {}, and one file of a store mod is {} at most", size_words(meta.len()), size_words(MAX_FILE)));
+                return Err(format!("`{path}` tem {}, e um arquivo de um mod da loja tem no máximo {}", size_words(meta.len()), size_words(MAX_FILE)));
             }
             *total += meta.len();
             if *total > MAX_TOTAL {
-                return Err(format!("too big for the store: its files come to more than {}, the most a store mod may hold", size_words(MAX_TOTAL)));
+                return Err(format!("grande demais para a loja: os arquivos dele somam mais de {}, o máximo que um mod da loja pode ter", size_words(MAX_TOTAL)));
             }
             out.push((path, e.path()));
             if out.len() > MAX_ENTRIES {
-                return Err(format!("too many files for the store: more than {MAX_ENTRIES}, and a store mod has {MAX_ENTRIES} at most"));
+                return Err(format!("arquivos demais para a loja: mais de {MAX_ENTRIES}, e um mod da loja tem no máximo {MAX_ENTRIES}"));
             }
         }
         Ok(())
@@ -259,7 +259,7 @@ pub fn files_of(dir: &Path) -> Result<Vec<(String, PathBuf)>, String> {
     let (mut out, mut total) = (Vec::new(), 0);
     walk(dir, "", &mut out, &mut total)?;
     if !out.iter().any(|f| f.0 == "mod.json") {
-        return Err("no mod.json".into());
+        return Err("sem mod.json".into());
     }
     Ok(out)
 }
@@ -272,20 +272,20 @@ pub fn pack_telling(files: &[(String, PathBuf)], to: &Path, tell: &dyn Fn((u64, 
     use std::io::Write;
     let all: u64 = files.iter().map(|f| std::fs::metadata(&f.1).map_or(0, |m| m.len())).sum();
     let mut read = 0u64;
-    let mut out = std::io::BufWriter::new(std::fs::File::create(to).map_err(|e| format!("can't write {}: {e}", to.display()))?);
+    let mut out = std::io::BufWriter::new(std::fs::File::create(to).map_err(|e| format!("não foi possível escrever em {}: {e}", to.display()))?);
     let (mut at, mut hash, mut dir) = (0u64, Sha256::new(), Vec::new());
     let mut put = |b: &[u8], at: &mut u64| -> Result<(), String> {
         *at += b.len() as u64;
         if *at > MAX_ZIP {
-            return Err(format!("the zip is more than {} MB", MAX_ZIP >> 20));
+            return Err(format!("o zip tem mais de {} MB", MAX_ZIP >> 20));
         }
         hash.update(b);
-        out.write_all(b).map_err(|e| format!("can't write the zip: {e}"))
+        out.write_all(b).map_err(|e| format!("não foi possível escrever o zip: {e}"))
     };
     let le16 = |n: usize| (n as u16).to_le_bytes();
     let le32 = |n: u64| (n as u32).to_le_bytes();
     for (name, path) in files {
-        let data = std::fs::read(path).map_err(|e| format!("can't read {name}: {e}"))?;
+        let data = std::fs::read(path).map_err(|e| format!("não foi possível ler {name}: {e}"))?;
         if (read + data.len() as u64) / (STEP_MB << 20) != read / (STEP_MB << 20) {
             tell(((read + data.len() as u64) >> 20, all >> 20));
         }
@@ -331,7 +331,7 @@ pub fn pack_telling(files: &[(String, PathBuf)], to: &Path, tell: &dyn Fn((u64, 
     let end = [&0x0605_4b50u32.to_le_bytes()[..], &le16(0), &le16(0), &le16(n), &le16(n), &le32(dir.len() as u64), &le32(dir_at), &le16(0)].concat();
     put(&end, &mut at)?;
     drop(put);
-    out.flush().map_err(|e| format!("can't write the zip: {e}"))?;
+    out.flush().map_err(|e| format!("não foi possível escrever o zip: {e}"))?;
     Ok((at, hex(&hash.finalize())))
 }
 
@@ -365,13 +365,13 @@ impl Blob {
             Blob::File(path, size, _) => {
                 use std::io::{Read, Seek, SeekFrom};
                 let n = n.min(size.saturating_sub(at) as usize);
-                let mut f = std::fs::File::open(path).map_err(|e| format!("can't read the zip: {e}"))?;
+                let mut f = std::fs::File::open(path).map_err(|e| format!("não foi possível ler o zip: {e}"))?;
                 let mut b = vec![0; n];
-                f.seek(SeekFrom::Start(at)).and_then(|_| f.read_exact(&mut b)).map_err(|e| format!("can't read the zip: {e}"))?;
+                f.seek(SeekFrom::Start(at)).and_then(|_| f.read_exact(&mut b)).map_err(|e| format!("não foi possível ler o zip: {e}"))?;
                 Ok(b)
             }
             #[cfg(target_arch = "wasm32")]
-            Blob::File(..) => Err("no files to read in the browser".into()),
+            Blob::File(..) => Err("sem arquivos para ler no navegador".into()),
         }
     }
 
@@ -386,15 +386,15 @@ impl Blob {
             Blob::Bytes(b) => Ok(b.clone().into()),
             #[cfg(not(target_arch = "wasm32"))]
             Blob::File(path, size, _) => {
-                let f = tokio::fs::File::open(path).await.map_err(|e| format!("can't read the zip: {e}"))?;
-                let on_disk = f.metadata().await.map_err(|e| format!("can't read the zip: {e}"))?.len();
+                let f = tokio::fs::File::open(path).await.map_err(|e| format!("não foi possível ler o zip: {e}"))?;
+                let on_disk = f.metadata().await.map_err(|e| format!("não foi possível ler o zip: {e}"))?.len();
                 if on_disk != *size {
-                    return Err(format!("the zip changed while uploading: {on_disk} bytes, not {size}"));
+                    return Err(format!("o zip mudou durante o envio: {on_disk} bytes, não {size}"));
                 }
                 Ok(f.into())
             }
             #[cfg(target_arch = "wasm32")]
-            Blob::File(..) => Err("no files to read in the browser".into()),
+            Blob::File(..) => Err("sem arquivos para ler no navegador".into()),
         }
     }
 }
@@ -435,27 +435,27 @@ pub fn package_telling(mods: &Path, l: &Local, author: &str, tell: &dyn Fn(Strin
     bake_picture(mods, l, tell);
     let files = files_of(&l.dir)?;
     let to = mods.join(format!(".upload-{}.zip", safe(&l.id)));
-    let got = pack_telling(&files, &to, &|(got, all)| tell(format!("Packing {}: {got} / {all} MB", l.name)));
+    let got = pack_telling(&files, &to, &|(got, all)| tell(format!("Compactando {}: {got} / {all} MB", l.name)));
     let (size, sha256) = got.inspect_err(|_| {
         let _ = std::fs::remove_file(&to);
     })?;
     let meta = Meta { id: l.id.clone(), kind: l.kind, name: l.name.clone(), author: plain_text(author, 40), source: l.source.clone(), version: l.version.clone(), size, sha256, standard: track_mods::STANDARD, category: l.category.clone() };
     // the guard first: a refused zip goes too
     let mut p = Packed { meta, zip: Blob::File(to.clone(), size, String::new()), preview: None };
-    let mut f = std::fs::File::open(&to).map_err(|e| format!("can't read the zip: {e}"))?;
+    let mut f = std::fs::File::open(&to).map_err(|e| format!("não foi possível ler o zip: {e}"))?;
     let mut read = |at: u64, n: usize| -> Result<Vec<u8>, String> {
         let mut b = vec![0; n];
-        f.seek(SeekFrom::Start(at)).and_then(|_| f.read_exact(&mut b)).map_err(|_| "the zip is cut short".to_string())?;
+        f.seek(SeekFrom::Start(at)).and_then(|_| f.read_exact(&mut b)).map_err(|_| "o zip está cortado".to_string())?;
         Ok(b)
     };
     let dir = ZipDir::read(size, &mut read)?;
     // the store's own meta check, as Browse reads it back
-    let meta = meta_of(&serde_json::to_vec(&p.meta).unwrap_or_default(), &l.id).ok_or("its meta.json would not read back (name, id or size)")?;
+    let meta = meta_of(&serde_json::to_vec(&p.meta).unwrap_or_default(), &l.id).ok_or("o meta.json dele não pôde ser relido (nome, id ou tamanho)")?;
     dir.check_mod_json(&mut read, &meta)?;
     let (all, mut done) = (dir.files.iter().map(|f| f.size).sum::<u64>(), 0u64);
     dir.each(&mut read, |_, b| {
         if (done + b.len() as u64) / (STEP_MB << 20) != done / (STEP_MB << 20) {
-            tell(format!("Checking {}: {} / {} MB", l.name, (done + b.len() as u64) >> 20, all >> 20));
+            tell(format!("Verificando {}: {} / {} MB", l.name, (done + b.len() as u64) >> 20, all >> 20));
         }
         done += b.len() as u64;
         Ok(())
@@ -478,7 +478,7 @@ fn bake_picture(mods: &Path, l: &Local, tell: &dyn Fn(String)) {
     }
     let exe = if cfg!(test) { None } else { std::env::current_exe().ok() };
     if exe.is_some() && crate::track_previews::kept(mods, &l.id).is_none() && !crate::track_previews::own(mods, &l.id).is_file() {
-        tell(format!("Taking a picture of {}", l.name));
+        tell(format!("Tirando uma foto de {}", l.name));
     }
     match crate::track_previews::bake(mods, &l.id, exe.as_deref()) {
         Ok(true) => println!("store: {}'s picture baked into {}", l.id, crate::track_previews::OWN),
@@ -490,7 +490,7 @@ fn bake_picture(mods: &Path, l: &Local, tell: &dyn Fn(String)) {
 /// The browser has no mods of the player's own to upload.
 #[cfg(target_arch = "wasm32")]
 pub fn package(_: &Path, _: &Local, _: &str) -> Result<Packed, String> {
-    Err("uploads run in the desktop game".into())
+    Err("os envios rodam no jogo de PC".into())
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -572,8 +572,8 @@ fn version(s: &str) -> Vec<u64> {
 pub fn plan(old: Option<&Entry>, new: &Meta) -> Plan {
     match old {
         None => Plan::New,
-        Some(o) if o.meta.sha256 == new.sha256 => Plan::Skip("this copy is on the store already".into()),
-        Some(o) if version(&o.meta.version) > version(&new.version) => Plan::Skip(format!("the store has a newer version ({})", o.meta.version)),
+        Some(o) if o.meta.sha256 == new.sha256 => Plan::Skip("esta cópia já está na loja".into()),
+        Some(o) if version(&o.meta.version) > version(&new.version) => Plan::Skip(format!("a loja tem uma versão mais nova ({})", o.meta.version)),
         Some(o) => pr_of(&o.rev).map_or(Plan::New, Plan::Onto),
     }
 }
@@ -628,18 +628,18 @@ impl Store {
     /// A read-only token is refused: it cannot open a pull request's commit.
     pub fn sign_in(&self, pasted: &str) {
         let Some(token) = token_in(pasted) else {
-            return self.send(Event::Signed(Err("No Hugging Face token (hf_…) on the clipboard: copy one, then Paste token".into())));
+            return self.send(Event::Signed(Err("Nenhum token do Hugging Face (hf_…) na área de transferência: copie um e depois use Colar token".into())));
         };
         let s = self.clone();
         self.spawn(async move {
             let got = async {
-                let r = s.call(s.client.get(format!("{}/api/whoami-v2", s.base)).bearer_auth(&token)).await.map_err(|e| format!("Hugging Face didn't take that token ({e})"))?;
-                let name = plain_text(r["name"].as_str().ok_or("Hugging Face sent no account name")?, 40);
+                let r = s.call(s.client.get(format!("{}/api/whoami-v2", s.base)).bearer_auth(&token)).await.map_err(|e| format!("O Hugging Face não aceitou esse token ({e})"))?;
+                let name = plain_text(r["name"].as_str().ok_or("O Hugging Face não enviou o nome da conta")?, 40);
                 if name.is_empty() {
-                    return Err("Hugging Face sent no account name".to_string());
+                    return Err("O Hugging Face não enviou o nome da conta".to_string());
                 }
                 if r["auth"]["accessToken"]["role"] == "read" {
-                    return Err("That token can only read: make one with write access".into());
+                    return Err("Esse token só pode ler: crie um com acesso de escrita".into());
                 }
                 keep(&s.dir, &format!("{name}\n{token}\n"))?;
                 Ok(name)
@@ -660,7 +660,7 @@ impl Store {
 
     /// A request's JSON answer, or what went wrong (the status and what the Hub said).
     async fn call(&self, r: reqwest::RequestBuilder) -> Result<Value, String> {
-        let r = r.send().await.map_err(|e| format!("can't reach Hugging Face: {e}"))?;
+        let r = r.send().await.map_err(|e| format!("não foi possível alcançar o Hugging Face: {e}"))?;
         let status = r.status();
         let body = r.bytes().await.map_err(|e| e.to_string())?;
         if status.as_u16() == 429 {
@@ -721,7 +721,7 @@ impl Store {
         }
         // no upload action: the store has these bytes already
         let Some(up) = o["actions"].get("upload") else { return Ok(()) };
-        let href = up["href"].as_str().ok_or("LFS: no upload URL")?;
+        let href = up["href"].as_str().ok_or("LFS: sem URL de envio")?;
         let header = up["header"].as_object().cloned().unwrap_or_default();
         let file = path.rsplit('/').next().unwrap_or(path);
         let mb = b.len().div_ceil(1 << 20);
@@ -731,40 +731,40 @@ impl Store {
                 parts.sort();
                 let mut done = Vec::new();
                 for (i, (n, url)) in parts.iter().enumerate() {
-                    tell(format!("Uploading {file}: {} / {mb} MB", (i as u64 * size) >> 20));
+                    tell(format!("Enviando {file}: {} / {mb} MB", (i as u64 * size) >> 20));
                     // P241: a part cut short (or refused by a busy server) is sent again
                     let mut tries = 0;
                     let etag = loop {
                         tries += 1;
                         let chunk = b.read(i as u64 * size, size as usize)?;
                         let why = match self.client.put(url).body(chunk).send().await {
-                            Ok(r) if r.status().is_success() => break r.headers().get("etag").and_then(|v| v.to_str().ok()).ok_or("upload: no ETag back")?.to_string(),
-                            Ok(r) if !r.status().is_server_error() => return Err(format!("upload refused: {}", r.status().as_u16())),
-                            Ok(r) => format!("upload refused: {}", r.status().as_u16()),
-                            Err(e) => format!("upload cut short: {e}"),
+                            Ok(r) if r.status().is_success() => break r.headers().get("etag").and_then(|v| v.to_str().ok()).ok_or("envio: nenhum ETag de volta")?.to_string(),
+                            Ok(r) if !r.status().is_server_error() => return Err(format!("envio recusado: {}", r.status().as_u16())),
+                            Ok(r) => format!("envio recusado: {}", r.status().as_u16()),
+                            Err(e) => format!("envio interrompido: {e}"),
                         };
                         if tries >= PART_TRIES {
-                            return Err(format!("{why}, {PART_TRIES} times on part {n}: Upload again to retry"));
+                            return Err(format!("{why}, {PART_TRIES} vezes na parte {n}: envie de novo para tentar outra vez"));
                         }
-                        tell(format!("Uploading {file}: part {n} cut short, sending it again"));
+                        tell(format!("Enviando {file}: parte {n} interrompida, enviando de novo"));
                     };
                     done.push(json!({ "partNumber": n, "etag": etag }));
                 }
                 self.call(self.client.post(href).header("Accept", lfs).header("Content-Type", lfs).body(json!({ "oid": oid, "parts": done }).to_string())).await?;
             }
             _ => {
-                tell(format!("Uploading {file} ({mb} MB)"));
+                tell(format!("Enviando {file} ({mb} MB)"));
                 let mut put = self.client.put(href).header("Content-Length", b.len()).body(b.body().await?);
                 for (k, v) in &header {
                     if let Some(v) = v.as_str() {
                         put = put.header(k.as_str(), v);
                     }
                 }
-                put.send().await.map_err(|e| format!("upload cut short: {e}"))?.error_for_status().map_err(|e| format!("upload refused: {e}"))?;
+                put.send().await.map_err(|e| format!("envio interrompido: {e}"))?.error_for_status().map_err(|e| format!("envio recusado: {e}"))?;
             }
         }
         if let Some(v) = o["actions"].get("verify") {
-            let href = v["href"].as_str().ok_or("LFS: no verify URL")?;
+            let href = v["href"].as_str().ok_or("LFS: sem URL de verificação")?;
             self.call(self.client.post(href).bearer_auth(token).header("Accept", lfs).header("Content-Type", lfs).body(json!({ "oid": oid, "size": b.len() }).to_string())).await?;
         }
         Ok(())
@@ -781,7 +781,7 @@ impl Store {
     /// My public mods ([`Event::Mine`]).
     pub fn mine(&self) {
         let Some((name, _)) = account(&self.dir) else {
-            return self.send(Event::Mine(Err("Sign in to see your mods on the store".into())));
+            return self.send(Event::Mine(Err("Entre para ver seus mods na loja".into())));
         };
         let s = self.clone();
         self.spawn(async move { s.send(Event::Mine(s.uploads_of(&name).await)) });
@@ -802,10 +802,10 @@ impl Store {
     /// PR deleting it, gone when a maintainer merges that.
     pub fn take_down(&self, e: &Entry, mine: &[Entry]) {
         let Some((name, token)) = account(&self.dir) else {
-            return self.send(Event::TakenDown(e.key(), Err("Sign in to take a mod down".into())));
+            return self.send(Event::TakenDown(e.key(), Err("Entre para tirar um mod da loja".into())));
         };
         if !e.meta.author.eq_ignore_ascii_case(&name) {
-            return self.send(Event::TakenDown(e.key(), Err(format!("{} is {}'s, not yours", e.meta.name, e.meta.author))));
+            return self.send(Event::TakenDown(e.key(), Err(format!("{} é de {}, não seu", e.meta.name, e.meta.author))));
         }
         let shared = mine.iter().any(|o| o.rev == e.rev && o.meta.id != e.meta.id);
         let (e, s) = (e.clone(), self.clone());
@@ -816,16 +816,16 @@ impl Store {
                 let said = match pr_of(&e.rev) {
                     Some(n) if shared => {
                         s.commit(&token, &format!("Remove mod {title} ({id})"), &[], &[format!("mods/{id}")], To::Pr(n), &none).await?;
-                        format!("{title} is off the store: taken out of your pull request #{n}.")
+                        format!("{title} saiu da loja: removido do seu pull request #{n}.")
                     }
                     Some(n) => {
                         let body = json!({ "status": "closed", "comment": format!("Taken down by its uploader from openMX ({id}).") });
                         s.call(s.client.post(format!("{}/api/datasets/{REPO}/discussions/{n}/status", s.base)).bearer_auth(&token).header("Content-Type", "application/json").body(body.to_string())).await?;
-                        format!("{title} is off the store: its pull request #{n} is closed.")
+                        format!("{title} saiu da loja: o pull request #{n} dele foi fechado.")
                     }
                     None => {
                         let r = s.commit(&token, &format!("Remove mod {title} ({id})"), &[], &[format!("mods/{id}")], To::NewPr, &none).await?;
-                        format!("Asked to take {title} down: it goes when a maintainer merges pull request #{}.", pr_in(&r).map_or("?".into(), |n| n.to_string()))
+                        format!("Pedido para tirar {title} da loja: ele sai quando um mantenedor aprovar o pull request #{}.", pr_in(&r).map_or("?".into(), |n| n.to_string()))
                     }
                 };
                 s.stale_without(Some((&e.key(), &e.rev)));
@@ -843,7 +843,7 @@ impl Store {
     pub fn upload(&self, mods: Vec<Local>) {
         let Some((name, token)) = account(&self.dir) else {
             for l in mods {
-                self.send(Event::Upload(l.id, Up::Failed("Sign in first".into())));
+                self.send(Event::Upload(l.id, Up::Failed("Entre primeiro".into())));
             }
             return;
         };
@@ -857,7 +857,7 @@ impl Store {
                 let id = l.id.clone();
                 let up = match s.upload_one(&l, &name, &token, &mut own).await {
                     Ok(up) => up,
-                    Err(e) => Up::Failed(format!("{} not uploaded: {e}", l.name)),
+                    Err(e) => Up::Failed(format!("{} não enviado: {e}", l.name)),
                 };
                 // the next Browse reads the store again, this one included
                 if matches!(up, Up::Done(_)) {
@@ -872,16 +872,16 @@ impl Store {
     /// batch and kept up with its commits.
     async fn upload_one(&self, l: &Local, name: &str, token: &str, own: &mut Option<Vec<Entry>>) -> Result<Up, String> {
         let tell = |line: String| self.send(Event::Upload(l.id.clone(), Up::Working(line)));
-        tell(format!("Checking {}", l.name));
+        tell(format!("Verificando {}", l.name));
         let p = package_telling(&self.mods, l, name, &tell)?;
         if own.is_none() {
-            tell("Reading your mods on the store".into());
+            tell("Lendo seus mods na loja".into());
             *own = Some(self.uploads_of(name).await?);
         }
         let mine = own.as_mut().expect("read above");
         let old = mine.iter().find(|e| e.meta.id == l.id);
         let (to, verb) = match plan(old, &p.meta) {
-            Plan::Skip(why) => return Ok(Up::Skipped(format!("{} not uploaded: {why}", l.name))),
+            Plan::Skip(why) => return Ok(Up::Skipped(format!("{} não enviado: {why}", l.name))),
             Plan::Onto(n) => (To::Pr(n), "Update"),
             Plan::New => (newest_pr(mine).map_or(To::NewPr, To::Pr), if old.is_some() { "Update" } else { "Add" }),
         };
@@ -891,7 +891,7 @@ impl Store {
         let r = self.commit(token, &format!("{verb} mod {} ({})", l.name, l.id), &files, &[], to, &tell).await?;
         let n = match to {
             To::Pr(n) => n,
-            _ => pr_in(&r).ok_or("Hugging Face sent no pull request back")?,
+            _ => pr_in(&r).ok_or("O Hugging Face não enviou nenhum pull request de volta")?,
         };
         let rev = format!("refs/pr/{n}");
         mine.retain(|e| !(e.meta.id == l.id && e.rev == rev));
@@ -899,9 +899,9 @@ impl Store {
         let mb = p.meta.size.div_ceil(1 << 20);
         // Browse keeps its listing an hour: other devices see it once they read the store again
         Ok(Up::Done(match (to, verb) {
-            (To::NewPr, _) => format!("{} is up ({mb} MB) as your pull request #{n}: others see it after Start on Browse", l.name),
-            (_, "Update") => format!("{} updated ({mb} MB) on your pull request #{n}: others see it after Start on Browse", l.name),
-            _ => format!("{} is up ({mb} MB) on your pull request #{n}: others see it after Start on Browse", l.name),
+            (To::NewPr, _) => format!("{} subiu ({mb} MB) como seu pull request #{n}: os outros veem ao atualizar a loja com Start", l.name),
+            (_, "Update") => format!("{} atualizado ({mb} MB) no seu pull request #{n}: os outros veem ao atualizar a loja com Start", l.name),
+            _ => format!("{} subiu ({mb} MB) no seu pull request #{n}: os outros veem ao atualizar a loja com Start", l.name),
         }))
     }
 
@@ -975,7 +975,7 @@ pub fn admin(args: &[String]) -> Result<(), String> {
                 let mut own = None;
                 let mut failed = 0;
                 for l in &all {
-                    let up = s.upload_one(l, &name, &token, &mut own).await.unwrap_or_else(|e| Up::Failed(format!("{} not uploaded: {e}", l.name)));
+                    let up = s.upload_one(l, &name, &token, &mut own).await.unwrap_or_else(|e| Up::Failed(format!("{} não enviado: {e}", l.name)));
                     failed += matches!(up, Up::Failed(_)) as usize;
                     println!("{}: {}", l.id, up.line());
                 }

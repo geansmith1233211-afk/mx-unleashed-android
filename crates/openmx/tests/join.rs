@@ -159,7 +159,7 @@ fn the_seat_is_kept_across_an_unplug() {
     // b drops mid-ride: its seat is gone, not open, and still a view (its rider waits)
     screen.update(&["a"]);
     assert_eq!(screen.seats[1], Seat::Gone("b"));
-    assert_eq!(screen.label(1, |d| d.to_string()), "b - gone");
+    assert_eq!(screen.label(1, |d| d.to_string()), "b - saiu");
     assert_eq!(screen.views(), [0, 1]);
 
     // a new pad joining takes the next open seat, never the gone one; a can't move into it either

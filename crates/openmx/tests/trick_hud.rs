@@ -114,7 +114,7 @@ fn the_stunt_lines_are_the_setters_formats() {
     assert_eq!(overlay::stunt_points(3740.0, 1), "3740");
     assert_eq!(overlay::stunt_points(20000.0, 2), "10000  X 2");
     assert_eq!(overlay::stunt_points(9001.5, 3), "3000  X 3");
-    assert_eq!(overlay::combo_total(2), "2 Stunt Combo Total");
+    assert_eq!(overlay::combo_total(2), "Total do combo de 2 manobras");
 }
 
 /// recording2's tricks through the tracker, held to the film of the same ride (P140's frames of
@@ -136,7 +136,7 @@ fn a_replayed_trick_shows_its_name_and_points_for_the_originals_time() {
         // After the bank the total holds until a second has gone, then plays out.
         if (2596..2595 + 30).contains(frame) {
             let p = t.pops(at(t0, *frame));
-            assert_eq!(texts(&p), Some(("2 Stunt Combo Total", "24160")), "frame {frame}");
+            assert_eq!(texts(&p), Some(("Total do combo de 2 manobras", "24160")), "frame {frame}");
             assert_eq!(p.stunt.as_ref().unwrap().alpha, 1.0, "frame {frame}");
         }
         if *frame == 2595 + 30 + 8 {
@@ -157,7 +157,7 @@ fn a_replayed_trick_shows_its_name_and_points_for_the_originals_time() {
     assert_eq!(shown(2594), ("BackFlip", "10000  X 2"));
     // Landed: (10000 + 2080) × 2 banked.
     assert_eq!(seen[&2595].1, 24160.0);
-    assert_eq!(shown(2595), ("2 Stunt Combo Total", "24160"));
+    assert_eq!(shown(2595), ("Total do combo de 2 manobras", "24160"));
     assert_eq!(shown(2700), ("CanCan", "3740"));
     // A single trick landed plays out over the original's quarter second, its points as they were.
     assert_eq!(shown(2716), ("CanCan", "3740"));

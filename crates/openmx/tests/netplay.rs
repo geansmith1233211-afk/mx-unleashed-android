@@ -713,7 +713,7 @@ fn a_silent_peer_is_waited_for_then_ridden_on_without() {
             assert_eq!(Some((r.nets[0].tick(), r.nets[2].tick())), held, "the ride held while h was away");
         }
     });
-    assert!(notices[0].starts_with("Waiting for h..."), "{:?}", notices);
+    assert!(notices[0].starts_with("Esperando h..."), "{:?}", notices);
     for i in [0, 2] {
         let np = &r.nets[i];
         assert_eq!(np.lineup.text(), "host,-,g", "{}", np.me);
@@ -866,7 +866,7 @@ fn of_three_peers_one_leaves_from_the_menu_and_one_is_killed_and_the_ride_goes_o
         }
     });
     let (h, g, m) = (&r.nets[0], &r.nets[1], &r.nets[3]);
-    assert_eq!(g.end.as_deref(), Some("you left the ride"));
+    assert_eq!(g.end.as_deref(), Some("você saiu da pilotagem"));
     assert!(g.flushed());
     // g was out within two seconds (a round is 33 ms): the restart's round trip, nowhere near the
     // 5 s away wait (round 350). The restart's state goes in pieces over the 10% loss, so how many
@@ -916,7 +916,7 @@ fn the_host_leaving_hands_the_ride_to_the_next_seat() {
         }
     });
     let (h, g, k) = (&r.nets[0], &r.nets[1], &r.nets[2]);
-    assert_eq!(h.end.as_deref(), Some("you left the ride: g hosts it now"));
+    assert_eq!(h.end.as_deref(), Some("você saiu da pilotagem: g é o anfitrião agora"));
     assert!(h.flushed());
     let t = h.leave.left[0].2 as usize;
     assert!((asked - 10..asked + 30).contains(&t), "the host's seat went at tick {t}, asked at {asked}");
@@ -2854,7 +2854,7 @@ fn a_leave_with_quads_out_restarts_and_the_ride_goes_on() {
         }
     });
     let (h, g, k) = (&r.nets[0], &r.nets[1], &r.nets[2]);
-    assert_eq!(g.end.as_deref(), Some("you left the ride"));
+    assert_eq!(g.end.as_deref(), Some("você saiu da pilotagem"));
     let t = h.leave.left.first().expect("g's seat went").2 as usize;
     assert!((asked - 10..asked + 30).contains(&t), "g's seat went at tick {t}, asked at {asked}");
     for np in [h, k] {

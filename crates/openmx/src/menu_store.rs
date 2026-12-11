@@ -14,7 +14,7 @@
 use super::*;
 
 /// The grid's tabs: `modstore::TABS`.
-pub const STORE_TABS: [&str; 6] = ["Tracks", "Trick Packs", "Music", "Texture Packs", "Machines", "Handling"];
+pub const STORE_TABS: [&str; 6] = ["Pistas", "Pacotes de Manobras", "Música", "Pacotes de Texturas", "Máquinas", "Comportamento"];
 /// B51b2: the Trick Packs tab.
 pub const TRICKS_TAB: usize = 1;
 /// P230: the Texture Packs tab.
@@ -23,20 +23,20 @@ pub const TEXTURES_TAB: usize = 3;
 pub const STORE_COLUMNS: usize = 4;
 /// P199: the store's own pages after the kind tabs: Upload my mod (and Upload all), and My public mods;
 /// P230: first, the texture packs' order and switches.
-pub const STORE_PAGES: [&str; 3] = ["Pack Order", "Upload", "My Mods"];
+pub const STORE_PAGES: [&str; 3] = ["Ordem dos Pacotes", "Enviar", "Meus Mods"];
 /// Their tabs.
 pub const PACKS_TAB: usize = STORE_TABS.len();
 pub const UPLOAD_TAB: usize = STORE_TABS.len() + 1;
 pub const MINE_TAB: usize = STORE_TABS.len() + 2;
 /// P230: what a texture pack is online, said on its tabs.
-pub const PACKS_ONLINE: &str = "Online: only you see a texture pack; the lobby doesn't share it";
+pub const PACKS_ONLINE: &str = "Online: só você vê um pacote de texturas; a sala não o compartilha";
 /// What a player agrees to before they upload (`plan/P198.md` § P199): shown until agreed to, once ever
 /// ([`Settings::store_rules`]).
 pub const STORE_RULES: [&str; 4] = [
-    "Uploads go on the public openMX mod store, for anyone to download.",
-    "You are responsible for what you share: only mods you made or may give away.",
-    "Each goes up as a pull request under your Hugging Face account, listed at once.",
-    "Anyone can report a mod, and take-downs go through the store's Community page.",
+    "Os envios vão para a loja pública de mods do openMX, para qualquer um baixar.",
+    "Você é responsável pelo que compartilha: só mods que você fez ou pode distribuir.",
+    "Cada um sobe como pull request na sua conta do Hugging Face, listado na hora.",
+    "Qualquer um pode denunciar um mod, e as remoções passam pela página Community da loja.",
 ];
 
 /// A card's mod as against the mods folder.
@@ -366,7 +366,7 @@ impl Menu {
         if p.triangle {
             if let Some(i) = lit {
                 self.store.asks.push(StoreAsk::Report(self.store.cards[i].key.clone()));
-                self.store.note = Some(format!("Report {}: opened in your browser", self.store.cards[i].name));
+                self.store.note = Some(format!("Denúncia de {}: aberta no seu navegador", self.store.cards[i].name));
             }
             return;
         }
@@ -382,13 +382,13 @@ impl Menu {
         if p.select && !self.store.off {
             let all = self.store.downloadable();
             self.store.note = Some(match all.len() {
-                0 => format!("Every one of the {} is installed already", STORE_TABS[self.store.tab].to_lowercase()),
-                n => format!("Downloading {n} of the {}", STORE_TABS[self.store.tab].to_lowercase()),
+                0 => format!("Todos os itens de {} já estão instalados", STORE_TABS[self.store.tab].to_lowercase()),
+                n => format!("Baixando {n} de {}", STORE_TABS[self.store.tab].to_lowercase()),
             });
             let n = all.len();
             for i in all {
                 let card = &mut self.store.cards[i];
-                card.progress = Some((0.0, "Waiting to download".into()));
+                card.progress = Some((0.0, "Aguardando para baixar".into()));
                 self.store.trick_install |= card.tab == TRICKS_TAB;
                 self.store.asks.push(StoreAsk::Install(card.key.clone()));
             }
@@ -434,7 +434,7 @@ impl Menu {
         let Some(i) = lit else { return };
         let card = &mut self.store.cards[i];
         if p.ok && card.progress.is_none() && matches!(card.got, Got::No | Got::Update) {
-            card.progress = Some((0.0, "Waiting to download".into()));
+            card.progress = Some((0.0, "Aguardando para baixar".into()));
             self.store.trick_install |= card.tab == TRICKS_TAB;
             self.store.asks.push(StoreAsk::Install(card.key.clone()));
             self.store.queued(1);
@@ -486,28 +486,28 @@ impl Menu {
             match rows.get(c) {
                 Some(UpRow::Tokens) => {
                     shop.asks.push(StoreAsk::Tokens);
-                    shop.note = Some("Make a token with write access, copy it, then Paste token".into());
+                    shop.note = Some("Crie um token com acesso de escrita, copie e depois use Colar token".into());
                 }
                 Some(UpRow::Paste) if !shop.signing => {
                     shop.signing = true;
-                    shop.note = Some("Checking the token with Hugging Face…".into());
+                    shop.note = Some("Verificando o token no Hugging Face…".into());
                     shop.asks.push(StoreAsk::Paste);
                 }
                 Some(UpRow::SignOut) => {
                     shop.account = None;
                     shop.mine.clear();
                     shop.asks.push(StoreAsk::SignOut);
-                    shop.note = Some("Signed out: the token is forgotten".into());
+                    shop.note = Some("Sessão encerrada: o token foi esquecido".into());
                     self.cursor[at] = 0;
                 }
                 Some(UpRow::All) => {
                     let all = shop.uploadable();
                     if all.is_empty() {
-                        shop.note = Some("Nothing to upload: none of your mods can go up now".into());
+                        shop.note = Some("Nada para enviar: nenhum dos seus mods pode subir agora".into());
                         return;
                     }
                     for &i in &all {
-                        shop.locals[i].status = Some((Phase::Busy, "Waiting to upload".into()));
+                        shop.locals[i].status = Some((Phase::Busy, "Aguardando para enviar".into()));
                     }
                     shop.asks.push(StoreAsk::Upload(all.iter().map(|&i| shop.locals[i].id.clone()).collect()));
                     shop.up_queued(all.len());
@@ -515,7 +515,7 @@ impl Menu {
                 Some(UpRow::Mod(i)) => {
                     let l = &mut shop.locals[*i];
                     if !matches!(l.status, Some((Phase::Busy, _))) {
-                        l.status = Some((Phase::Busy, "Waiting to upload".into()));
+                        l.status = Some((Phase::Busy, "Aguardando para enviar".into()));
                         shop.asks.push(StoreAsk::Upload(vec![l.id.clone()]));
                         shop.up_queued(1);
                     }
@@ -548,11 +548,11 @@ impl Menu {
         if shop.arm.as_deref() == Some(m.key.as_str()) {
             m.busy = true;
             shop.arm = None;
-            shop.note = Some(format!("Taking {} down…", m.name));
+            shop.note = Some(format!("Removendo {} da loja…", m.name));
             shop.asks.push(StoreAsk::TakeDown(m.key.clone()));
         } else {
             shop.arm = Some(m.key.clone());
-            shop.note = Some(format!("Press Cross again to take {} off the store", m.name));
+            shop.note = Some(format!("Pressione Xis de novo para tirar {} da loja", m.name));
         }
     }
 }
@@ -576,7 +576,7 @@ impl Menu {
         let packs = &mut self.store.packs;
         if p.ok {
             packs[c].on = !packs[c].on;
-            self.store.note = Some(format!("{} is {}: from the next ride", packs[c].name, if packs[c].on { "on" } else { "off" }));
+            self.store.note = Some(format!("{} está {}: a partir da próxima corrida", packs[c].name, if packs[c].on { "ligado" } else { "desligado" }));
         } else if p.left && c > 0 {
             packs.swap(c, c - 1);
             self.cursor[at] = c - 1;

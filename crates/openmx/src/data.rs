@@ -138,13 +138,13 @@ pub fn validate(dir: &Path) -> Result<Manifest, String> {
     let manifest = read_manifest(dir)?;
     let root = data_root(dir);
     if !root.join(COMPLETE).is_file() {
-        return Err(format!("{}: the data pack is not complete yet", root.display()));
+        return Err(format!("{}: o pacote de dados ainda não está completo", root.display()));
     }
     for f in &manifest.files {
         let p = root.join(&f.path);
         let size = std::fs::metadata(&p).map_err(|e| format!("{}: {e}", p.display()))?.len();
         if size != f.size {
-            return Err(format!("{}: {} bytes, the manifest says {}", p.display(), size, f.size));
+            return Err(format!("{}: {} bytes, o manifesto diz {}", p.display(), size, f.size));
         }
     }
     Ok(manifest)
@@ -163,7 +163,7 @@ fn verify_root(root: &Path, manifest: &Manifest) -> Result<(), String> {
         let p = root.join(&f.path);
         let got = sha256_file(&p)?;
         if got != f.sha256 {
-            return Err(format!("{}: checksum mismatch", p.display()));
+            return Err(format!("{}: checksum não confere", p.display()));
         }
     }
     Ok(())
@@ -236,13 +236,13 @@ pub fn download_blocking(dir: &Path, shown: &dyn Fn(u64, u64), status: &dyn Fn(S
 async fn download_pack(dir: &Path, shown: &dyn Fn(u64, u64), status: &dyn Fn(String)) -> Result<(), String> {
     // F83: a phone that locked itself would stop the download
     let _awake = crate::keep_awake::AWAKE.keep();
-    status("Checking for the game data...".into());
+    status("Verificando os dados do jogo...".into());
     let base = base_url();
     let text = crate::update::fetch(&format!("{base}/{MANIFEST}"), 1 << 20).await?;
     let remote: Manifest = serde_json::from_slice(&text).map_err(|e| format!("{base}/{MANIFEST}: {e}"))?;
     // every file the manifest lists has to arrive in a chunk, or the pack can never be built
     if let Some(f) = remote.files.iter().find(|f| remote.chunk_of(&f.path).is_none()) {
-        return Err(format!("{}: in no chunk", f.path));
+        return Err(format!("{}: fora de qualquer parte do download", f.path));
     }
     let local = validate(dir).ok();
     if local.as_ref().is_some_and(|l| l.package == remote.package && l.chunks == remote.chunks) {
@@ -263,7 +263,7 @@ async fn download_pack(dir: &Path, shown: &dyn Fn(u64, u64), status: &dyn Fn(Str
         && free < to_fetch + to_extract + (64 << 20)
     {
         return Err(format!(
-            "Not enough free space: the download needs {} MB more.",
+            "Espaço livre insuficiente: o download precisa de mais {} MB.",
             (to_fetch + to_extract + (64 << 20) - free) >> 20
         ));
     }
@@ -274,13 +274,13 @@ async fn download_pack(dir: &Path, shown: &dyn Fn(u64, u64), status: &dyn Fn(Str
         .map(|c| std::fs::metadata(cache.join(&c.name).with_extension("part")).map(|m| m.len()).unwrap_or(0).min(c.bytes))
         .sum();
     for chunk in &needed {
-        status(format!("Downloading the game data: {}...", chunk.name));
+        status(format!("Baixando os dados do jogo: {}...", chunk.name));
         let to = cache.join(&chunk.name);
         download_chunk(&format!("{base}/{}", chunk.name), &to, chunk, &mut got, total, shown).await?;
     }
-    status("Putting the game data together...".into());
+    status("Montando os dados do jogo...".into());
     build_tmp(dir, &remote, local.as_ref(), &cache)?;
-    status("Checking the game data...".into());
+    status("Conferindo os dados do jogo...".into());
     // checked before the new pack takes the old one's place: a failure here leaves the old pack
     verify_root(&dir.join(TMP_DIR), &remote)?;
     activate(dir)?;
@@ -300,7 +300,7 @@ async fn download_chunk(url: &str, to: &Path, chunk: &Chunk, got: &mut u64, tota
         let bytes = &bytes[..have as usize];
         hash.update(bytes);
         if bytes.len() as u64 != have {
-            return Err(format!("{}: changed under the download", part.display()));
+            return Err(format!("{}: mudou durante o download", part.display()));
         }
     }
     let _ = rustls::crypto::ring::default_provider().install_default();
@@ -331,10 +331,10 @@ async fn download_chunk(url: &str, to: &Path, chunk: &Chunk, got: &mut u64, tota
         .open(&part)
         .map_err(|e| format!("{}: {e}", part.display()))?;
     let mut done = if resumed { have } else { 0 };
-    while let Some(c) = r.chunk().await.map_err(|e| format!("download cut short: {e}"))? {
+    while let Some(c) = r.chunk().await.map_err(|e| format!("download interrompido: {e}"))? {
         done += c.len() as u64;
         if done > chunk.bytes {
-            return Err(format!("{url}: too big"));
+            return Err(format!("{url}: grande demais"));
         }
         hash.update(&c);
         out.write_all(&c).map_err(|e| format!("{}: {e}", part.display()))?;
@@ -344,12 +344,12 @@ async fn download_chunk(url: &str, to: &Path, chunk: &Chunk, got: &mut u64, tota
     out.sync_all().map_err(|e| e.to_string())?;
     drop(out);
     if done != chunk.bytes {
-        return Err(format!("{url}: stopped at {} of {} bytes", done, chunk.bytes));
+        return Err(format!("{url}: parou em {} de {} bytes", done, chunk.bytes));
     }
     let hex: String = hash.finalize().iter().map(|b| format!("{b:02x}")).collect();
     if hex != chunk.sha256 {
         let _ = std::fs::remove_file(&part);
-        return Err(format!("{}: checksum mismatch", chunk.name));
+        return Err(format!("{}: checksum não confere", chunk.name));
     }
     std::fs::rename(&part, to).map_err(|e| format!("{}: {e}", to.display()))
 }

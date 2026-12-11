@@ -7,7 +7,7 @@ use super::pages::{Key, Kind, Row};
 use super::*;
 
 /// The grid's sections, in order.
-pub const SECTIONS: [&str; 3] = ["Bikes", "Fliers", "Quads & cars"];
+pub const SECTIONS: [&str; 3] = ["Motos", "Voadores", "Quadriciclos e carros"];
 /// Tiles across the grid, their gap and their height, in stage ems.
 pub(super) const TILE_COLS: usize = 4;
 pub(super) const TILE_GAP: f32 = 0.5;
@@ -163,7 +163,7 @@ pub(super) fn grid_step(rows: &[Row], at: usize, p: Press) -> Option<usize> {
 pub const CARS: [Machine; 3] = [Machine::Buggy, Machine::Monster, Machine::Baja];
 
 /// What a car tile's side panel says: where the car is ridden.
-pub const CAR_ABOUT: &str = "Every rider has one in a ride: switch to it from the pause's Garage.";
+pub const CAR_ABOUT: &str = "Todo piloto tem um numa partida: troque para ele na Garagem da pausa.";
 
 /// Tiles as page rows: each section's heading and its tiles (none for an empty section).
 pub(super) fn tile_rows(tiles: &[Tile]) -> Vec<Row> {
@@ -223,7 +223,7 @@ impl Menu {
                 liveries: vec![(m.name.clone(), m.why.clone())],
                 livery: 0,
                 riding: false,
-                locked: Some(m.why.clone().unwrap_or_else(|| "openmx rides the disc's bikes".into())),
+                locked: Some(m.why.clone().unwrap_or_else(|| "o openmx pilota as motos do disco".into())),
                 of: TileOf::Locked,
             });
         }
@@ -268,7 +268,7 @@ impl Menu {
                     name: roster::machine_label(&kind),
                     class: game,
                     picture: None,
-                    liveries: std::iter::once(("Off".to_string(), None)).chain(picks.iter().map(|m| (m.name.clone(), None))).collect(),
+                    liveries: std::iter::once(("Desligado".to_string(), None)).chain(picks.iter().map(|m| (m.name.clone(), None))).collect(),
                     livery,
                     riding: false,
                     locked: None,
@@ -284,7 +284,7 @@ impl Menu {
                     name: roster::machine_label(&kind),
                     class: game,
                     picture: None,
-                    liveries: std::iter::once(("Off".to_string(), None)).chain(picks.iter().map(|m| (m.name.clone(), None))).collect(),
+                    liveries: std::iter::once(("Desligado".to_string(), None)).chain(picks.iter().map(|m| (m.name.clone(), None))).collect(),
                     livery,
                     riding: false,
                     locked: None,

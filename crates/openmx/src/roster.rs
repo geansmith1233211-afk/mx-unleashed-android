@@ -122,7 +122,7 @@ impl Set {
 
     /// The set's three halves as a rider reads them: `125 Race P`.
     pub fn label(self) -> String {
-        let tier = if self.pro { "Pro" } else { "Race" };
+        let tier = if self.pro { "Pro" } else { "Corrida" };
         let tuning = match self.tuning {
             Tuning::A => 'A',
             Tuning::P => 'P',
@@ -395,7 +395,7 @@ impl Catalogue {
     /// 125` beside `THQ 125`), or the archive's livery where another has the whole logo (`Fast50s
     /// 02`) —, its archive's livery where it has no logo, or `stock`.
     pub fn paint_name(&self, archive: &str) -> String {
-        let Some(bike) = self.bike(archive) else { return "stock".into() };
+        let Some(bike) = self.bike(archive) else { return "original".into() };
         match self.bike_name(&bike.archive) {
             Some((maker, name)) => {
                 let others: Vec<_> = self
@@ -413,7 +413,7 @@ impl Catalogue {
                 }
             }
             None if !bike.livery.is_empty() => bike.livery.replace('_', " "),
-            None => "stock".into(),
+            None => "original".into(),
         }
     }
 
@@ -677,7 +677,7 @@ pub const ORIGINAL_PACK: &str = "original";
 
 /// The flier kinds openmx flies, by the word a pack's `mod.json` gives them (`skins[].machine`), and
 /// the Garage row each is picked on. A pack's skin of any other kind is listed, greyed, with why.
-pub const FLIER_KINDS: [(&str, &str); 2] = [("biplane", "Plane"), ("kiowa", "Helicopter")];
+pub const FLIER_KINDS: [(&str, &str); 2] = [("biplane", "Avião"), ("kiowa", "Helicóptero")];
 
 /// One flier skin a seat can pick (P315): MX Unleashed's own, or one an installed machine pack's
 /// `mod.json` lists.
@@ -717,8 +717,8 @@ pub struct FlierPick {
 /// two a machine of its own (`ModelTwo` keys: its own shape, collision and flight figures).
 pub fn model_about(model: u32) -> &'static str {
     match model {
-        1 => "Model one: MX Unleashed's shape and flight figures.",
-        _ => "Model two: its own shape, collision and flight figures.",
+        1 => "Modelo um: formato e números de voo do MX Unleashed.",
+        _ => "Modelo dois: formato, colisão e números de voo próprios.",
     }
 }
 
@@ -742,15 +742,15 @@ pub fn original_fliers() -> Vec<Flier> {
         skin: skin.into(),
         name: name.into(),
         model: 1,
-        about: "MX Unleashed's own.".into(),
+        about: "Do próprio MX Unleashed.".into(),
         why: None,
         preview: None,
     };
     vec![
-        skin("biplane", "biplane", "Biplane"),
-        skin("biplane", "biplane2", "Biplane, Second Livery"),
+        skin("biplane", "biplane", "Biplano"),
+        skin("biplane", "biplane2", "Biplano, Segunda Pintura"),
         skin("kiowa", "kiowa", "Kiowa"),
-        skin("kiowa", "kiowa2", "Kiowa, Second Livery"),
+        skin("kiowa", "kiowa2", "Kiowa, Segunda Pintura"),
     ]
 }
 
@@ -835,9 +835,9 @@ pub const MXVATV_CAR_KIND: &str = "mxvatv_car";
 /// The picker's name for a kind of machine: a bike, a quad, else [`flier_label`].
 pub fn machine_label(machine: &str) -> String {
     match machine {
-        BIKE_KIND => "Bike".into(),
-        "atv" => "Quad".into(),
-        MXVATV_CAR_KIND => "Car".into(),
+        BIKE_KIND => "Moto".into(),
+        "atv" => "Quadriciclo".into(),
+        MXVATV_CAR_KIND => "Carro".into(),
         _ => flier_label(machine),
     }
 }
@@ -924,15 +924,15 @@ pub struct HandlingPack {
 /// `packs` (the folder's order) whose manifest lists bike files, MX vs. ATV's and Untamed's steps on
 /// them. Only the bike has a choice; every other machine has the original's alone.
 pub fn handling_choices(packs: &[HandlingPack], machine: &str) -> Vec<HandlingChoice> {
-    let mut out = vec![HandlingChoice { handling: Handling::Original, pack: String::new(), label: Handling::Original.label().into(), about: "MX Unleashed's bikes.".into() }];
+    let mut out = vec![HandlingChoice { handling: Handling::Original, pack: String::new(), label: Handling::Original.label().into(), about: "As motos do MX Unleashed.".into() }];
     if machine != BIKE {
         return out;
     }
     let riding: Vec<&HandlingPack> = packs.iter().filter(|p| p.phy).collect();
     for p in &riding {
         for (handling, about) in [
-            (Handling::MxVsAtv, format!("MX vs. ATV's bike files and steps, from {}.", p.name)),
-            (Handling::Untamed, format!("{}'s bike files on the steps MX vs. ATV Untamed reworked, as far as they are ported.", p.name)),
+            (Handling::MxVsAtv, format!("Arquivos e física de moto do MX vs. ATV, de {}.", p.name)),
+            (Handling::Untamed, format!("Arquivos de moto de {} na física que o MX vs. ATV Untamed refez, até onde foi portada.", p.name)),
         ] {
             let label = match riding.len() {
                 1 => handling.label().to_string(),
@@ -1339,10 +1339,10 @@ impl Presets {
 
 /// The keys a name is typed on in a seat's column: the front end's keyboard's (P36).
 pub const NAME_KEYS: [&str; 4] = ["1234567890", "qwertyuiop", "asdfghjkl'", "zxcvbnm-.&"];
-pub const NAME_COMMANDS: [&str; 3] = ["Space", "Delete", "Done"];
+pub const NAME_COMMANDS: [&str; 3] = ["Espaço", "Apagar", "Pronto"];
 /// And a number's, as the original's number pad (`mxfrontendnumentry.lyr`).
 pub const NUMBER_KEYS: [&str; 2] = ["12345", "67890"];
-pub const NUMBER_COMMANDS: [&str; 2] = ["Delete", "Done"];
+pub const NUMBER_COMMANDS: [&str; 2] = ["Apagar", "Pronto"];
 
 /// A name or number being typed in one seat's column: the text so far and the key under the cursor,
 /// the row past the keys being the commands.
@@ -1406,13 +1406,13 @@ impl Entry {
                 false
             }
             None => match self.commands()[col] {
-                "Space" => {
+                "Espaço" => {
                     if !self.text.is_empty() && !full {
                         self.text.push(' ');
                     }
                     false
                 }
-                "Delete" => {
+                "Apagar" => {
                     self.text.pop();
                     false
                 }
@@ -1668,12 +1668,12 @@ impl Garage {
             Row::Model => bike.map_or(p.bike.clone(), |b| c.model_name(&b.model)),
             Row::Livery => c.paint_name(&p.bike),
             // The original's Driving Model's two (P213).
-            Row::Tier => (if p.set.pro { "Pro Physics" } else { "Race Physics" }).into(),
+            Row::Tier => (if p.set.pro { "Física Pro" } else { "Física de Corrida" }).into(),
             Row::Rider => rider.map_or(p.rider.clone(), |r| rider_label(&r.name)),
             Row::Colours => rider.map_or(String::new(), |r| r.colours.to_string()),
             Row::Outfit => {
                 let id = if p.look.outfit.is_empty() { &p.rider } else { &p.look.outfit };
-                c.wardrobe.outfit(id).map_or_else(|| "Own".to_string(), |o| o.label.clone())
+                c.wardrobe.outfit(id).map_or_else(|| "Próprio".to_string(), |o| o.label.clone())
             }
             Row::Name | Row::Number => {
                 let typing = self.entry.as_ref().filter(|e| e.number == (row == Row::Number));
@@ -1681,15 +1681,15 @@ impl Garage {
                     Some(e) => format!("{}_", e.text),
                     None => {
                         let v = if row == Row::Name { &p.look.name } else { &p.look.number };
-                        if v.is_empty() { "None".into() } else { v.clone() }
+                        if v.is_empty() { "Nenhum".into() } else { v.clone() }
                     }
                 }
             }
             Row::Piece(piece) => match p.look.piece(piece) {
-                "" => c.own(&p.rider, piece.word()).map_or_else(|| "Own".to_string(), |m| piece_label(&m)),
+                "" => c.own(&p.rider, piece.word()).map_or_else(|| "Próprio".to_string(), |m| piece_label(&m)),
                 m => piece_label(m),
             },
-            Row::Preset => if p.preset.is_empty() { "None".into() } else { p.preset.clone() },
+            Row::Preset => if p.preset.is_empty() { "Nenhum".into() } else { p.preset.clone() },
         }
     }
 }

@@ -441,9 +441,9 @@ pub const DISC_WORLDS: &[(&str, &str)] = if cfg!(target_arch = "wasm32") {
     &[]
 } else {
     &[
-        ("world_mxu", "MX Unleashed: WORLD"),
-        ("world_mxu_free", "MX Unleashed: the freeride maps"),
-        ("world_mxu_nat", "MX Unleashed: every national"),
+        ("world_mxu", "MX Unleashed: MUNDO"),
+        ("world_mxu_free", "MX Unleashed: os mapas do Modo Livre"),
+        ("world_mxu_nat", "MX Unleashed: todas as nacionais"),
     ]
 };
 
@@ -719,9 +719,9 @@ impl Updates {
     /// Its row's name for it.
     pub fn label(self) -> &'static str {
         match self {
-            Updates::Ask => "Ask",
-            Updates::Always => "Always",
-            Updates::Never => "Never",
+            Updates::Ask => "Perguntar",
+            Updates::Always => "Sempre",
+            Updates::Never => "Nunca",
         }
     }
 
@@ -740,7 +740,7 @@ impl Updates {
 }
 
 /// Updates' row's help (P191).
-pub const UPDATES_HELP: &str = "When a newer openMX is out it shows on the splash and the main menu. Ask: Square updates the game and starts it again. Always: it updates by itself. Never: the game never asks GitHub for one.";
+pub const UPDATES_HELP: &str = "Quando sai um openMX mais novo, ele aparece na tela inicial e no menu principal. Perguntar: o Quadrado atualiza o jogo e abre de novo. Sempre: atualiza sozinho. Nunca: o jogo nunca procura atualização no GitHub.";
 
 /// The desktop updater's hooks (P191, `update.rs`), which the shell hands the menu at start: a menu
 /// without them (the browser's, the tests') has no updater.
@@ -760,12 +760,12 @@ pub static UPDATER: std::sync::OnceLock<Updater> = std::sync::OnceLock::new();
 
 /// The notice's Square: the updater's Update or Download, the page's Refresh (F14: opentennis's word).
 pub fn update_button() -> &'static str {
-    UPDATER.get().map_or("Refresh", |u| if (u.installs)() { "Update" } else { "Download" })
+    UPDATER.get().map_or("Verificar", |u| if (u.installs)() { "Atualizar" } else { "Baixar" })
 }
 
 /// The main menu's line for the newer build `n`: the install's words while one runs.
 pub fn update_line(n: &str) -> String {
-    UPDATER.get().and_then(|u| (u.progress)()).unwrap_or_else(|| format!("New version out: {n}"))
+    UPDATER.get().and_then(|u| (u.progress)()).unwrap_or_else(|| format!("Nova versão disponível: {n}"))
 }
 
 /// The shape a ride's picture is drawn in (P126), as `settings.txt` spells it: the shell's
@@ -806,8 +806,8 @@ impl Picture {
     /// The Aspect Ratio row's name for it.
     pub fn label(self) -> &'static str {
         match self {
-            Picture::Fill => "Auto",
-            Picture::Stretch => "Stretch",
+            Picture::Fill => "Automático",
+            Picture::Stretch => "Esticar",
             p => p.word(),
         }
     }
@@ -818,18 +818,18 @@ impl Picture {
 }
 
 /// Aspect Ratio's row's help, on the Display tab and in the Original switch's reach (P176).
-pub const ASPECT_HELP: &str = "The shape of the picture, the HUD and the menus on screen, split screens too. Auto fills the window; 4:3, 16:9, 16:10 and 21:9 keep that shape with bars round it. The original is the television's 4:3. Stretch fills the window as Auto does.";
+pub const ASPECT_HELP: &str = "O formato da imagem, do HUD e dos menus na tela, inclusive na tela dividida. Automático preenche a janela; 4:3, 16:9, 16:10 e 21:9 mantêm o formato com barras em volta. O original é o 4:3 da televisão. Esticar preenche a janela como o Automático.";
 
 /// Texture Filtering's row's help, on the Graphics tab and in the Original switch's reach (V83).
-pub const FILTERING_HELP: &str = "How sharp textures stay when seen at a glance, like the ground down a straight. 16x keeps them sharp into the distance; Off blurs them as the original did. The software renderer draws without it either way.";
+pub const FILTERING_HELP: &str = "O quanto as texturas continuam nítidas de relance, como o chão numa reta. 16x mantém a nitidez ao longe; Desligado borra como o original. O renderizador por software desenha sem isso de qualquer jeito.";
 
 /// Shadows' row's help, on the Graphics tab (V108, user 2026-10-30).
-pub const SHADOWS_HELP: &str = "What casts shadows in the sun. On, the bikes, riders, machines and planes; All, the buildings, props and trees too, the whole world's baked when the track loads, so none come and go. The ground's own shadows are always there. The software renderer draws none.";
+pub const SHADOWS_HELP: &str = "O que projeta sombra no sol. Ligado: as motos, os pilotos, as máquinas e os aviões; Todos: também os prédios, objetos e árvores, com o mundo inteiro assado quando a pista carrega, então nenhuma aparece ou some. As sombras do próprio chão estão sempre lá. O renderizador por software não desenha nenhuma.";
 /// The Graphics tab's 16-Bit Colour help (F114).
-pub const COLOUR16_HELP: &str = "The PlayStation 2's own picture: 5 bits a colour with its fine dither pattern, a little darker, with its grain and banding. Off draws full colour. The software renderer always draws full colour.";
+pub const COLOUR16_HELP: &str = "A imagem do próprio PlayStation 2: 5 bits por cor com seu padrão fino de dithering, um pouco mais escura, com seu grão e suas faixas. Desligado desenha em cor cheia. O renderizador por software sempre desenha em cor cheia.";
 
 /// Shadow Quality's row's help, on the Graphics tab and in the Original switch's reach.
-pub const SHADOW_QUALITY_HELP: &str = "How shadows are drawn. Original is the game's soft patch under each rider, on the ground alone; Low and High cast onto everything, as dark as the ground's own shadows, High sharper near and softer where the shadow lies far from what casts it.";
+pub const SHADOW_QUALITY_HELP: &str = "Como as sombras são desenhadas. Original é a mancha suave do jogo embaixo de cada piloto, só no chão; Baixa e Alta projetam em tudo, tão escuras quanto as sombras do próprio chão, a Alta mais nítida de perto e mais suave onde a sombra fica longe do que a projeta.";
 
 /// The Texture Filtering setting (V83): how far the GPU filters textures anisotropically, so a
 /// texture seen edge-on (the ground down a straight) stays sharp along it. Off is the original's
@@ -862,7 +862,7 @@ impl Filtering {
     /// Its row's name for it.
     pub fn label(self) -> &'static str {
         match self {
-            Filtering::Off => "Off",
+            Filtering::Off => "Desligado",
             Filtering::X2 => "2x",
             Filtering::X4 => "4x",
             Filtering::X8 => "8x",
@@ -900,9 +900,9 @@ pub enum Original {
 impl Original {
     pub fn label(self) -> &'static str {
         match self {
-            Original::Off => "Off",
-            Original::On => "On",
-            Original::Mixed => "Mixed",
+            Original::Off => "Desligado",
+            Original::On => "Ligado",
+            Original::Mixed => "Misto",
         }
     }
 }
@@ -950,44 +950,44 @@ impl Departure {
     /// Its row's name.
     pub fn label(self) -> &'static str {
         match self {
-            Departure::Controls => "Controls",
-            Departure::Cameras => "Cameras",
-            Departure::Fog => "Fog and Draw Distance",
-            Departure::Foliage => "Leaves",
-            Departure::Picture => "Aspect Ratio",
-            Departure::Filtering => "Texture Filtering",
-            Departure::Markers => "Markers",
-            Departure::Textures => "Upscaled Textures",
-            Departure::Shadows => "Shadow Quality",
+            Departure::Controls => "Controles",
+            Departure::Cameras => "Câmeras",
+            Departure::Fog => "Névoa e Distância de Visão",
+            Departure::Foliage => "Folhas",
+            Departure::Picture => "Proporção da Tela",
+            Departure::Filtering => "Filtragem de Textura",
+            Departure::Markers => "Marcadores",
+            Departure::Textures => "Texturas Ampliadas",
+            Departure::Shadows => "Qualidade da Sombra",
         }
     }
 
     /// Its row's two choices, ours first.
     pub fn choices(self) -> [&'static str; 2] {
         match self {
-            Departure::Controls => ["New", "Original"],
-            Departure::Cameras => ["Further Out", "Original"],
+            Departure::Controls => ["Novo", "Original"],
+            Departure::Cameras => ["Mais Longe", "Original"],
             Departure::Fog => ["8x", "Original"],
-            Departure::Foliage => ["Crisp", "Original"],
-            Departure::Picture => ["Auto", "4:3"],
-            Departure::Filtering => ["16x", "Off"],
-            Departure::Markers => ["On", "Off"],
-            Departure::Textures => ["Upscaled", "Original"],
-            Departure::Shadows => ["High", "Original"],
+            Departure::Foliage => ["Nítidas", "Original"],
+            Departure::Picture => ["Automático", "4:3"],
+            Departure::Filtering => ["16x", "Desligado"],
+            Departure::Markers => ["Ligado", "Desligado"],
+            Departure::Textures => ["Ampliadas", "Original"],
+            Departure::Shadows => ["Alta", "Original"],
         }
     }
 
     /// What its row says it does.
     pub fn about(self) -> &'static str {
         match self {
-            Departure::Controls => "Every player's bike buttons and plane stick. Original is the disc's own layout, on each player's controller preset.",
-            Departure::Cameras => "Every player's follow cameras. Further Out sits a little back and higher; Original is the disc's.",
-            Departure::Fog => "Original is the game's haze and far clip. Ours is the same haze eight times as far out; the Fog slider goes further, to the whole map.",
-            Departure::Foliage => "How leaves lie over what is behind them. Crisp cuts each leaf out, so trees show through each other's gaps; Original blends them as the game did, and a near tree's soft edges can hide the trees behind it.",
+            Departure::Controls => "Os botões da moto e o analógico do avião de cada jogador. Original é o esquema do próprio disco, no preset de controle de cada jogador.",
+            Departure::Cameras => "As câmeras de acompanhamento de cada jogador. Mais Longe fica um pouco mais atrás e mais alta; Original é a do disco.",
+            Departure::Fog => "Original é a névoa e o corte de distância do jogo. A nossa é a mesma névoa oito vezes mais longe; o controle de Névoa vai além, até o mapa inteiro.",
+            Departure::Foliage => "Como as folhas ficam sobre o que está atrás delas. Nítidas recorta cada folha, então as árvores aparecem pelas frestas umas das outras; Original mistura como o jogo fazia, e as bordas suaves de uma árvore perto podem esconder as de trás.",
             Departure::Picture => ASPECT_HELP,
             Departure::Filtering => FILTERING_HELP,
-            Departure::Markers => "Every player's session markers on the d-pad. Off, the d-pad steers, leans and does tricks as in the original.",
-            Departure::Textures => "The world's textures from texture packs, mods/texture-replacements and mods' own upscales, where there are any. Original is the disc's alone. From the next ride; the software renderer draws them too, slower.",
+            Departure::Markers => "Os marcadores de sessão de cada jogador no direcional. Desligado, o direcional vira, inclina e faz manobras como no original.",
+            Departure::Textures => "As texturas do mundo vindas de pacotes de textura, de mods/texture-replacements e das ampliações dos próprios mods, onde houver. Original é só as do disco. Vale a partir da próxima pilotagem; o renderizador por software também desenha, mais devagar.",
             Departure::Shadows => SHADOW_QUALITY_HELP,
         }
     }
@@ -1130,7 +1130,7 @@ impl RenderScale {
 
     pub fn label(self) -> &'static str {
         match self {
-            RenderScale::Auto => "Auto",
+            RenderScale::Auto => "Automático",
             RenderScale::Full => "100%",
             RenderScale::ThreeQuarters => "75%",
             RenderScale::Half => "50%",
@@ -1194,9 +1194,9 @@ impl FrameLimit {
 
     pub fn label(self) -> String {
         match self {
-            FrameLimit::Off => "Off".into(),
+            FrameLimit::Off => "Desligado".into(),
             FrameLimit::Fps(n) => format!("{n} fps"),
-            FrameLimit::Refresh => "Refresh rate".into(),
+            FrameLimit::Refresh => "Taxa da tela".into(),
         }
     }
 
@@ -1265,11 +1265,11 @@ impl Mix {
     /// The disc's English names for them.
     pub fn label(self) -> &'static str {
         match self {
-            Mix::Game => "Game Mix",
-            Mix::RockNRoll => "Rock-n-Roll Mix",
-            Mix::Nighttime => "Night-time Mix",
-            Mix::Engine => "Engine Mix",
-            Mix::Custom => "Custom Mix",
+            Mix::Game => "Mix do Jogo",
+            Mix::RockNRoll => "Mix Rock-n-Roll",
+            Mix::Nighttime => "Mix Noturno",
+            Mix::Engine => "Mix do Motor",
+            Mix::Custom => "Mix Personalizado",
         }
     }
 
@@ -1382,7 +1382,7 @@ impl CameraView {
         let v = self.get(slider);
         match slider {
             _ if v == CameraView::ORIGINAL.get(slider) => "Original".to_string(),
-            0 => format!("{v:+} deg"),
+            0 => format!("{v:+} graus"),
             _ => format!("{v}%"),
         }
     }
@@ -1473,8 +1473,8 @@ impl FpTrim {
         match slider {
             _ if v == FpTrim::ORIGINAL.get(slider) => "Original".to_string(),
             0 => format!("{v}%"),
-            1 | 2 => format!("{:+.1} ft", v as f32 / 10.0),
-            _ => format!("{v:+} deg"),
+            1 | 2 => format!("{:+.1} pés", v as f32 / 10.0),
+            _ => format!("{v:+} graus"),
         }
     }
 
@@ -1552,7 +1552,7 @@ pub fn lobby_fliers(offer: &[roster::Flier], room: &Room) -> Vec<roster::Flier> 
                 false => match offered.iter().find(|o| o.pack.kind == FLIER_PACK_KIND && o.pack.id == f.pack) {
                     Some(o) if o.open() => None,
                     Some(o) => Some(o.why()),
-                    None => Some("Not every machine in the room holds this pack".to_string()),
+                    None => Some("Nem toda máquina da sala tem este pacote".to_string()),
                 },
             };
             roster::Flier { why, ..f.clone() }
@@ -1615,14 +1615,14 @@ impl Machine {
 
     pub fn label(self) -> &'static str {
         match self {
-            Machine::Bike => "Bike",
-            Machine::Biplane => "Biplane",
+            Machine::Bike => "Moto",
+            Machine::Biplane => "Biplano",
             Machine::Buggy => "Buggy",
             Machine::Monster => "Monster Truck",
             Machine::Baja => "Baja",
-            Machine::Helicopter => "Helicopter",
-            Machine::Atv => "Quad",
-            Machine::MxvatvCar => "MX vs. ATV Car",
+            Machine::Helicopter => "Helicóptero",
+            Machine::Atv => "Quadriciclo",
+            Machine::MxvatvCar => "Carro do MX vs. ATV",
         }
     }
 
@@ -1740,7 +1740,7 @@ pub fn newer_than(latest: &str, commit: &str) -> Option<String> {
 /// runs in a worker), and a different one there means the page picked up a newer build since. A first
 /// visit says nothing. `OPENMX_UPDATED=1` fakes one anywhere.
 pub fn updated_build() -> Option<String> {
-    let says = || format!("Updated to {BUILD_CORNER}");
+    let says = || format!("Atualizado para {BUILD_CORNER}");
     if std::env::var("OPENMX_UPDATED").is_ok_and(|s| !s.is_empty()) {
         return Some(says());
     }
@@ -1830,11 +1830,11 @@ impl PreloadAxis {
     /// Its row's name for it: the push that preloads.
     pub fn label(self) -> &'static str {
         match self {
-            PreloadAxis::Off => "Off",
-            PreloadAxis::LeftX => "Left Stick Right",
-            PreloadAxis::LeftY => "Left Stick Down",
-            PreloadAxis::RightX => "Right Stick Left",
-            PreloadAxis::RightY => "Right Stick Down",
+            PreloadAxis::Off => "Desligado",
+            PreloadAxis::LeftX => "Analógico Esquerdo p/ Direita",
+            PreloadAxis::LeftY => "Analógico Esquerdo p/ Baixo",
+            PreloadAxis::RightX => "Analógico Direito p/ Esquerda",
+            PreloadAxis::RightY => "Analógico Direito p/ Baixo",
         }
     }
 
@@ -1865,10 +1865,10 @@ impl PreloadAxis {
 }
 
 /// Preload Axis' row's help (P367).
-pub const PRELOAD_AXIS_HELP: &str = "Untamed's analogue preload, on bikes with Untamed's handling: push this stick that way on the lip and the bike springs, harder the further it goes. Off is Untamed as it ships.";
+pub const PRELOAD_AXIS_HELP: &str = "A pré-carga analógica do Untamed, nas motos com a pilotagem do Untamed: empurre este analógico para esse lado na borda da rampa e a moto salta, mais forte quanto mais empurrar. Desligado é o Untamed como ele vem.";
 
 /// Sticks' row's help (P386).
-pub const STICKS_HELP: &str = "Single: the left stick steers and leans, as the original. Dual: the left stick steers, the right stick leans, and clicking the right stick looks back.";
+pub const STICKS_HELP: &str = "Um: o analógico esquerdo vira e inclina, como o original. Dois: o analógico esquerdo vira, o direito inclina, e clicar o analógico direito olha para trás.";
 
 /// `sticks`' line (P386): `single` or `dual` a seat, 1P's first, the last for every seat past it, as
 /// [`markers_seats`]; `None` for a word it cannot read or more words than seats.
@@ -2561,7 +2561,7 @@ impl Overlay {
     fn label(self) -> &'static str {
         match self {
             Overlay::Hud => "HUD",
-            Overlay::None => "None",
+            Overlay::None => "Nenhum",
         }
     }
 }
@@ -2594,7 +2594,7 @@ impl Speedometer {
     fn label(self) -> &'static str {
         match self {
             Speedometer::Digital => "Digital",
-            Speedometer::Analog => "Analog",
+            Speedometer::Analog => "Analógico",
         }
     }
 }
@@ -2642,7 +2642,7 @@ impl Tricks {
     pub fn label(self) -> &'static str {
         match self {
             Tricks::Original => "Original",
-            Tricks::MxVsAtv => "Trick Packs",
+            Tricks::MxVsAtv => "Pacotes de Manobras",
         }
     }
 }
@@ -2676,7 +2676,7 @@ impl WorldSky {
     fn label(self) -> &'static str {
         match self {
             WorldSky::Global => "Global",
-            WorldSky::PerMap => "Per Map",
+            WorldSky::PerMap => "Por Mapa",
         }
     }
 }
@@ -2728,7 +2728,7 @@ impl Layout {
 
     fn label(self) -> &'static str {
         match self {
-            Layout::New => "New",
+            Layout::New => "Novo",
             Layout::Original => "Original",
         }
     }
@@ -2738,7 +2738,7 @@ impl Layout {
     pub fn plane_label(self) -> &'static str {
         match self {
             Layout::New => "Normal",
-            Layout::Original => "Like the Original",
+            Layout::Original => "Como o Original",
         }
     }
 }
@@ -2951,7 +2951,7 @@ pub const PRESETS: usize = 4;
 /// shipped one, Preset 1, is plain `Original`.
 pub fn controls_label(l: Layout, preset: usize) -> String {
     match (l, preset) {
-        (Layout::Original, p) if p > 0 => format!("Original, Preset {}", p.min(PRESETS - 1) + 1),
+        (Layout::Original, p) if p > 0 => format!("Original, Predefinição {}", p.min(PRESETS - 1) + 1),
         _ => l.label().to_string(),
     }
 }
@@ -3159,35 +3159,35 @@ impl Screen {
     fn title(self) -> &'static str {
         match self {
             Screen::Splash => "",
-            Screen::Main => "Main Menu",
-            Screen::Tracks => "Free Ride",
-            Screen::Settings => "Settings",
-            Screen::Controls => "Controls",
-            Screen::Keyboard => "Rider Name",
-            Screen::Pause => "Paused",
-            Screen::Garage => "Garage",
+            Screen::Main => "Menu Principal",
+            Screen::Tracks => "Modo Livre",
+            Screen::Settings => "Configurações",
+            Screen::Controls => "Controles",
+            Screen::Keyboard => "Nome do Piloto",
+            Screen::Pause => "Pausado",
+            Screen::Garage => "Garagem",
             Screen::Online => "Online",
-            Screen::Games => "Find Games",
-            Screen::Lobby => "Lobby",
-            Screen::Join => "Local Game",
-            Screen::Split => "Split Screen",
-            Screen::Modifiers => "Game Modifiers",
-            Screen::Audio => "Game Audio Options",
-            Screen::Camera => "Camera",
+            Screen::Games => "Buscar Salas",
+            Screen::Lobby => "Sala",
+            Screen::Join => "Jogo Local",
+            Screen::Split => "Tela Dividida",
+            Screen::Modifiers => "Modificadores",
+            Screen::Audio => "Opções de Áudio do Jogo",
+            Screen::Camera => "Câmera",
             Screen::Mods => "Mods",
-            Screen::Graphics => "Graphics",
-            Screen::Original => "Original Game",
-            Screen::Assign => "Controllers",
-            Screen::Store => "Mod Store",
-            Screen::Tricks => "Tricks",
-            Screen::Race => "Race",
-            Screen::RaceSetup => "Race Setup",
-            Screen::Results => "Results",
-            Screen::PauseGarage => "Garage",
-            Screen::Shop => "Unlock Shop",
-            Screen::Stats => "Statistics",
-            Screen::Physics => "Physics Editor",
-            Screen::Photo => "Photo Mode",
+            Screen::Graphics => "Gráficos",
+            Screen::Original => "Jogo Original",
+            Screen::Assign => "Controles",
+            Screen::Store => "Loja de Mods",
+            Screen::Tricks => "Manobras",
+            Screen::Race => "Corrida",
+            Screen::RaceSetup => "Configurar Corrida",
+            Screen::Results => "Resultados",
+            Screen::PauseGarage => "Garagem",
+            Screen::Shop => "Loja de Desbloqueios",
+            Screen::Stats => "Estatísticas",
+            Screen::Physics => "Editor de Física",
+            Screen::Photo => "Modo Foto",
         }
     }
 }
@@ -3214,15 +3214,15 @@ pub fn update_card(n: &str) -> (String, Option<String>) {
     (n.to_string(), UPDATER.get().and_then(|u| (u.progress)()))
 }
 
-pub const MAIN: [&str; 9] = ["Free Ride", "Race", "Local Game", "Online", "Garage", "Mods", "Settings", "Controllers", QUIT];
+pub const MAIN: [&str; 9] = ["Modo Livre", "Corrida", "Jogo Local", "Online", "Garagem", "Mods", "Configurações", "Controles", QUIT];
 /// The way out, last on the main menu and the pause: the desktop's Quit closes the game; the web's
 /// goes back to the site's launcher page (the page reloads into it on the shell's quit). The iPhone
 /// has none, as an iOS app is closed from the app switcher, so neither list has the row there and
 /// Back on the splash asks nothing.
-pub const QUIT: &str = if cfg!(target_arch = "wasm32") { "Back to Launcher" } else { "Quit" };
+pub const QUIT: &str = if cfg!(target_arch = "wasm32") { "Voltar ao Launcher" } else { "Sair" };
 pub const HAS_QUIT: bool = !cfg!(target_os = "ios");
 /// [`QUIT`]'s confirm, on the splash and the pause.
-pub const QUIT_ASK: &str = if cfg!(target_arch = "wasm32") { "Back to the launcher?" } else { "Quit the game?" };
+pub const QUIT_ASK: &str = if cfg!(target_arch = "wasm32") { "Voltar ao launcher?" } else { "Sair do jogo?" };
 /// The main menu's rows as shown: [`MAIN`], less Quit where there is none ([`HAS_QUIT`]).
 pub fn main_rows() -> &'static [&'static str] {
     if HAS_QUIT { &MAIN } else { &MAIN[..MAIN.len() - 1] }
@@ -3233,29 +3233,29 @@ pub fn main_rows() -> &'static [&'static str] {
 /// Distances in kilometres when `metric`, miles otherwise; no races is no percentage.
 pub fn stats_rows(r: &results::RiderRecord, metric: bool) -> [(&'static str, Vec<(&'static str, String)>); 2] {
     let distance = if metric {
-        ("Kilometres Ridden", format!("{:.1} km", f64::from(r.feet.0) * 0.3048 / 1000.0))
+        ("Quilômetros Pilotados", format!("{:.1} km", f64::from(r.feet.0) * 0.3048 / 1000.0))
     } else {
-        ("Miles Ridden", format!("{:.1} mi", f64::from(r.feet.0) / 5280.0))
+        ("Milhas Pilotadas", format!("{:.1} mi", f64::from(r.feet.0) / 5280.0))
     };
     let rate = if r.races == 0 { "-".to_string() } else { format!("{:.0}%", r.win_rate.0) };
     [
         (
-            "Global Statistics",
+            "Estatísticas Gerais",
             vec![
-                ("Gameplay Hours", hours_text(f64::from(r.play_time))),
+                ("Horas de Jogo", hours_text(f64::from(r.play_time))),
                 distance,
-                ("Preloads", r.preloads.to_string()),
-                ("Clutches", r.clutches.to_string()),
-                ("Wrecks", r.wrecks.to_string()),
+                ("Pré-cargas", r.preloads.to_string()),
+                ("Embreagens", r.clutches.to_string()),
+                ("Quedas", r.wrecks.to_string()),
             ],
         ),
         (
-            "Racing Statistics",
+            "Estatísticas de Corrida",
             vec![
-                ("Races", r.races.to_string()),
-                ("Wins", r.wins.to_string()),
-                ("Win Percentage", rate),
-                ("Hours Racing", hours_text(f64::from(r.race_time.0))),
+                ("Corridas", r.races.to_string()),
+                ("Vitórias", r.wins.to_string()),
+                ("Porcentagem de Vitórias", rate),
+                ("Horas Correndo", hours_text(f64::from(r.race_time.0))),
             ],
         ),
     ]
@@ -3284,7 +3284,7 @@ const MAIN_CONTROLLERS: usize = 7;
 /// spawn's Down (P135). The online rows go in above Main Menu, which stays right above Quit
 /// ([`Menu::pause_layout`]).
 pub const PAUSE: [&str; 9] =
-    ["Resume", "Restart", "Garage", "Settings", "Controllers", "Game Modifiers", "Tricks", "Main Menu", QUIT];
+    ["Continuar", "Reiniciar", "Garagem", "Configurações", "Controles", "Modificadores", "Manobras", "Menu Principal", QUIT];
 const PAUSE_GARAGE: usize = 2;
 /// The seats that fly fliers of their own picking (P315g): every seat since a ride builds one flier
 /// a seat (P315h).
@@ -3296,7 +3296,7 @@ const PAUSE_TRICKS: usize = 6;
 const PAUSE_MAIN: usize = 7;
 /// The pause's "Open to Online" row (N10), on a ride that can be opened ([`Menu::opening`]); opened,
 /// the room code.
-const PAUSE_OPEN_ROW: &str = "Open to Online";
+const PAUSE_OPEN_ROW: &str = "Abrir para o Online";
 /// The pause's rows as they stand: [`PAUSE`]'s by index, and the ones that come and go.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PauseRow {
@@ -3314,12 +3314,12 @@ enum PauseRow {
     Photo,
 }
 /// The pause's "Photo Mode" row (P385).
-const PAUSE_PHOTO_ROW: &str = "Photo Mode";
+const PAUSE_PHOTO_ROW: &str = "Modo Foto";
 /// The pause's "Leave Session" row (N11), on an online ride ([`Menu::session`]): under the online
 /// rows when there are any, above Main Menu. The pausing player's seats go and the ride goes on for
 /// the rest. On a local ride whose seats are open ([`Menu::seats_open`], P76) the pausing player
 /// gives up their seat and the others ride on; the last one leaving is back on the main menu.
-const PAUSE_LEAVE_ROW: &str = "Leave Session";
+const PAUSE_LEAVE_ROW: &str = "Sair da Sessão";
 
 /// Whether the ride under the pause can be opened to online players (N10), and whether it is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -3336,7 +3336,7 @@ pub enum Opening {
 /// The on-screen keyboard: four rows of ten laid out as a QWERTY keyboard (the digits over the
 /// letters), then a row of four commands.
 pub const KEY_ROWS: [&str; 4] = ["1234567890", "qwertyuiop", "asdfghjkl'", "zxcvbnm-.&"];
-const KEY_COMMANDS: [&str; 4] = ["Space", "Delete", "Clear", "Done"];
+const KEY_COMMANDS: [&str; 4] = ["Espaço", "Apagar", "Limpar", "Pronto"];
 
 /// What the browser calls web/touch.js's on-screen pad, as `pad.rs`'s `TOUCH_PAD` (P210).
 const TOUCH_PAD: &str = "Touch controls";
@@ -3487,7 +3487,7 @@ impl Readers {
 fn names_line(names: &[String]) -> String {
     let shown: Vec<&str> = names.iter().take(3).map(String::as_str).collect();
     match names.len() {
-        n if n > 3 => format!("{}, +{} more", shown.join(", "), n - 3),
+        n if n > 3 => format!("{}, +{} mais", shown.join(", "), n - 3),
         _ => shown.join(", "),
     }
 }
@@ -3496,7 +3496,7 @@ fn names_line(names: &[String]) -> String {
 pub const CLAIMED_FRAMES: u32 = 72;
 
 /// The splash's Quit popup's rows.
-const QUIT_ROWS: [&str; 2] = [QUIT, "Stay"];
+const QUIT_ROWS: [&str; 2] = [QUIT, "Ficar"];
 
 /// Where the pause's Main Menu row takes this machine (P110), as the shell says, which its confirm
 /// is worded for.
@@ -4025,11 +4025,11 @@ pub fn layouts(players: usize) -> Vec<split::Layout> {
 /// A layout's name on the split screen.
 fn layout_label(l: split::Layout) -> &'static str {
     match l {
-        split::Layout::Full => "Full Screen",
-        split::Layout::Stacked => "One Above The Other",
-        split::Layout::SideBySide => "Side By Side",
-        split::Layout::Quarters => "Quarters",
-        split::Layout::Eighths => "Eighths",
+        split::Layout::Full => "Tela Cheia",
+        split::Layout::Stacked => "Um em Cima do Outro",
+        split::Layout::SideBySide => "Lado a Lado",
+        split::Layout::Quarters => "Quartos",
+        split::Layout::Eighths => "Oitavos",
     }
 }
 
@@ -4544,7 +4544,7 @@ impl Menu {
         let host = self.hosts(d) || self.assign.seats[0].as_ref() == Some(d);
         if host && (p.back || p.start) {
             if self.assign.seats[0].is_none() {
-                self.note = Some("1P needs a controller.".into());
+                self.note = Some("O 1P precisa de um controle.".into());
                 return;
             }
             self.pop();
@@ -4631,7 +4631,7 @@ impl Menu {
             if i == 0 || self.riders <= 1 {
                 continue;
             }
-            self.note = Some(format!("Player {} has no controller: out of the ride.", i + 1));
+            self.note = Some(format!("O Jogador {} está sem controle: fora da pilotagem.", i + 1));
             return Some(if self.session { Act::LeaveSession(i) } else { Act::Leave(i) });
         }
         None
@@ -4647,8 +4647,8 @@ impl Menu {
     pub fn dev_name(&self, d: &Dev) -> String {
         match self.dev_names.iter().find(|(n, _)| n == d) {
             Some((_, name)) => name.clone(),
-            None if *d == Dev::Keys => "Keyboard".into(),
-            None => "Controller".into(),
+            None if *d == Dev::Keys => "Teclado".into(),
+            None => "Controle".into(),
         }
     }
 
@@ -4888,11 +4888,11 @@ impl Menu {
         let (what, row) = self.leaving.filter(|_| self.screen() == Some(Screen::Pause))?;
         let (ask, go) = match (what, self.leave_to) {
             (Leaving::Quit, _) => (QUIT_ASK, QUIT_ROWS[0]),
-            (Leaving::Main, LeaveTo::Main) => ("Main menu?", "Main Menu"),
-            (Leaving::Main, LeaveTo::Lobby) => ("Return to lobby?", "Return to Lobby"),
-            (Leaving::Main, LeaveTo::Online) => ("Leave the online game?", "Leave Game"),
-            (Leaving::Session, _) if self.pauser > 0 => ("Leave the session? The others ride on.", PAUSE_LEAVE_ROW),
-            (Leaving::Session, _) => ("Leave the session? Everyone on this machine goes; the others ride on.", PAUSE_LEAVE_ROW),
+            (Leaving::Main, LeaveTo::Main) => ("Menu principal?", "Menu Principal"),
+            (Leaving::Main, LeaveTo::Lobby) => ("Voltar para a sala?", "Voltar para a Sala"),
+            (Leaving::Main, LeaveTo::Online) => ("Sair do jogo online?", "Sair do Jogo"),
+            (Leaving::Session, _) if self.pauser > 0 => ("Sair da sessão? Os outros continuam pilotando.", PAUSE_LEAVE_ROW),
+            (Leaving::Session, _) => ("Sair da sessão? Todo mundo neste aparelho sai; os outros continuam pilotando.", PAUSE_LEAVE_ROW),
         };
         Some((ask, [go, QUIT_ROWS[1]], row))
     }
@@ -5044,10 +5044,10 @@ impl Menu {
         }
         let mods = |i: &usize| self.settings.presets.get(*i).map_or(String::new(), |p| p.0.clone());
         let (ask, rows) = match what {
-            Over::Mods(i) => (format!("Save over {}?", mods(i)), ["Save Over", "Cancel"]),
-            Over::Camera(pick) => (format!("Save over {}?", pick.name), ["Save Over", "Cancel"]),
-            Over::DeleteMods(i) => (format!("Delete {}?", mods(i)), ["Delete", "Cancel"]),
-            Over::DeleteCamera(pick) => (format!("Delete {}?", pick.name), ["Delete", "Cancel"]),
+            Over::Mods(i) => (format!("Salvar por cima de {}?", mods(i)), ["Salvar por Cima", "Cancelar"]),
+            Over::Camera(pick) => (format!("Salvar por cima de {}?", pick.name), ["Salvar por Cima", "Cancelar"]),
+            Over::DeleteMods(i) => (format!("Excluir {}?", mods(i)), ["Excluir", "Cancelar"]),
+            Over::DeleteCamera(pick) => (format!("Excluir {}?", pick.name), ["Excluir", "Cancelar"]),
         };
         Some((ask, rows, *row))
     }
@@ -5100,11 +5100,11 @@ impl Menu {
             .map(|row| match row {
                 PauseRow::Fixed(i) => PAUSE[i].to_string(),
                 PauseRow::Online => match self.opening {
-                    Opening::Open if self.lobby.code.is_empty() => "Online: opening...".into(),
+                    Opening::Open if self.lobby.code.is_empty() => "Online: abrindo...".into(),
                     Opening::Open => format!("Online: {}", self.lobby.code),
                     _ => PAUSE_OPEN_ROW.into(),
                 },
-                PauseRow::Seats => format!("Seats: {}", self.pause_seats()),
+                PauseRow::Seats => format!("Vagas: {}", self.pause_seats()),
                 PauseRow::Leave => PAUSE_LEAVE_ROW.into(),
                 PauseRow::Photo => PAUSE_PHOTO_ROW.into(),
             })
@@ -5122,7 +5122,7 @@ impl Menu {
     /// picture and the whole pad.
     fn open_photo(&mut self) {
         if self.riders > 1 {
-            self.note = Some("Photo mode is for a ride of one rider.".into());
+            self.note = Some("O modo foto é para pilotagem de um piloto só.".into());
             return;
         }
         self.photo_asked = false;
@@ -5162,7 +5162,7 @@ impl Menu {
             return Act::Stay;
         }
         if self.riders >= join::IN_RIDE {
-            self.note = Some(format!("The ride is full: {} players.", join::IN_RIDE));
+            self.note = Some(format!("A pilotagem está cheia: {} jogadores.", join::IN_RIDE));
             return Act::Stay;
         }
         Act::Join(device)
@@ -5192,7 +5192,7 @@ impl Menu {
                     self.atv[i] = false;
                     self.mxvatv_car[i] = false;
                 }
-                self.note = Some(format!("Player {} joined the ride.", i + 1));
+                self.note = Some(format!("O Jogador {} entrou na pilotagem.", i + 1));
             }
             join::Change::Leave(i) => {
                 for k in i.min(SEATS_MAX)..SEATS_MAX {
@@ -5216,7 +5216,7 @@ impl Menu {
                         s.player = s.player.saturating_sub(1);
                     }
                 }
-                self.note = Some(format!("Player {} left the ride.", i + 1));
+                self.note = Some(format!("O Jogador {} saiu da pilotagem.", i + 1));
             }
         }
         self.riders = devices.len();
@@ -5390,7 +5390,7 @@ impl Menu {
         let seat = self.player.min(self.garages.len().saturating_sub(1));
         self.typing = match purpose {
             Typing::Name if garage => match self.rider_name(seat).as_str() {
-                "None" => String::new(),
+                "Nenhum" => String::new(),
                 n => n.to_string(),
             },
             Typing::Name => self.settings.name.clone(),
@@ -5769,7 +5769,7 @@ impl Menu {
                         // 1P's pause only: the screen moves every rider's device, and the other
                         // riders' pauses are their own (P84).
                         Some(PauseRow::Fixed(PAUSE_CONTROLLERS)) if self.focus == 0 => self.open_assign(),
-                        Some(PauseRow::Fixed(PAUSE_CONTROLLERS)) => self.note = Some("1P's pause has the Controllers screen.".into()),
+                        Some(PauseRow::Fixed(PAUSE_CONTROLLERS)) => self.note = Some("A pausa do 1P tem a tela de Controles.".into()),
                         Some(PauseRow::Fixed(PAUSE_MODIFIERS)) => self.open_modifiers(),
                         Some(PauseRow::Fixed(PAUSE_TRICKS)) => self.open_tricks(),
                         Some(PauseRow::Photo) => self.open_photo(),
@@ -5972,18 +5972,18 @@ impl Menu {
             let room = self.lobby.room_for(&self.settings, &self.online_tracks());
             match at {
                 0 => {
-                    self.lobby.begin("Looking for a game...");
+                    self.lobby.begin("Procurando um jogo...");
                     self.lobby.out.push(Cmd::Quick(room));
                     self.push(Screen::Lobby);
                 }
                 1 => {
-                    self.lobby.begin("Opening the lobby...");
+                    self.lobby.begin("Abrindo a sala...");
                     self.lobby.out.push(Cmd::Host(room));
                     self.push(Screen::Lobby);
                 }
                 2 => {
                     self.lobby.found.clear();
-                    self.lobby.status = "Looking for games...".into();
+                    self.lobby.status = "Procurando jogos...".into();
                     self.lobby.out.push(Cmd::Find);
                     self.push(Screen::Games);
                 }
@@ -6005,7 +6005,7 @@ impl Menu {
                 }
                 None => {
                     self.lobby.found.clear();
-                    self.lobby.status = "Looking for games...".into();
+                    self.lobby.status = "Procurando jogos...".into();
                     self.lobby.out.push(Cmd::Find);
                 }
             }
@@ -6063,7 +6063,7 @@ impl Menu {
             }
             Item::Chat if p.ok => self.type_for(Typing::Chat),
             Item::Start if p.ok || p.start => {
-                l.status = "Starting...".into();
+                l.status = "Começando...".into();
                 l.out.push(Cmd::Start);
             }
             Item::Ready if p.ok => {
@@ -6105,14 +6105,14 @@ impl Menu {
         let l = &mut self.lobby;
         match e {
             Event::Status(s) => l.status = s,
-            Event::Hosting => l.status = "No game to join: hosting one.".into(),
+            Event::Hosting => l.status = "Nenhum jogo para entrar: criando um.".into(),
             Event::Code(_) => {}
             Event::Short(code) => l.code = code,
             Event::Me(me) => l.me = me,
             Event::Found(found) => {
                 l.status = match found.len() {
-                    0 => "No open games found.".into(),
-                    n => format!("{n} found"),
+                    0 => "Nenhum jogo aberto encontrado.".into(),
+                    n => format!("{n} encontrados"),
                 };
                 l.found = found;
             }
@@ -6166,7 +6166,7 @@ impl Menu {
             Event::HandedOver(host) => {
                 l.handed |= host == l.me;
                 let name = l.room.as_ref().and_then(|r| r.names.get(&host).cloned()).unwrap_or_else(|| host.chars().take(6).collect());
-                l.status = if host == l.me { "The host left: you host the game now.".into() } else { format!("The host left: {name} hosts the game now.") };
+                l.status = if host == l.me { "O anfitrião saiu: agora você é o anfitrião.".into() } else { format!("O anfitrião saiu: {name} é o anfitrião agora.") };
             }
         }
         Act::Stay
@@ -6186,7 +6186,7 @@ impl Menu {
 // ---- online (N3) ---------------------------------------------------------------------------------
 
 /// The online menu's rows; a last one switches the network.
-const ONLINE: [&str; 4] = ["Quickplay", "Host", "Find Games", "Join by Code"];
+const ONLINE: [&str; 4] = ["Jogo Rápido", "Criar Sala", "Buscar Salas", "Entrar com Código"];
 
 /// The players a lobby this machine opens has seats for, until its host's Seats row says otherwise
 /// ([`Settings::lobby_seats`]).
@@ -6232,14 +6232,14 @@ impl Typing {
 
     fn title(self) -> &'static str {
         match self {
-            Typing::Name => "Rider Name",
-            Typing::Code => "Room Code",
+            Typing::Name => "Nome do Piloto",
+            Typing::Code => "Código da Sala",
             Typing::Chat => "Chat",
-            Typing::Preset => "Preset Name",
-            Typing::Camera => "Camera Name",
-            Typing::Number => "Number",
-            Typing::Fame => "Hall of Fame",
-            Typing::Physics => "Mod Name",
+            Typing::Preset => "Nome da Predefinição",
+            Typing::Camera => "Nome da Câmera",
+            Typing::Number => "Número",
+            Typing::Fame => "Hall da Fama",
+            Typing::Physics => "Nome do Mod",
         }
     }
 }
@@ -6264,21 +6264,21 @@ pub enum Item {
 impl Item {
     fn label(self, l: &Lobby) -> String {
         let room = l.room.as_ref();
-        let on = |b: bool| if b { "On" } else { "Off" };
+        let on = |b: bool| if b { "Ligado" } else { "Desligado" };
         match self {
             Item::Track => {
                 let t = room.map_or("", |r| r.track.as_str());
-                format!("Track  {}", TRACKS.iter().find(|x| x.0 == t).map_or(t, |x| x.1))
+                format!("Pista  {}", TRACKS.iter().find(|x| x.0 == t).map_or(t, |x| x.1))
             }
-            Item::Wrecks => format!("Wrecks  {}", on(room.is_some_and(|r| r.wrecks))),
-            Item::Seats => format!("Seats  {}", room.map_or(0, |r| r.seats.len())),
-            Item::Bike => format!("Bike  {}", l.bike_label(&l.pick.bike)),
-            Item::Private => format!("Private  {}", on(room.is_some_and(|r| r.private))),
+            Item::Wrecks => format!("Quedas  {}", on(room.is_some_and(|r| r.wrecks))),
+            Item::Seats => format!("Vagas  {}", room.map_or(0, |r| r.seats.len())),
+            Item::Bike => format!("Moto  {}", l.bike_label(&l.pick.bike)),
+            Item::Private => format!("Privada  {}", on(room.is_some_and(|r| r.private))),
             Item::Chat => "Chat".into(),
-            Item::Start => "Start".into(),
-            Item::Ready => if l.ready { "Not Ready" } else { "Ready" }.into(),
-            Item::Modifiers => "Game Modifiers".into(),
-            Item::Leave => "Leave".into(),
+            Item::Start => "Começar".into(),
+            Item::Ready => if l.ready { "Não Estou Pronto" } else { "Estou Pronto" }.into(),
+            Item::Modifiers => "Modificadores".into(),
+            Item::Leave => "Sair".into(),
         }
     }
 }
@@ -6520,7 +6520,7 @@ impl Lobby {
     }
 
     fn join(&mut self, code: &str) {
-        self.begin(&format!("Joining {code}..."));
+        self.begin(&format!("Entrando em {code}..."));
         self.out.push(Cmd::Join(code.to_string(), vec![self.pick.clone()]));
     }
 
@@ -6540,7 +6540,7 @@ impl Lobby {
     /// and `H` the host, `R` ready, `-` not yet; an open one says so.
     fn seat_short(&self, room: &Room, i: usize) -> String {
         let Some(seat) = room.seats.get(i).and_then(|s| s.as_ref()) else {
-            return format!("{}  open", i + 1);
+            return format!("{}  livre", i + 1);
         };
         let name = room.names.get(&seat.peer).cloned().unwrap_or_else(|| {
             if seat.peer == HOST { room.name.clone() } else { seat.peer.clone() }
@@ -6557,17 +6557,17 @@ impl Lobby {
 
     fn seat_line(&self, room: &Room, i: usize) -> String {
         let Some(seat) = room.seats.get(i).and_then(|s| s.as_ref()) else {
-            return format!("{}  open", i + 1);
+            return format!("{}  livre", i + 1);
         };
         let name = room.names.get(&seat.peer).cloned().unwrap_or_else(|| {
             if seat.peer == HOST { room.name.clone() } else { seat.peer.chars().take(6).collect() }
         });
         let state = if seat.peer == HOST {
-            "Host"
+            "Anfitrião"
         } else if room.ready.contains(&seat.peer) {
-            "Ready"
+            "Pronto"
         } else {
-            "Not ready"
+            "Não está pronto"
         };
         let ping = room.ping.get(&seat.peer).map_or(String::new(), |ms| format!("  {ms} ms"));
         // The rider's own name and number from their look (P86), before the gear set they wear.
@@ -6792,7 +6792,12 @@ impl Menu {
         if count > DISC_PICK {
             groups.insert(0, (ALL_GAMES.to_string(), 0..count));
         }
-        let want = if s.track_filter.is_empty() { ALL_GAMES } else { s.track_filter.as_str() };
+        // A filter saved before the pt-BR pack names ("Worlds") still finds its group.
+        let legacy = match s.track_filter.as_str() {
+            "Worlds" => Some(pack_name(WORLDS)),
+            _ => None,
+        };
+        let want = if s.track_filter.is_empty() { ALL_GAMES } else { legacy.as_deref().unwrap_or(s.track_filter.as_str()) };
         let filter_group = groups.iter().position(|(name, _)| name == want).unwrap_or(0);
         // The lit game's tracks. The worlds' filter lists the disc's worlds before the installed
         // ones (P280: the user found no MX Unleashed world there), though their rows are the disc's.
@@ -7136,6 +7141,24 @@ pub const WORLD: &str = "World";
 /// The categories openmx-mods' importers write (its standard §1), in the order the pick steps
 /// them (MD66); a mod naming another comes after them, and [`OTHER`] last.
 pub const CATEGORIES: [&str; 8] = [FREE_ROAM, "Freestyle", "Supercross", "National", "Supermoto", "Machine Challenge", "Opencross", WORLD];
+
+/// A filter's or category's name as drawn, in pt-BR. The names themselves stay as they are:
+/// they are compared, written to `settings.txt` and matched against a mod's `mod.json`, so only
+/// the drawing translates them. A name with no entry (a mod's own category, another game's) is
+/// drawn as it stands.
+pub fn category_label(name: &str) -> &str {
+    match name {
+        ALL_GAMES => "Todos os Jogos",
+        ALL_CATEGORIES => "Todas as Categorias",
+        OTHER => "Outro",
+        FREE_ROAM => "Exploração Livre",
+        "National" => "Nacional",
+        "Machine Challenge" => "Desafio de Máquinas",
+        WORLD => "Mundo",
+        "Worlds" => "Mundos",
+        _ => name,
+    }
+}
 
 /// The pack prefix of the world mods (MD8), whose category the pick lists right after the disc's.
 pub const WORLDS: &str = "world";

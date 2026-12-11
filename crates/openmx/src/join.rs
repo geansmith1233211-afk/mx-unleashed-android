@@ -233,9 +233,9 @@ impl<D: Clone + PartialEq> Join<D> {
     /// What seat `i`'s card says under the player number.
     pub fn label(&self, i: usize, name: impl Fn(&D) -> String) -> String {
         match &self.seats[i] {
-            Seat::Open => "Press \u{2715} to join".into(),
+            Seat::Open => "Aperte \u{2715} para entrar".into(),
             Seat::Taken(d) => name(d),
-            Seat::Gone(d) => format!("{} - gone", name(d)),
+            Seat::Gone(d) => format!("{} - saiu", name(d)),
         }
     }
 }

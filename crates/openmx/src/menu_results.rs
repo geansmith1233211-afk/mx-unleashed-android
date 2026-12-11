@@ -110,17 +110,17 @@ const fn page(title: &'static str, key: usize, head: &'static [&'static str]) ->
 
 /// The eleven pages in the original's order, Left and Right stepping round them.
 pub const PAGES: [Page; 11] = [
-    page("Race Results", 0, &["#", "Name", "Total Race Time", "Time Behind Leader"]),
-    page("Fastest Lap", 3, &["#", "Name", "Time"]),
-    page("Laps Led", 4, &["#", "Name", "Laps"]),
-    page("Times In Lead", 5, &["#", "Name", "Total"]),
-    page("Longest Jump Distance", 6, &["#", "Name", "Distance"]),
-    page("Longest Hang Time", 7, &["#", "Name", "Time"]),
-    page("Total Passes", 8, &["#", "Name", "Passes"]),
-    page("Times Passed", 9, &["#", "Name", "Total"]),
-    page("Total Wrecks", 10, &["#", "Name", "Wrecks"]),
-    page("Total Preloads", 11, &["#", "Name", "Preloads"]),
-    page("Total Clutches", 12, &["#", "Name", "Clutches"]),
+    page("Resultados da Corrida", 0, &["#", "Nome", "Tempo Total", "Atrás do Líder"]),
+    page("Volta Mais Rápida", 3, &["#", "Nome", "Tempo"]),
+    page("Voltas na Liderança", 4, &["#", "Nome", "Voltas"]),
+    page("Vezes na Liderança", 5, &["#", "Nome", "Total"]),
+    page("Maior Distância de Salto", 6, &["#", "Nome", "Distância"]),
+    page("Maior Tempo no Ar", 7, &["#", "Nome", "Tempo"]),
+    page("Total de Ultrapassagens", 8, &["#", "Nome", "Ultrapassagens"]),
+    page("Vezes Ultrapassado", 9, &["#", "Nome", "Total"]),
+    page("Total de Quedas", 10, &["#", "Nome", "Quedas"]),
+    page("Total de Pré-cargas", 11, &["#", "Nome", "Pré-cargas"]),
+    page("Total de Embreagens", 12, &["#", "Nome", "Embreagens"]),
 ];
 
 fn column(key: usize) -> Column {

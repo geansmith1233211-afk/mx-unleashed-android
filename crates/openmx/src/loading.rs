@@ -52,12 +52,12 @@ impl Stage {
     /// What the loading screen says under the bar.
     pub fn label(self) -> &'static str {
         match self {
-            Stage::Scene => "Scene",
-            Stage::Tiles => "Tiles",
-            Stage::Props => "Props",
-            Stage::Models => "Models",
-            Stage::Ground => "Ground",
-            Stage::Upload => "Upload",
+            Stage::Scene => "Cena",
+            Stage::Tiles => "Chão",
+            Stage::Props => "Objetos",
+            Stage::Models => "Modelos",
+            Stage::Ground => "Solo",
+            Stage::Upload => "Enviando",
         }
     }
 
@@ -81,7 +81,7 @@ pub const CANCEL: &str = "OPENMX_LOAD_CANCEL";
 /// [`CANCEL`]'s twin for the window's close button (P260), read the same way.
 pub const CLOSE: &str = "OPENMX_LOAD_CLOSE";
 /// What a cancelled build fails with.
-pub const CANCELLED: &str = "the load was cancelled";
+pub const CANCELLED: &str = "o carregamento foi cancelado";
 
 /// Whether the [`CANCEL`] or [`CLOSE`] hook named `var` fires on a loading screen that has drawn
 /// `frames`.
@@ -298,7 +298,7 @@ impl Progress {
         let what = doing.as_deref().unwrap_or(self.stage().label());
         match of {
             0 => what.to_string(),
-            _ => format!("{what} {n} of {of}"),
+            _ => format!("{what} {n} de {of}"),
         }
     }
 }

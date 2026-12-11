@@ -77,7 +77,7 @@ impl Menu {
 
     /// Why the player's controls do nothing, if they do not: the music is off.
     pub fn player_off(&self) -> Option<&'static str> {
-        (self.settings.music == "off").then_some("The music is off")
+        (self.settings.music == "off").then_some("A música está desligada")
     }
 
     /// Work one of the player's controls: what it asks of the music goes to the shell with the

@@ -303,8 +303,8 @@ impl RaceWarning {
     /// The words, as the original writes them.
     pub fn text(self) -> &'static str {
         match self {
-            RaceWarning::OffTrack => "Off Track",
-            RaceWarning::WrongWay => "Wrong Way!",
+            RaceWarning::OffTrack => "Fora da Pista",
+            RaceWarning::WrongWay => "Sentido Errado!",
         }
     }
 }
@@ -338,7 +338,7 @@ impl RaceShown {
     /// The two readouts' words: `LAP 1/3`, `POS 2/4`, with a dash for a number not counted.
     pub fn words(&self) -> [String; 2] {
         let n = |v: Option<u32>| v.map_or_else(|| "-".to_string(), |v| v.to_string());
-        [format!("LAP {}/{}", n(self.lap), self.laps), format!("POS {}/{}", n(self.place), self.riders)]
+        [format!("VOLTA {}/{}", n(self.lap), self.laps), format!("POS {}/{}", n(self.place), self.riders)]
     }
 }
 
@@ -403,14 +403,14 @@ pub fn clock_text(left: f32) -> String {
 /// What a verdict says.
 pub fn verdict_text(v: game_sim::event::Verdict) -> &'static str {
     match v {
-        game_sim::event::Verdict::Win => "YOU WIN",
-        game_sim::event::Verdict::Lose => "YOU LOSE",
-        game_sim::event::Verdict::Tie => "TIE",
+        game_sim::event::Verdict::Win => "VOCÊ VENCEU",
+        game_sim::event::Verdict::Lose => "VOCÊ PERDEU",
+        game_sim::event::Verdict::Tie => "EMPATE",
     }
 }
 
 /// The announcer's line when the target is reached.
-pub const REACHED_TEXT: &str = "TARGET REACHED!";
+pub const REACHED_TEXT: &str = "META ALCANÇADA!";
 /// How long it stays up, seconds.
 const REACHED_UP: f32 = 3.0;
 
@@ -605,7 +605,7 @@ impl Tracker {
             // A landed chain's total pops in where the chain was, stands, then plays out.
             Some(o) if o.totals() => {
                 let t = ((since(now, o.at) - HOLD) / OUT).clamp(0.0, 1.0);
-                let total = vec![format!("{} Stunt Combo Total", o.tricks)];
+                let total = vec![format!("Total do combo de {} manobras", o.tricks)];
                 (total, grouped(o.banked), None, Some(true), colour(true), t, popped(Some(o.at)))
             }
             Some(o) => {
@@ -669,16 +669,16 @@ pub fn grouped(points: f32) -> String {
 /// What the marker menu's label says: the slot and whether it holds a marker, or the player.
 pub fn panel_label(p: &Panel) -> (String, String) {
     match p.pick {
-        Pick::Spawn if p.cleared => ("Cleared".into(), "every marker".into()),
-        Pick::Spawn => ("Spawn".into(), String::new()),
-        Pick::Slot(s) => (format!("Marker {}", s + 1), if p.filled.get(s).copied().unwrap_or(false) { "set" } else { "empty" }.into()),
+        Pick::Spawn if p.cleared => ("Limpos".into(), "todos os marcadores".into()),
+        Pick::Spawn => ("Início".into(), String::new()),
+        Pick::Slot(s) => (format!("Marcador {}", s + 1), if p.filled.get(s).copied().unwrap_or(false) { "marcado" } else { "vazio" }.into()),
         // The + (P139): the slot a Down on it adds.
-        Pick::More => (format!("Marker {}", p.filled.len() + 1), "new".into()),
+        Pick::More => (format!("Marcador {}", p.filled.len() + 1), "novo".into()),
         Pick::Player(seat) => {
             let name = p.others.iter().find(|(o, _)| *o == seat).and_then(|(_, n)| n.clone()).filter(|n| !n.trim().is_empty());
             match name {
-                Some(n) => (format!("to {n}"), format!("P{}", seat + 1)),
-                None => (format!("to P{}", seat + 1), String::new()),
+                Some(n) => (format!("para {n}"), format!("P{}", seat + 1)),
+                None => (format!("para P{}", seat + 1), String::new()),
             }
         }
     }
@@ -1100,9 +1100,9 @@ fn score(pen: &mut Pen, shown: &Shown, tracker: &Tracker, now: Instant, drawn: &
     pen.capsule(SCORE_BAR, shade(0x80), SCORE_LABEL_END, shade(0x66));
     let mid = y + h / 2.0;
     let (size, gap) = (EM, 0.14 * EM);
-    let lw = Pen::spaced_width(Weight::Heavy, "SCORE", size, gap);
+    let lw = Pen::spaced_width(Weight::Heavy, "PONTUAÇÃO", size, gap);
     let base = mid + Pen::cap(Face::Words, size) / 2.0;
-    pen.spaced(Weight::Heavy, "SCORE", ((x + SCORE_LABEL_END) / 2.0 - lw / 2.0, base), size, gap, 0.0, GREY);
+    pen.spaced(Weight::Heavy, "PONTUAÇÃO", ((x + SCORE_LABEL_END) / 2.0 - lw / 2.0, base), size, gap, 0.0, GREY);
     let flash = tracker.flash(now);
     let colour = match flash {
         Some(k) => mix(ORANGE, GREY, k),
@@ -1120,7 +1120,7 @@ fn score(pen: &mut Pen, shown: &Shown, tracker: &Tracker, now: Instant, drawn: &
     drawn.flash = flash.is_some();
     let mut lines: Vec<String> = Vec::new();
     if shown.gauges.modified {
-        lines.push("MODIFIED".into());
+        lines.push("MODIFICADO".into());
     }
     lines.extend(shown.tag.clone().filter(|t| !t.is_empty()));
     let size = 0.8 * EM;
@@ -1146,7 +1146,7 @@ fn event(pen: &mut Pen, e: &EventShown, tracker: &Tracker, now: Instant, drawn: 
         let r = pen.edged(Face::Words, Weight::Heavy, text, (cx - w / 2.0, y), size, ink::SLANT, colour, OUTLINE, 0.1 * EM);
         drawn.event.push(Line { text: text.to_string(), rect: r, colour });
     };
-    let target = format!("TARGET {}", grouped(e.target as f32));
+    let target = format!("META {}", grouped(e.target as f32));
     let clock = e.left.map(clock_text);
     let (small, big) = (0.8 * EM, 1.6 * EM);
     let w = Pen::measure(Face::Words, Weight::Heavy, &target, small).max(clock.as_ref().map_or(0.0, |c| Pen::measure(Face::Words, Weight::Heavy, c, big))) + 2.0 * EM;
@@ -1165,13 +1165,13 @@ fn event(pen: &mut Pen, e: &EventShown, tracker: &Tracker, now: Instant, drawn: 
         centred(pen, REACHED_TEXT, under, 1.1 * EM, ORANGE, drawn);
     }
     if let Some(n) = e.countdown {
-        let text = if n == 0 { "GO!".to_string() } else { n.to_string() };
+        let text = if n == 0 { "VAI!".to_string() } else { n.to_string() };
         centred(pen, &text, 200.0, 4.0 * EM, ORANGE, drawn);
     }
     if let Some((v, points, total)) = e.verdict {
         centred(pen, verdict_text(v), 190.0, 3.0 * EM, ORANGE, drawn);
-        centred(pen, &format!("EVENT {}", grouped(points as f32)), 190.0 + 2.2 * EM, 1.1 * EM, CHALK, drawn);
-        centred(pen, &format!("FREERIDE TOTAL {}", grouped(total as f32)), 190.0 + 3.7 * EM, 1.1 * EM, CHALK, drawn);
+        centred(pen, &format!("EVENTO {}", grouped(points as f32)), 190.0 + 2.2 * EM, 1.1 * EM, CHALK, drawn);
+        centred(pen, &format!("TOTAL DO FREERIDE {}", grouped(total as f32)), 190.0 + 3.7 * EM, 1.1 * EM, CHALK, drawn);
     }
 }
 
@@ -1837,14 +1837,14 @@ fn prompts(pen: &mut Pen, shown: &Shown, drawn: &mut Drawn) {
         let q = crate::vehicle::offer_text(m).to_string();
         let buttons = shown.buttons.clone();
         let qw = Pen::measure(Face::Words, Weight::Heavy, &q, EM);
-        let w = pad + 0.35 * EM + qw + 0.6 * EM + pill("Accept") + pad;
+        let w = pad + 0.35 * EM + qw + 0.6 * EM + pill("Aceitar") + pad;
         parts.push((
             w,
             Box::new(move |pen: &mut Pen, x: f32, top: f32| {
                 pen.round([x, top, w, height], 0.8 * EM, shade(115), shade(115));
                 let mid = top + height / 2.0;
                 let r = pen.text(Face::Words, Weight::Heavy, &q, (x + pad + 0.35 * EM, mid + Pen::cap(Face::Words, EM) / 2.0), EM, ink::SLANT, WHITE);
-                act_pill(pen, &buttons, x + pad + 0.35 * EM + qw + 0.6 * EM, mid, "Accept", None);
+                act_pill(pen, &buttons, x + pad + 0.35 * EM + qw + 0.6 * EM, mid, "Aceitar", None);
                 Line { text: q.clone(), rect: r, colour: WHITE }
             }),
         ));
@@ -1853,7 +1853,7 @@ fn prompts(pen: &mut Pen, shown: &Shown, drawn: &mut Drawn) {
         let ico = 1.9 * 0.95 * EM;
         let buttons = shown.buttons.clone();
         let nw = Pen::measure(Face::Words, Weight::Heavy, &c.name, EM).max(Pen::measure(Face::Words, Weight::Bold, &c.goal, 0.72 * EM));
-        let w = pad + ico + 0.6 * EM + nw + 0.6 * EM + pill("Hold to start") + pad;
+        let w = pad + ico + 0.6 * EM + nw + 0.6 * EM + pill("Segure para começar") + pad;
         parts.push((
             w,
             Box::new(move |pen: &mut Pen, x: f32, top: f32| {
@@ -1873,7 +1873,7 @@ fn prompts(pen: &mut Pen, shown: &Shown, drawn: &mut Drawn) {
                 let nx = x + pad + ico + 0.6 * EM;
                 let r = pen.text(Face::Words, Weight::Heavy, &c.name, (nx, mid - 0.05 * EM), EM, ink::SLANT, WHITE);
                 pen.text(Face::Words, Weight::Bold, &c.goal, (nx, mid + 0.85 * EM), 0.72 * EM, ink::SLANT, BONE);
-                act_pill(pen, &buttons, nx + nw + 0.6 * EM, mid, "Hold to start", Some(c.hold));
+                act_pill(pen, &buttons, nx + nw + 0.6 * EM, mid, "Segure para começar", Some(c.hold));
                 Line { text: c.name.clone(), rect: r, colour: WHITE }
             }),
         ));
@@ -1982,7 +1982,7 @@ fn camera_toast(pen: &mut Pen, name: &str, right: f32, top: f32) -> (Line, f32) 
 }
 
 /// What the join cue says after its Cross (P171).
-pub const JOIN_WORDS: &str = "to join";
+pub const JOIN_WORDS: &str = "para entrar";
 
 /// The join cue (P171), its right edge at `right` and its top at `top`: a dark pill holding
 /// "Press", the Cross button and [`JOIN_WORDS`] — the join screen's open seat's words.
@@ -1991,17 +1991,17 @@ fn join_cue(pen: &mut Pen, buttons: &Buttons, right: f32, top: f32) -> Line {
     let d = 1.45 * size;
     let btn = button_wide(buttons, Control::Cross, d);
     let gap = 0.35 * size;
-    let (pw, jw) = (Pen::measure(Face::Words, Weight::Heavy, "Press", size), Pen::measure(Face::Words, Weight::Heavy, JOIN_WORDS, size));
+    let (pw, jw) = (Pen::measure(Face::Words, Weight::Heavy, "Aperte", size), Pen::measure(Face::Words, Weight::Heavy, JOIN_WORDS, size));
     let w = 0.9 * EM + pw + gap + btn + gap + jw + 0.9 * EM;
     let h = btn + 0.5 * EM;
     let left = right - w;
     pen.round([left, top, w, h], h / 2.0, shade(128), shade(128));
     let (mid, base) = (top + h / 2.0, top + h / 2.0 + Pen::cap(Face::Words, size) / 2.0);
-    let first = pen.text(Face::Words, Weight::Heavy, "Press", (left + 0.9 * EM, base), size, ink::SLANT, WHITE);
+    let first = pen.text(Face::Words, Weight::Heavy, "Aperte", (left + 0.9 * EM, base), size, ink::SLANT, WHITE);
     button(pen, buttons, Control::Cross, (left + 0.9 * EM + pw + gap + btn / 2.0, mid), d);
     let last = pen.text(Face::Words, Weight::Heavy, JOIN_WORDS, (left + 0.9 * EM + pw + gap + btn + gap, base), size, ink::SLANT, WHITE);
     let word = if buttons.style == Style::PlayStation { "\u{2715}".to_string() } else { buttons.word(Control::Cross) };
-    Line { text: format!("Press {word} {JOIN_WORDS}"), rect: [first[0], first[1].min(last[1]), last[2], first[3].max(last[3])], colour: WHITE }
+    Line { text: format!("Aperte {word} {JOIN_WORDS}"), rect: [first[0], first[1].min(last[1]), last[2], first[3].max(last[3])], colour: WHITE }
 }
 
 /// The Cross button, `d` across, as the Circle's is drawn: a black disc, its rim and the blue X.
@@ -2160,13 +2160,13 @@ fn panel(pen: &mut Pen, p: &Panel, right: f32, top: f32, least: f32) -> PanelOut
     // The spawn (P135) and a rule like the players' after it, before the row and never scrolled.
     let spawn_w = slot_d + slot_gap + 0.5 * EM;
     let legend = if p.pick == Pick::Spawn {
-        [("pick", [true, true, false, false]), ("long hold: clear all", [false, false, true, false]), ("hold: ride to", [false, false, false, true])]
+        [("escolher", [true, true, false, false]), ("segurar: limpar tudo", [false, false, true, false]), ("segurar: ir até", [false, false, false, true])]
     } else {
-        [("pick", [true, true, false, false]), ("hold: place", [false, false, true, false]), ("hold: ride to", [false, false, false, true])]
+        [("escolher", [true, true, false, false]), ("segurar: marcar", [false, false, true, false]), ("segurar: ir até", [false, false, false, true])]
     };
     let legend_w: f32 = legend.iter().map(|(w, _)| dp + 0.3 * keys + Pen::measure(Face::Words, Weight::Bold, w, keys)).sum::<f32>() + 2.0 * 0.9 * keys;
     let label_w = Pen::measure(Face::Words, Weight::Heavy, &label, label_size) + 0.4 * label_size + Pen::measure(Face::Words, Weight::Bold, &note, small);
-    let head_w = Pen::spaced_width(Weight::Bold, "MARKERS", head, 0.16 * head) + EM + Pen::spaced_width(Weight::Heavy, &p.machine.to_uppercase(), head, 0.16 * head);
+    let head_w = Pen::spaced_width(Weight::Bold, "MARCADORES", head, 0.16 * head) + EM + Pen::spaced_width(Weight::Heavy, &p.machine.to_uppercase(), head, 0.16 * head);
     // The row (P139): the slots, the +, then the players' pills, each its lead (the gap before it)
     // and its width. All of it while the panel fits right of `least`; past that a window of it that
     // holds the selection, grown from the selection outward as far as fits.
@@ -2218,7 +2218,7 @@ fn panel(pen: &mut Pen, p: &Panel, right: f32, top: f32, least: f32) -> PanelOut
     // The head.
     let mut y = top + pad_top;
     let base = y + rows[0] / 2.0 + Pen::cap(Face::Words, head) / 2.0;
-    pen.spaced(Weight::Bold, "MARKERS", (left, base), head, 0.16 * head, ink::SLANT, DUST);
+    pen.spaced(Weight::Bold, "MARCADORES", (left, base), head, 0.16 * head, ink::SLANT, DUST);
     let machine = p.machine.to_uppercase();
     let mw = Pen::spaced_width(Weight::Heavy, &machine, head, 0.16 * head);
     pen.spaced(Weight::Heavy, &machine, (right - pad_x - mw, base), head, 0.16 * head, ink::SLANT, BONE);

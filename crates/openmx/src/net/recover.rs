@@ -158,7 +158,7 @@ pub(super) fn tick<S: Clone + 'static>(np: &mut Netplay<S>, dt: f32) {
                 _ => format!("The host stopped answering: taking over in {} s", (at - q.0).ceil()),
             };
         } else if let Some((who, left)) = &r.told {
-            np.notice = format!("Waiting for {}... {left} s", who.join(", "));
+            np.notice = format!("Esperando {}... {left} s", who.join(", "));
         }
         return;
     }
@@ -188,7 +188,7 @@ pub(super) fn tick<S: Clone + 'static>(np: &mut Netplay<S>, dt: f32) {
     r.waited += dt;
     let left = (t.wait - r.waited).ceil().max(0.0) as u32;
     let who = r.away.clone();
-    np.notice = format!("Waiting for {}... {left} s", who.join(", "));
+    np.notice = format!("Esperando {}... {left} s", who.join(", "));
     if np.recover.sent != Some(left) {
         np.recover.sent = Some(left);
         np.tell(Msg::Away { who: who.clone(), left });
@@ -240,8 +240,8 @@ pub(super) fn restarted<S: Clone + 'static, G: Game<State = S>>(np: &mut Netplay
     }
     if lineup.mine(&np.me).is_empty() {
         let why = match (np.leave.leaving(), np.host()) {
-            (true, true) => format!("you left the ride: {} hosts it now", lineup.host()),
-            (true, false) => "you left the ride".to_string(),
+            (true, true) => format!("você saiu da pilotagem: {} é o anfitrião agora", lineup.host()),
+            (true, false) => "você saiu da pilotagem".to_string(),
             _ => "the others rode on without this machine".to_string(),
         };
         return np.finish(why);

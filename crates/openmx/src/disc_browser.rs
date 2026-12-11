@@ -24,7 +24,7 @@ impl Row {
     /// The line as the page shows it.
     pub fn label(&self) -> String {
         match self {
-            Row::Up => "..  (up a folder)".into(),
+            Row::Up => "..  (voltar uma pasta)".into(),
             Row::Folder(n) => format!("{n}/"),
             Row::Disc(n) => n.clone(),
         }
@@ -247,13 +247,13 @@ pub fn page(b: &Browser, w: usize, h: usize) -> game_render::raster::Frame {
         ink.text(out, 0, weight, &text, x, y, s, 0.0, c);
     };
     // the title shrinks to fit a narrow window rather than lose its start
-    let title = "Pick your MX Unleashed disc (SLUS-20767)";
+    let title = "Escolha seu disco do MX Unleashed (SLUS-20767)";
     let fits = room / ink.measure(art::Weight::Heavy, title, 1.0);
     line(&mut out, art::Weight::Heavy, title, margin, l.title, (l.size * 1.8).min(fits), white);
     let folder = b.said.clone().unwrap_or_else(|| b.dir.display().to_string());
     line(&mut out, art::Weight::Bold, &folder, margin, l.folder, l.size, if b.said.is_some() { lit } else { grey });
     if b.rows.is_empty() {
-        line(&mut out, art::Weight::Bold, "(no folders or .iso files here)", margin, l.first, l.size, grey);
+        line(&mut out, art::Weight::Bold, "(nenhuma pasta ou arquivo .iso aqui)", margin, l.first, l.size, grey);
     }
     let top = b.top();
     for (i, row) in b.rows.iter().enumerate().skip(top).take(PAGE) {
@@ -270,9 +270,9 @@ pub fn page(b: &Browser, w: usize, h: usize) -> game_render::raster::Frame {
     }
     if top + PAGE < b.rows.len() {
         let y = l.first + l.pitch * (PAGE as f32 - 0.2);
-        line(&mut out, art::Weight::Bold, &format!("… {} more", b.rows.len() - top - PAGE), margin + l.size * 1.2, y, l.size * 0.8, grey);
+        line(&mut out, art::Weight::Bold, &format!("… mais {}", b.rows.len() - top - PAGE), margin + l.size * 1.2, y, l.size * 0.8, grey);
     }
-    let help = "Cross / Enter: open   Circle / Backspace: up a folder   Esc: quit";
+    let help = "Cross / Enter: abrir   Circle / Backspace: voltar uma pasta   Esc: sair";
     line(&mut out, art::Weight::Bold, help, margin, l.help, l.size * 0.85, grey);
     art::raster(&mut frame, &out, &[&ink.atlas]);
     frame
@@ -310,7 +310,7 @@ pub fn pad_moves(taps: u16) -> Vec<Move> {
 /// picked image is the game's disc; one that is not is said on the page and the walk goes on.
 pub fn browse(opens: impl Fn(&Path) -> Result<(), String>) -> Option<PathBuf> {
     use crate::window::key;
-    let mut window = match crate::gpuwin::GpuWindow::open(None, 1, "openMX: pick your disc", true) {
+    let mut window = match crate::gpuwin::GpuWindow::open(None, 1, "openMX: escolha seu disco", true) {
         Ok(w) => w,
         Err(e) => {
             eprintln!("no window for the disc browser: {e}");
@@ -354,7 +354,7 @@ pub fn browse(opens: impl Fn(&Path) -> Result<(), String>) -> Option<PathBuf> {
                     Ok(()) => return Some(path),
                     Err(e) => {
                         println!("disc: {} won't open: {e}", path.display());
-                        b.said = Some(format!("not the game's disc: {e}"));
+                        b.said = Some(format!("não é o disco do jogo: {e}"));
                     }
                 }
             }
@@ -492,7 +492,7 @@ mod tests {
         let f = page(&b, 640, 360);
         assert_eq!(f.color.len(), 640 * 360 * 3);
         assert!(f.color.iter().any(|&c| c != 0), "nothing drawn");
-        b.said = Some("not the game's disc".into());
+        b.said = Some("não é o disco do jogo".into());
         page(&b, 200, 100);
     }
 }

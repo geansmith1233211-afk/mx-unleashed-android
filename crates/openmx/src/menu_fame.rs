@@ -242,13 +242,13 @@ pub fn fame_track(track: &str) -> Option<(i32, i32)> {
 /// What a table's entries are, for the screen.
 pub fn table_title(table: u32) -> &'static str {
     match table {
-        fame_table::SX_BEST_LAP | fame_table::NATIONALS_BEST_LAP => "Best Lap",
-        fame_table::SX_3_LAPS | fame_table::NATIONALS_3_LAPS => "3 Lap Race",
-        fame_table::SX_5_LAPS | fame_table::NATIONALS_5_LAPS => "5 Lap Race",
-        fame_table::SX_10_LAPS | fame_table::NATIONALS_10_LAPS => "10 Lap Race",
-        fame_table::SCORE => "Score",
-        fame_table::COUNT => "Count",
-        _ => "Time",
+        fame_table::SX_BEST_LAP | fame_table::NATIONALS_BEST_LAP => "Melhor Volta",
+        fame_table::SX_3_LAPS | fame_table::NATIONALS_3_LAPS => "Corrida de 3 Voltas",
+        fame_table::SX_5_LAPS | fame_table::NATIONALS_5_LAPS => "Corrida de 5 Voltas",
+        fame_table::SX_10_LAPS | fame_table::NATIONALS_10_LAPS => "Corrida de 10 Voltas",
+        fame_table::SCORE => "Pontuação",
+        fame_table::COUNT => "Contagem",
+        _ => "Tempo",
     }
 }
 

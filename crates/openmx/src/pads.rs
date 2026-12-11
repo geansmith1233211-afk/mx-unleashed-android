@@ -63,7 +63,7 @@ pub enum ButtonIcons {
 }
 
 /// The Button Icons row's help, opentennis's words.
-pub const HELP: &str = "The controller buttons the hints show. Auto: each controller's own (PlayStation, Switch, Steam Deck, else Xbox); or the same set for every controller.";
+pub const HELP: &str = "Os botões do controle que as dicas mostram. Automático: o de cada controle (PlayStation, Switch, Steam Deck, senão Xbox); ou o mesmo conjunto para todos os controles.";
 
 impl ButtonIcons {
     /// The row's choices in order, opentennis's.
@@ -87,11 +87,11 @@ impl ButtonIcons {
     /// The row's name for it.
     pub fn label(self) -> &'static str {
         match self {
-            ButtonIcons::Auto => "Auto",
+            ButtonIcons::Auto => "Automático",
             ButtonIcons::PlayStation => "PlayStation",
             ButtonIcons::Xbox => "Xbox",
             ButtonIcons::Switch => "Switch",
-            ButtonIcons::Generic => "Generic",
+            ButtonIcons::Generic => "Genérico",
         }
     }
 
@@ -222,7 +222,7 @@ pub fn default_keys() -> [String; 16] {
     for (c, k) in [
         (Control::Triangle, "G"),
         (Control::Circle, "F"),
-        (Control::Cross, "Space"),
+        (Control::Cross, "Espaço"),
         (Control::Square, "V"),
         (Control::L1, "Q"),
         (Control::R1, "E"),
@@ -232,10 +232,10 @@ pub fn default_keys() -> [String; 16] {
         (Control::Start, "Enter"),
         (Control::R3, "B"),
         (Control::L3, "Z"),
-        (Control::Up, "Up"),
-        (Control::Right, "Right"),
-        (Control::Down, "Down"),
-        (Control::Left, "Left"),
+        (Control::Up, "Cima"),
+        (Control::Right, "Direita"),
+        (Control::Down, "Baixo"),
+        (Control::Left, "Esquerda"),
     ] {
         keys[c as usize] = k.to_string();
     }
@@ -298,8 +298,8 @@ impl Buttons {
     /// The word a hint spells a button out as ("Cross", "A", "Space"), where it says it in words.
     pub fn word(&self, c: Control) -> String {
         match self.glyph(c, false) {
-            Some(Glyph::Face(Style::PlayStation, i)) => ["Cross", "Circle", "Square", "Triangle"][i as usize].into(),
-            Some(Glyph::Face(Style::Generic, i)) => ["Bottom", "Right", "Left", "Top"][i as usize].into(),
+            Some(Glyph::Face(Style::PlayStation, i)) => ["Xis", "Círculo", "Quadrado", "Triângulo"][i as usize].into(),
+            Some(Glyph::Face(Style::Generic, i)) => ["Inferior", "Direito", "Esquerdo", "Superior"][i as usize].into(),
             Some(Glyph::Face(s, i)) => face_letter(s, i).into(),
             Some(Glyph::Cap(k)) => k,
             Some(Glyph::Shoulder(w) | Glyph::Small(w)) => w.into(),
@@ -370,8 +370,8 @@ mod tests {
         assert_eq!(b(Style::Xbox).word(Control::Cross), "A");
         assert_eq!(b(Style::Switch).word(Control::Cross), "B");
         assert_eq!(Buttons { labels: true, ..b(Style::Switch) }.word(Control::Cross), "A");
-        assert_eq!(b(Style::PlayStation).word(Control::Circle), "Circle");
-        assert_eq!(b(Style::Keys).word(Control::Cross), "Space");
+        assert_eq!(b(Style::PlayStation).word(Control::Circle), "Círculo");
+        assert_eq!(b(Style::Keys).word(Control::Cross), "Espaço");
         assert_eq!(b(Style::Keys).glyph(Control::Circle, true), Some(Glyph::Cap("Esc".into())));
         assert_eq!(b(Style::Xbox).glyph(Control::L1, true), Some(Glyph::Shoulder("LB")));
         assert_eq!(b(Style::Switch).glyph(Control::Start, true), Some(Glyph::Small("+")));

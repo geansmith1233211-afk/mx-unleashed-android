@@ -129,11 +129,11 @@ async fn json(url: &str) -> Result<serde_json::Value, String> {
 pub(crate) async fn fetch(url: &str, cap: u64) -> Result<Vec<u8>, String> {
     let r = get(url).await?;
     if r.content_length().is_some_and(|n| n > cap) {
-        return Err(format!("{url}: too big"));
+        return Err(format!("{url}: grande demais"));
     }
     let b = r.bytes().await.map_err(|e| e.to_string())?;
     if b.len() as u64 > cap {
-        return Err(format!("{url}: too big"));
+        return Err(format!("{url}: grande demais"));
     }
     Ok(b.to_vec())
 }
@@ -282,11 +282,11 @@ fn act() {
         drop(s);
         return page(&f.page);
     };
-    (s.busy, s.job) = (true, Some(format!("Downloading {}...", f.tag)));
+    (s.busy, s.job) = (true, Some(format!("Baixando {}...", f.tag)));
     drop(s);
     std::thread::spawn(move || {
         let job = |says: String| STATE.lock().unwrap().job = Some(says);
-        let shown = |got: u64, total: u64| job(format!("Downloading {}... {} / {} MB", f.tag, got >> 20, total.max(got) >> 20));
+        let shown = |got: u64, total: u64| job(format!("Baixando {}... {} / {} MB", f.tag, got >> 20, total.max(got) >> 20));
         #[cfg(target_os = "android")]
         {
             let said = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
@@ -295,7 +295,7 @@ fn act() {
             };
             job(said.unwrap_or_else(|e| {
                 println!("update: {e}");
-                format!("Update failed: {e}")
+                format!("Falha na atualização: {e}")
             }));
             STATE.lock().unwrap().busy = false;
             return;
@@ -307,16 +307,16 @@ fn act() {
         };
         match done {
             Ok(()) => {
-                job(format!("Starting {}...", f.tag));
+                job(format!("Iniciando {}...", f.tag));
                 // the same arguments (the disc), from the new file at the old one's path
                 match std::process::Command::new(&exe).args(std::env::args_os().skip(1)).spawn() {
                     Ok(_) => std::process::exit(0),
-                    Err(e) => job(format!("Updated to {}: start the game again ({e}).", f.tag)),
+                    Err(e) => job(format!("Atualizado para {}: abra o jogo de novo ({e}).", f.tag)),
                 }
             }
             Err(e) => {
                 println!("update: {e}");
-                job(format!("Update failed: {e}"));
+                job(format!("Falha na atualização: {e}"));
             }
         }
         STATE.lock().unwrap().busy = false;
@@ -338,20 +338,20 @@ fn apk(
 ) -> Result<String, String> {
     rt.block_on(verified(files, to, PUBLIC_KEY, shown))?;
     openmx_android::install_apk(to)?;
-    job(format!("Install {tag}: confirm on the screen..."));
+    job(format!("Instalar {tag}: confirme na tela..."));
     loop {
         std::thread::sleep(std::time::Duration::from_millis(250));
         match openmx_android::install_status() {
             None => continue,
-            Some(0) => return Ok(format!("Installed {tag}: open the game again.")),
+            Some(0) => return Ok(format!("{tag} instalado: abra o jogo de novo.")),
             // `PackageInstaller.STATUS_FAILURE_ABORTED`: the player said no
             Some(3) => {
                 let _ = std::fs::remove_file(to);
-                return Ok(format!("{tag} wasn't installed."));
+                return Ok(format!("{tag} não foi instalado."));
             }
             Some(n) => {
                 let _ = std::fs::remove_file(to);
-                return Err(format!("the installer turned it down (status {n})"));
+                return Err(format!("o instalador recusou (status {n})"));
             }
         }
     }
@@ -396,7 +396,7 @@ async fn verified(files: &[String; 3], to: &Path, key: &str, shown: &dyn Fn(u64,
     let sig = fetch(&files[2], 1 << 12).await?;
     let want = signed_sum(&sums, &sig, key, &name)?;
     let got = download(&files[0], to, shown).await;
-    let ok = got.and_then(|h| if h == want { Ok(()) } else { Err(format!("{name}'s checksum doesn't match the signed one")) });
+    let ok = got.and_then(|h| if h == want { Ok(()) } else { Err(format!("o checksum de {name} não confere com o assinado")) });
     if ok.is_err() {
         let _ = std::fs::remove_file(to);
     }
@@ -406,15 +406,15 @@ async fn verified(files: &[String; 3], to: &Path, key: &str, shown: &dyn Fn(u64,
 /// `name`'s sha256 (hex) from `sums` (`sha256sum`'s lines), once `sig` proves `key` signed them.
 fn signed_sum(sums: &[u8], sig: &[u8], key: &str, name: &str) -> Result<String, String> {
     let key = minisign_verify::PublicKey::from_base64(key).map_err(|e| e.to_string())?;
-    let sig = minisign_verify::Signature::decode(std::str::from_utf8(sig).map_err(|e| e.to_string())?).map_err(|e| format!("bad signature file: {e}"))?;
-    key.verify(sums, &sig, false).map_err(|e| format!("the checksums' signature doesn't match ({e})"))?;
+    let sig = minisign_verify::Signature::decode(std::str::from_utf8(sig).map_err(|e| e.to_string())?).map_err(|e| format!("arquivo de assinatura inválido: {e}"))?;
+    key.verify(sums, &sig, false).map_err(|e| format!("a assinatura dos checksums não confere ({e})"))?;
     String::from_utf8_lossy(sums)
         .lines()
         .find_map(|l| {
             let (h, n) = l.split_once(char::is_whitespace)?;
             (n.trim().trim_start_matches('*') == name).then(|| h.to_ascii_lowercase())
         })
-        .ok_or_else(|| format!("{name} isn't in the checksums"))
+        .ok_or_else(|| format!("{name} não está nos checksums"))
 }
 
 /// `url` streamed into `to` (at most 1 GB): its sha256 (hex).
@@ -423,15 +423,15 @@ async fn download(url: &str, to: &Path, shown: &dyn Fn(u64, u64)) -> Result<Stri
     use std::io::Write;
     let mut r = get(url).await?;
     let total = r.content_length().unwrap_or(0);
-    let mut f = std::fs::File::create(to).map_err(|e| format!("can't write {}: {e}", to.display()))?;
+    let mut f = std::fs::File::create(to).map_err(|e| format!("não deu para escrever {}: {e}", to.display()))?;
     let (mut got, mut hash) = (0u64, sha2::Sha256::new());
-    while let Some(c) = r.chunk().await.map_err(|e| format!("download cut short: {e}"))? {
+    while let Some(c) = r.chunk().await.map_err(|e| format!("download interrompido: {e}"))? {
         got += c.len() as u64;
         if got > 1 << 30 {
-            return Err("download too big".into());
+            return Err("download grande demais".into());
         }
         hash.update(&c);
-        f.write_all(&c).map_err(|e| format!("can't write {}: {e}", to.display()))?;
+        f.write_all(&c).map_err(|e| format!("não deu para escrever {}: {e}", to.display()))?;
         shown(got, total);
     }
     f.sync_all().map_err(|e| e.to_string())?;
@@ -442,23 +442,23 @@ async fn download(url: &str, to: &Path, shown: &dyn Fn(u64, u64)) -> Result<Stri
 /// open copy). Windows (`windows`), where a running .exe can't be replaced but can be renamed: `exe` →
 /// `exe.old`, `new` → `exe` (put back if that fails).
 fn swap(new: &Path, exe: &Path, windows: bool) -> Result<(), String> {
-    let e = |what: &str, err: std::io::Error| format!("can't {what}: {err}");
+    let e = |what: &str, err: std::io::Error| format!("não deu para {what}: {err}");
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(new, std::fs::Permissions::from_mode(0o755)).map_err(|x| e("make it executable", x))?;
+        std::fs::set_permissions(new, std::fs::Permissions::from_mode(0o755)).map_err(|x| e("tornar executável", x))?;
     }
     if windows && exe.exists() {
         let old = old(exe);
         let _ = std::fs::remove_file(&old);
-        std::fs::rename(exe, &old).map_err(|x| e("move the old game aside", x))?;
+        std::fs::rename(exe, &old).map_err(|x| e("mover o jogo antigo", x))?;
         if let Err(x) = std::fs::rename(new, exe) {
             let _ = std::fs::rename(&old, exe);
-            return Err(e("put the new game in place", x));
+            return Err(e("colocar o jogo novo no lugar", x));
         }
         Ok(())
     } else {
-        std::fs::rename(new, exe).map_err(|x| e("put the new game in place", x))
+        std::fs::rename(new, exe).map_err(|x| e("colocar o jogo novo no lugar", x))
     }
 }
 
@@ -623,10 +623,10 @@ GWWjSgep8fDy7Akh7IxiwUiTsQrW3hkJ1y+fSVv8L71AvaqZkdpFUHa8maD4B8A1SbbYVb/oboj6+d/D
     #[test]
     fn a_tampered_release_is_refused() {
         assert_eq!(signed_sum(SUMS.as_bytes(), SIG.as_bytes(), KEY, "openmx-linux-x86_64").unwrap(), SUMS[..64]);
-        assert!(signed_sum(SUMS.as_bytes(), SIG.as_bytes(), KEY, "openmx-windows-x86_64.exe").unwrap_err().contains("isn't in"));
+        assert!(signed_sum(SUMS.as_bytes(), SIG.as_bytes(), KEY, "openmx-windows-x86_64.exe").unwrap_err().contains("não está"));
         let mut flipped = SUMS.as_bytes().to_vec();
         flipped[0] ^= 1;
-        assert!(signed_sum(&flipped, SIG.as_bytes(), KEY, "openmx-linux-x86_64").unwrap_err().contains("signature"));
+        assert!(signed_sum(&flipped, SIG.as_bytes(), KEY, "openmx-linux-x86_64").unwrap_err().contains("assinatura"));
         assert!(signed_sum(SUMS.as_bytes(), b"not a signature", KEY, "openmx-linux-x86_64").is_err());
 
         let rt = rt();
@@ -640,7 +640,7 @@ GWWjSgep8fDy7Akh7IxiwUiTsQrW3hkJ1y+fSVv8L71AvaqZkdpFUHa8maD4B8A1SbbYVb/oboj6+d/D
             let exe = dir.join("openmx");
             std::fs::write(&exe, b"old build\n").unwrap();
             let e = rt.block_on(install(&f.files.unwrap(), &exe, key, &|_, _| {})).unwrap_err();
-            assert!(e.contains("signature") || e.contains("checksum"), "{e}");
+            assert!(e.contains("assinatura") || e.contains("checksum"), "{e}");
             assert_eq!(std::fs::read(&exe).unwrap(), b"old build\n");
             assert!(!dir.join("openmx.new").exists());
         }

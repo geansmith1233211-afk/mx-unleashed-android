@@ -113,8 +113,8 @@ fn the_stock_phy_rides_bit_identical_with_the_editor_closed() {
     assert_eq!(ride(&mut a, 240), ride(&mut b, 240));
     // a knob turned and turned back is the disc's again
     let mut back = editor.clone();
-    back.edits.step(knob("Engine Power"), true);
-    back.edits.step(knob("Engine Power"), false);
+    back.edits.step(knob("Potência do Motor"), true);
+    back.edits.step(knob("Potência do Motor"), false);
     assert!(back.edits.is_stock());
     assert_eq!(format!("{:?}", back.phy(&curve())), format!("{:?}", editor.phy(&curve())));
 }
@@ -126,10 +126,10 @@ fn an_edited_value_reaches_the_sim_next_tick() {
     ride(&mut sim, 90);
     let mut stock_ride = sim.clone();
     for _ in 0..4 {
-        editor.edits.step(knob("Engine Power"), true);
+        editor.edits.step(knob("Potência do Motor"), true);
     }
-    assert_eq!(editor.edits.0[knob("Engine Power")], STOCK + 4 * phy_editor::STEP);
-    assert_eq!(editor.value(knob("Engine Power")).as_deref(), Some("13.2"), "HP1 = 11 at 120%");
+    assert_eq!(editor.edits.0[knob("Potência do Motor")], STOCK + 4 * phy_editor::STEP);
+    assert_eq!(editor.value(knob("Potência do Motor")).as_deref(), Some("13.2"), "HP1 = 11 at 120%");
     // the shell's swap at a tick: the seat's bike is the edited file from the next tick on, under the
     // ride's modifiers and retuned where it is, as a change of modifiers mid-ride is (P98)
     let mods = game_sim::modifiers::Mods::default();
@@ -155,7 +155,7 @@ fn every_knob_moves_values_the_stock_file_has() {
         assert!(!moved.is_empty(), "{}", k.label);
         assert!(moved.iter().all(|(s, key)| k.takes(s, key)), "{}: only its own keys: {moved:?}", k.label);
     }
-    assert!(editor.has(knob("Gears")) && editor.has(knob("Brakes")) && editor.has(knob("Inertia")));
+    assert!(editor.has(knob("Marchas")) && editor.has(knob("Freios")) && editor.has(knob("Inércia")));
     assert_eq!(phy_editor::scaled("0.0,1.6,-2", 1.5), "0,2.4,-3");
     assert_eq!(phy_editor::scaled("0.00000005", 2.0), "0.0000001");
     assert_eq!(phy_editor::scaled("30;deg", 0.5), "15;deg");
@@ -165,9 +165,9 @@ fn every_knob_moves_values_the_stock_file_has() {
 fn an_edited_bike_saves_and_reloads() {
     let mods = std::env::temp_dir().join(format!("openmx-p387-{}", std::process::id())).join("mods");
     let mut editor = Editor::new("Bike\\Race125P.phy", bike().as_bytes());
-    editor.edits.0[knob("Gravity")] = 50;
-    editor.edits.0[knob("Brakes")] = 200;
-    editor.edits.step(knob("Inertia"), false);
+    editor.edits.0[knob("Gravidade")] = 50;
+    editor.edits.0[knob("Freios")] = 200;
+    editor.edits.step(knob("Inércia"), false);
     let folder = editor.save(&mods, "Moon Bike!").unwrap();
     assert!(folder.ends_with("handling/phy_moon_bike"));
     let saved = phy_editor::load(&folder).unwrap();
@@ -208,8 +208,8 @@ fn two_seats_with_the_mod_ride_bit_identical_and_one_without_is_refused() {
     let root = std::env::temp_dir().join(format!("openmx-p387a-{}", std::process::id()));
     let (here, there) = (root.join("a").join("mods"), root.join("b").join("mods"));
     let mut editor = Editor::new("Bike\\Race125P.phy", bike().as_bytes());
-    editor.edits.0[knob("Engine Power")] = 150;
-    editor.edits.0[knob("Gravity")] = 70;
+    editor.edits.0[knob("Potência do Motor")] = 150;
+    editor.edits.0[knob("Gravidade")] = 70;
     let folder = editor.save(&here, "Loose").unwrap();
     // the other machine saved the same knobs on its own disc's file
     editor.save(&there, "Loose").unwrap();

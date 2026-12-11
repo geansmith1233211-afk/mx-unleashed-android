@@ -534,7 +534,7 @@ pub async fn endpoint(cfg: &Online) -> Result<(Endpoint, Option<MdnsAddressLooku
 }
 
 async fn run(cfg: Online, mut cmds: amp::UnboundedReceiver<Cmd>, ev: mpsc::Sender<Event>, disc: Arc<dyn Disc>) {
-    let _ = ev.send(Event::Status("Connecting...".into()));
+    let _ = ev.send(Event::Status("Conectando...".into()));
     let (ep, mdns) = match endpoint(&cfg).await {
         Ok(e) => e,
         Err(e) => {
@@ -565,11 +565,11 @@ async fn run(cfg: Online, mut cmds: amp::UnboundedReceiver<Cmd>, ev: mpsc::Sende
                 host(&cx, room, &mut cmds, HOST).await
             }
             Cmd::Find => {
-                cx.say(Event::Status("Looking for lobbies...".into()));
+                cx.say(Event::Status("Procurando lobbies...".into()));
                 find(&cx, |l| cx.say(Event::Found(l))).await;
             }
             Cmd::Quick(room) => {
-                cx.say(Event::Status("Looking for a lobby...".into()));
+                cx.say(Event::Status("Procurando um lobby...".into()));
                 let mine: Vec<Pick> = room.seats.iter().flatten().map(|s| s.pick.clone()).collect();
                 let mut tried: Vec<String> = Vec::new();
                 let mut lists = Vec::new();
@@ -770,7 +770,7 @@ async fn host(cx: &Ctx, mut room: Room, cmds: &mut amp::UnboundedReceiver<Cmd>, 
     } else if taken {
         let _ = rtx.send(Ok(first));
     } else if online {
-        cx.say(Event::Status("Putting the code online...".into()));
+        cx.say(Event::Status("Colocando o código online...".into()));
         let (codes, ev, t, rtx) = (cx.codes.clone(), cx.ev.clone(), ticket(&ep), rtx.clone());
         n0_future::task::spawn(async move {
             let r = codes.roll(first, &t, |c| drop(ev.send(Event::Short(c.into())))).await;
@@ -827,7 +827,7 @@ async fn host(cx: &Ctx, mut room: Room, cmds: &mut amp::UnboundedReceiver<Cmd>, 
                 Ok(code) => {
                     room.short = code.clone();
                     cx.say(Event::Short(code));
-                    cx.say(Event::Status("Waiting for riders.".into()));
+                    cx.say(Event::Status("Esperando pilotos.".into()));
                     broadcast(&joined, &Msg::Room(room.clone()));
                     cx.say(Event::Room(room.clone()));
                     (dirty, listed) = (true, None);
@@ -850,7 +850,7 @@ async fn host(cx: &Ctx, mut room: Room, cmds: &mut amp::UnboundedReceiver<Cmd>, 
                         });
                     }
                 }
-                Err(why) => cx.say(Event::Status(format!("No room code ({why}): share the ticket instead."))),
+                Err(why) => cx.say(Event::Status(format!("Sem código de sala ({why}): compartilhe o convite."))),
             },
             Some(g) = guests.recv() => match g {
                 Guest::In { peer, name, picks, build, ticket, packs, link, conn } => {
@@ -880,7 +880,7 @@ async fn host(cx: &Ctx, mut room: Room, cmds: &mut amp::UnboundedReceiver<Cmd>, 
                             // into the ride under way: its handshake first, on the room as it is now
                             link.send(&Msg::Start(room.clone()));
                             dropping.push((peer.clone(), n0_future::time::Instant::now() + SHAKE_WAIT));
-                            cx.say(Event::Status(format!("{} is joining the ride...", room.names[&peer])));
+                            cx.say(Event::Status(format!("{} está entrando na pilotagem...", room.names[&peer])));
                         }
                         joined.push(Joined { peer, link, conn });
                         broadcast(&joined, &Msg::Room(room.clone()));
@@ -974,7 +974,7 @@ async fn host(cx: &Ctx, mut room: Room, cmds: &mut amp::UnboundedReceiver<Cmd>, 
                         // the ride rides on without one (N11; N10's that takes peers on did before): its
                         // seats open, and the session empties them as a silent peer's, or as it left
                         broadcast(&joined, &Msg::Room(room.clone()));
-                        cx.say(Event::Status(format!("{name} left the ride.")));
+                        cx.say(Event::Status(format!("{name} saiu da pilotagem.")));
                         cx.say(Event::Room(room.clone()));
                     } else {
                         broadcast(&joined, &Msg::Room(room.clone()));
@@ -1054,13 +1054,13 @@ async fn host(cx: &Ctx, mut room: Room, cmds: &mut amp::UnboundedReceiver<Cmd>, 
                 Some(Cmd::Start) if !room.riding && shaking.is_none() => {
                     let waiting: Vec<String> = room.peers().into_iter().filter(|p| p != me).collect();
                     if !waiting.iter().all(|p| room.ready.contains(p)) {
-                        cx.say(Event::Status("Waiting for everyone to be ready.".into()));
+                        cx.say(Event::Status("Esperando todo mundo ficar pronto.".into()));
                         continue;
                     }
                     room.seed = seed();
                     shaking = Some(Shaking { waiting, own: Handshake::of(&room, &*cx.disc), refused: Vec::new(), until: n0_future::time::Instant::now() + SHAKE_WAIT });
                     broadcast(&joined, &Msg::Start(room.clone()));
-                    cx.say(Event::Status("Starting: checking the ride with everyone...".into()));
+                    cx.say(Event::Status("Começando: conferindo a pilotagem com todo mundo...".into()));
                 }
                 Some(Cmd::Chat(text)) => chat(cx, me, me, &text, &room.names, &joined, &mut rates),
                 Some(Cmd::Send(data)) if room.riding => broadcast(&joined, &Msg::Ride { from: me.into(), data }),
@@ -1109,7 +1109,7 @@ async fn host(cx: &Ctx, mut room: Room, cmds: &mut amp::UnboundedReceiver<Cmd>, 
                     let name = room.names.get(&peer).cloned().unwrap_or_else(|| short(&peer).into());
                     room.free(&peer);
                     broadcast(&joined, &Msg::Room(room.clone()));
-                    cx.say(Event::Status(format!("{name} did not come back to the new host.")));
+                    cx.say(Event::Status(format!("{name} não voltou para o novo anfitrião.")));
                     cx.say(Event::Room(room.clone()));
                     dirty = true;
                 }
@@ -1182,7 +1182,7 @@ async fn resolve(cx: &Ctx, code: &str) -> Result<EndpointAddr, String> {
     if !online && !cx.lan_on {
         return Err("Room codes need the LAN or the internet, and both are off.".into());
     }
-    cx.say(Event::Status(format!("Looking up {code}...")));
+    cx.say(Event::Status(format!("Procurando {code}...")));
     let (tx, mut rx) = amp::unbounded_channel();
     if online {
         let (codes, c) = (cx.codes.clone(), code.clone());
@@ -1230,23 +1230,23 @@ async fn connect(cx: &Ctx, code: &str) -> Option<(Connection, Link, Inbox)> {
         }
     };
     if !cx.relays && addr.ip_addrs().next().is_none() && addr.relay_urls().next().is_some() {
-        cx.say(Event::Failed("That lobby can only be reached through a relay: set Relay (Online) to n0 to join it.".into()));
+        cx.say(Event::Failed("Esse lobby só é alcançável por relay: ponha Relay (Online) em n0 para entrar.".into()));
         return None;
     }
-    cx.say(Event::Status(format!("Joining {}...", codes::code_in(code).unwrap_or_else(|| short(&addr.id.to_string()).into()))));
+    cx.say(Event::Status(format!("Entrando em {}...", codes::code_in(code).unwrap_or_else(|| short(&addr.id.to_string()).into()))));
     let conn = match n0_future::time::timeout(Duration::from_secs(30), cx.ep.connect(addr, ALPN)).await {
         Ok(Ok(c)) => c,
         Ok(Err(e)) => {
-            cx.say(Event::Failed(format!("Couldn't reach the host: {e}")));
+            cx.say(Event::Failed(format!("Não deu para alcançar o anfitrião: {e}")));
             return None;
         }
         Err(_) => {
-            cx.say(Event::Failed("Couldn't reach the host (timed out).".into()));
+            cx.say(Event::Failed("Não deu para alcançar o anfitrião (tempo esgotado).".into()));
             return None;
         }
     };
     let Ok((tx, rx)) = conn.open_bi().await else {
-        cx.say(Event::Failed("The host closed the connection.".into()));
+        cx.say(Event::Failed("O anfitrião fechou a conexão.".into()));
         return None;
     };
     let (link, inbox) = quic(&conn, tx, rx);
@@ -1275,7 +1275,7 @@ async fn join(cx: &Ctx, code: &str, picks: Vec<Pick>, cmds: &mut amp::UnboundedR
     let mut loading = false;
     let hello_wait = n0_future::time::sleep(Duration::from_secs(20));
     tokio::pin!(hello_wait);
-    cx.say(Event::Status("Connected: waiting for the host's lobby...".into()));
+    cx.say(Event::Status("Conectado: esperando o lobby do anfitrião...".into()));
     loop {
         // the host gone mid-ride (N11): to whom the room goes, if anyone told
         let mut lost: Option<Option<String>> = None;
@@ -1286,14 +1286,14 @@ async fn join(cx: &Ctx, code: &str, picks: Vec<Pick>, cmds: &mut amp::UnboundedR
                 false => lost = Some(None),
             },
             _ = &mut hello_wait, if !seated => {
-                cx.say(Event::Failed("The host didn't answer (no lobby after 20 s).".into()));
+                cx.say(Event::Failed("O anfitrião não respondeu (sem lobby depois de 20 s).".into()));
                 conn.close(0u32.into(), b"left");
                 return false;
             }
             m = msgs.recv() => match { heard = Instant::now(); m.unwrap_or_else(|| Err("closed".into())) } {
                 Ok(Msg::Room(r)) => {
                     if !seated {
-                        cx.say(Event::Status("Joined: pick your rider and bike, then Ready.".into()));
+                        cx.say(Event::Status("Entrou: escolha piloto e moto, depois Pronto.".into()));
                     }
                     seated = true;
                     room = Some(r.clone());
@@ -1308,7 +1308,7 @@ async fn join(cx: &Ctx, code: &str, picks: Vec<Pick>, cmds: &mut amp::UnboundedR
                         shake.markers = cx.disc.markers(&r.track, &first.pick.bike);
                     }
                     link.send(&Msg::Shake(shake));
-                    cx.say(Event::Status("Starting: checking the ride with the host...".into()));
+                    cx.say(Event::Status("Começando: conferindo a pilotagem com o anfitrião...".into()));
                 }
                 Ok(Msg::Go(r)) => {
                     riding = true;
@@ -1320,7 +1320,7 @@ async fn join(cx: &Ctx, code: &str, picks: Vec<Pick>, cmds: &mut amp::UnboundedR
                     riding = true;
                     loading = true;
                     room = Some(r.clone());
-                    cx.say(Event::Status("In the ride: waiting for the host to take you on...".into()));
+                    cx.say(Event::Status("Na pilotagem: esperando o anfitrião te levar...".into()));
                     cx.say(Event::DropIn(r, me.clone()));
                 }
                 Ok(Msg::Lobby { room: r, why }) => {
@@ -1345,7 +1345,7 @@ async fn join(cx: &Ctx, code: &str, picks: Vec<Pick>, cmds: &mut amp::UnboundedR
                 Ok(_) => {}
                 Err(_) if riding => lost = Some(None),
                 Err(_) => {
-                    cx.say(Event::Failed(if seated { "The host left." } else { "The host closed the connection." }.into()));
+                    cx.say(Event::Failed(if seated { "O anfitrião saiu." } else { "O anfitrião fechou a conexão." }.into()));
                     return seated;
                 }
             },
@@ -1375,7 +1375,7 @@ async fn join(cx: &Ctx, code: &str, picks: Vec<Pick>, cmds: &mut amp::UnboundedR
         // hosts it when it comes to its turn, and dials the one before it otherwise
         conn.close(0u32.into(), b"host gone");
         let Some(mut r) = room.clone() else {
-            cx.say(Event::Failed("The host left.".into()));
+            cx.say(Event::Failed("O anfitrião saiu.".into()));
             return true;
         };
         r.free(&host_peer);
@@ -1390,7 +1390,7 @@ async fn join(cx: &Ctx, code: &str, picks: Vec<Pick>, cmds: &mut amp::UnboundedR
                 host(cx, r, cmds, &me).await;
                 return true;
             }
-            cx.say(Event::Status(format!("The host left: joining {}...", r.names.get(&next).cloned().unwrap_or_else(|| short(&next).into()))));
+            cx.say(Event::Status(format!("O anfitrião saiu: entrando em {}...", r.names.get(&next).cloned().unwrap_or_else(|| short(&next).into()))));
             let at = r.tickets.get(&next).cloned().unwrap_or_else(|| next.clone());
             if let Some((c, l, inbox)) = dial(cx, &at).await {
                 (conn, link) = (c, l);
@@ -1403,7 +1403,7 @@ async fn join(cx: &Ctx, code: &str, picks: Vec<Pick>, cmds: &mut amp::UnboundedR
             r.free(&next);
         }
         if !redialled {
-            cx.say(Event::Failed("The host left, and no other rider could take the room over.".into()));
+            cx.say(Event::Failed("O anfitrião saiu e nenhum outro piloto pôde assumir a sala.".into()));
             return true;
         }
         room = Some(r);

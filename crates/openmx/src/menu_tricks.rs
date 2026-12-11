@@ -51,9 +51,9 @@ pub enum Show {
 }
 
 /// Where a trick is started.
-pub const IN_THE_AIR: &str = "In the air";
-pub const ON_A_LIP: &str = "Off a lip";
-pub const ON_THE_GROUND: &str = "On the ground";
+pub const IN_THE_AIR: &str = "No ar";
+pub const ON_A_LIP: &str = "Saindo da rampa";
+pub const ON_THE_GROUND: &str = "No chão";
 
 /// One of the page's rows.
 #[derive(Clone, Debug, PartialEq)]
@@ -75,8 +75,8 @@ pub struct TrickRow {
 
 /// The lists the rows are of.
 pub const ORIGINAL: &str = "MX Unleashed";
-pub const PACKS: &str = "Trick packs";
-pub const MOVES: &str = "R1 moves";
+pub const PACKS: &str = "Pacotes de manobras";
+pub const MOVES: &str = "Movimentos com R1";
 
 /// The four stick directions in [`trick::slot_of`]'s order within a group.
 const DIRS: [Dir; 4] = [Dir::Up, Dir::Down, Dir::Left, Dir::Right];
@@ -165,7 +165,7 @@ pub fn rows(set: &Set, moves: Option<&Moves>) -> Vec<TrickRow> {
             show: Show::FrontFlip,
             length: TURN_LENGTH,
         });
-        for (name, right, points) in [("360 Left", false, m.three_sixty_points.0), ("360 Right", true, m.three_sixty_points.1)] {
+        for (name, right, points) in [("360 para a Esquerda", false, m.three_sixty_points.0), ("360 para a Direita", true, m.three_sixty_points.1)] {
             // The 360 arms on the stick one way and fires on the other: right is left, then right.
             let (a, b) = if right { (Glyph::Left, Glyph::Right) } else { (Glyph::Right, Glyph::Left) };
             out.push(TrickRow {
@@ -262,18 +262,18 @@ pub fn how_words(how: &[Glyph]) -> String {
         Glyph::R1 => "R1",
         Glyph::Cross => "Cross",
         Glyph::Square => "Square",
-        Glyph::Up => "Up",
-        Glyph::Down => "Down",
-        Glyph::Left => "Left",
-        Glyph::Right => "Right",
-        Glyph::Then => "then",
+        Glyph::Up => "Cima",
+        Glyph::Down => "Baixo",
+        Glyph::Left => "Esquerda",
+        Glyph::Right => "Direita",
+        Glyph::Then => "depois",
     };
     let held: Vec<&str> = how.iter().filter(|g| is_button(**g)).map(word).collect();
     let stick: Vec<&str> = how.iter().filter(|g| !is_button(**g)).map(word).collect();
-    let stick = stick.join(" ").replace(" then", ", then");
+    let stick = stick.join(" ").replace(" depois", ", depois");
     match held.is_empty() {
-        true => format!("Stick {stick}"),
-        false => format!("Hold {}, stick {stick}", held.join(" + ")),
+        true => format!("Analógico {stick}"),
+        false => format!("Segure {}, analógico {stick}", held.join(" + ")),
     }
 }
 
@@ -360,9 +360,9 @@ mod tests {
         assert_eq!(pack[1].show, Show::Clip(vehicle_anim::PACK_EXTRA + 1));
         assert_eq!(set.stunt(Trick(Trick::EXTRA + 1)).unwrap().display_name, pack[1].name);
         let r1: Vec<(&str, &str)> = rows.iter().filter(|r| r.from == MOVES).map(|r| (r.name.as_str(), r.points.as_str())).collect();
-        assert_eq!(r1, [("Frontflip", "10,000"), ("360 Left", "4,000"), ("360 Right", "4,500"), ("Whip", "—")]);
-        let right = rows.iter().find(|r| r.name == "360 Right").unwrap();
-        assert_eq!(how_words(&right.how), "Hold R1, stick Left, then Right");
+        assert_eq!(r1, [("Frontflip", "10,000"), ("360 para a Esquerda", "4,000"), ("360 para a Direita", "4,500"), ("Whip", "—")]);
+        let right = rows.iter().find(|r| r.name == "360 para a Direita").unwrap();
+        assert_eq!(how_words(&right.how), "Segure R1, analógico Esquerda, depois Direita");
     }
 
     #[test]

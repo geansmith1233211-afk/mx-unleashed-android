@@ -89,16 +89,16 @@ enum Place {
 /// d-pad too (F89). A touch hits the first one whose box (with
 /// its slop) holds it.
 const LAYOUT: [(usize, Place, [f32; 2], Look); PLACED] = [
-    (R2, Place::Right { x: 0.35, y: 0.35 }, [1.9, 2.5], Look::Pedal("GAS")),
-    (L2, Place::Right { x: 2.5, y: 0.35 }, [1.6, 1.7], Look::Pedal("BRAKE")),
+    (R2, Place::Right { x: 0.35, y: 0.35 }, [1.9, 2.5], Look::Pedal("ACELERAR")),
+    (L2, Place::Right { x: 2.5, y: 0.35 }, [1.6, 1.7], Look::Pedal("FREIO")),
     (CROSS, Place::Right { x: 1.6, y: 3.1 }, [1.15, 1.15], Look::Face),
     (CIRCLE, Place::Right { x: 0.35, y: 4.2 }, [1.15, 1.15], Look::Face),
     (SQUARE, Place::Right { x: 2.85, y: 4.2 }, [1.15, 1.15], Look::Face),
     (TRIANGLE, Place::Right { x: 1.6, y: 5.3 }, [1.15, 1.15], Look::Face),
-    (R1, Place::Right { x: 4.35, y: 0.35 }, [2.1, 1.2], Look::Pedal("MODIFIER")),
-    (L1, Place::UnderScore(0.4), [1.6, 0.7], Look::Small("CLUTCH")),
-    (SELECT, Place::TopMiddle(-2.6), [1.6, 0.7], Look::Small("CAMERA")),
-    (START, Place::TopMiddle(-0.8), [1.6, 0.7], Look::Small("PAUSE")),
+    (R1, Place::Right { x: 4.35, y: 0.35 }, [2.1, 1.2], Look::Pedal("MODIFICADOR")),
+    (L1, Place::UnderScore(0.4), [1.6, 0.7], Look::Small("EMBREAGEM")),
+    (SELECT, Place::TopMiddle(-2.6), [1.6, 0.7], Look::Small("CÂMERA")),
+    (START, Place::TopMiddle(-0.8), [1.6, 0.7], Look::Small("PAUSA")),
     // P398: a small d-pad for the session markers (Left/Right pick one, Up/Down held place it and
     // ride back to it), which live on the d-pad alone; top left over the stick since P402 (it stood
     // over MODIFIER, over the rider). Left and Right come first, so a thumb on a corner between
