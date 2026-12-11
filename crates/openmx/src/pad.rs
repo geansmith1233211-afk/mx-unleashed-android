@@ -2832,6 +2832,44 @@ pub fn touch_listed(controllers: usize) -> bool {
     controllers == 0
 }
 
+/// Whether `name` is a phone's touchscreen digitiser, not a gamepad: the digitiser's driver
+/// reports it as an input device Android lists beside the real pads — on the Redmi Note 12S as
+/// `uinput-goodix` — and, the phone listing it as a gamepad, the shell counts it as a connected
+/// controller, so [`touch_listed`] hides the on-screen touch pad and no touch button ever shows.
+///
+/// Only the name reaches the pad layer on a phone: [`DeviceInfo::read`] returns early with
+/// [`crate::phone::pad_name`], so there are no ids, keys or axes to tell a digitiser from a pad
+/// by capability, and the filter is by name. The tokens are touchscreen vendors and parts
+/// (Goodix, FocalTech `fts`/`ft5x`/`ft6x`, Synaptics, Atmel maXTouch, ELAN, ILITEK, Novatek,
+/// Himax, Silead, Cypress TrueTouch, MELFAS) and the words a digitiser's name carries
+/// (`touchscreen`, `touch panel`); no real gamepad is named any of these. A bare `uinput` name is
+/// deliberately *not* filtered: a uinput device with no touchscreen token in its name cannot be
+/// told from a real pad by name alone, and filtering it would risk hiding the touch pad beside a
+/// real controller that happens to come through uinput.
+pub fn is_touchscreen(name: &str) -> bool {
+    const TOKENS: [&str; 19] = [
+        "goodix", "fts", "ft5x", "ft6x", "synaptics", "atmel", "elan", "focaltech", "ilitek",
+        "novatek", "himax", "silead", "cyttsp", "melfas", "touchscreen", "touch panel",
+        "touch_panel", "touch-panel", "touch device",
+    ];
+    let lower = name.to_ascii_lowercase();
+    TOKENS.iter().any(|t| lower.contains(t))
+}
+
+/// How many of `names` — the pads the phone lists, as the splash hears them — are real
+/// controllers: touchscreens ([`is_touchscreen`]) are not, and neither is the keyboard the splash
+/// hears beside the pads (`Keyboard`, [`Device::Keys`], never a pad).
+pub fn real_controllers(names: &[&str]) -> usize {
+    names.iter().filter(|n| !is_touchscreen(n) && **n != "Keyboard").count()
+}
+
+/// Whether the phone lists its touch pad beside the pads in `names` (P321): only beside no real
+/// controller — [`touch_listed`] over [`real_controllers`], so a touchscreen the phone lists as a
+/// gamepad does not hide the touch controls, while a real controller still does.
+pub fn touch_listed_for(names: &[&str]) -> bool {
+    real_controllers(names) == 0
+}
+
 /// How long 1P's pad sits untouched before a keyboard press takes 1P back (P210).
 pub const IDLE_US: u64 = 5_000_000;
 
@@ -3061,6 +3099,16 @@ impl Seats {
                     "" => path.display().to_string(),
                     name => name.to_string(),
                 });
+                continue;
+            }
+            // A touchscreen the phone lists as a gamepad (a Redmi Note 12S lists its Goodix
+            // digitiser as `uinput-goodix`): on a phone [`DeviceInfo::read`] returns only the
+            // name, so [`readable`] cannot tell it from a pad — it has no ids and is not marked
+            // virtual — and it would sit in 1P's seat and hide the touch controls. Skipped by
+            // name, like an unreadable pad, so the touch pad is listed beside no real controller.
+            // `--pad` names a device outright and is read whatever it is, as with `readable`.
+            if self.only.is_none() && is_touchscreen(&info.name) {
+                self.skipped.push(info.name.clone());
                 continue;
             }
             #[cfg_attr(not(target_arch = "wasm32"), allow(unused_mut))]
@@ -4548,6 +4596,45 @@ pub(crate) mod tests {
         assert_eq!(s.held[0], Some(touch.clone()));
         assert_eq!(s.first(), Some(&Device::Pad(touch.clone())));
         assert!(!s.waiting(0));
+    }
+
+    /// The Redmi Note 12S lists its Goodix touchscreen as a gamepad (`uinput-goodix`): it is no
+    /// controller, so the touch pad is listed beside it — and beside it and the keyboard — while a
+    /// real pad (GameSir T4 Pro, Android mode) still hides the touch pad, alone or beside the
+    /// touchscreen.
+    #[test]
+    fn a_touchscreen_listed_as_a_gamepad_does_not_hide_the_touch_pad() {
+        let goodix = "uinput-goodix (gamepad/0)";
+        assert!(is_touchscreen(goodix));
+        assert!(touch_listed_for(&["Keyboard", goodix]));
+        assert!(touch_listed_for(&[]));
+        assert!(touch_listed_for(&[goodix]));
+        // Other digitisers, by vendor and by name.
+        for name in [
+            "fts_ts",
+            "synaptics_dsx",
+            "atmel_mxt_ts",
+            "elan-touchscreen",
+            "FocalTech Touchscreen",
+            "ILITEK Touch Panel",
+        ] {
+            assert!(is_touchscreen(name), "{name} is a touchscreen");
+            assert!(touch_listed_for(&[name]), "{name} hides nothing");
+        }
+        // Real controllers still hide it, alone and beside a touchscreen.
+        for name in [
+            "GameSir-T4 Pro",
+            "GameSir T4 Pro",
+            "Xbox Wireless Controller",
+            "DualSense Wireless Controller",
+        ] {
+            assert!(!is_touchscreen(name), "{name} is a real controller");
+            assert!(!touch_listed_for(&[name]), "{name} hides the touch pad");
+            assert!(!touch_listed_for(&[goodix, name]), "{name} hides the touch pad beside a touchscreen");
+        }
+        // A bare uinput name cannot be told from a real pad by name alone, so it counts.
+        assert!(!is_touchscreen("uinput-joystick"));
+        assert!(!touch_listed_for(&["uinput-joystick"]));
     }
 
     #[test]

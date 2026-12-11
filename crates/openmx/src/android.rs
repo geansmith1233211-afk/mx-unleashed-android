@@ -282,10 +282,22 @@ fn controllers() -> Vec<(i32, String, Held)> {
             PadEvent::Motion { device, axes } => c.held.entry(device).or_default().motion(axes),
         }
     }
-    let mut out: Vec<(i32, String, Held)> =
-        c.listed.iter().map(|d| (d.id, d.name.clone(), c.held.get(&d.id).copied().unwrap_or_default())).collect();
+    let mut out: Vec<(i32, String, Held)> = c
+        .listed
+        .iter()
+        // A touchscreen Android lists as a gamepad (a Redmi Note 12S lists its Goodix digitiser
+        // as `uinput-goodix`) is no controller: left in, [`snapshot`] counts it and the touch pad
+        // never shows. Filtered here, where the list is read, so the count and the pad layer both
+        // see only real controllers; a real Bluetooth pad (GameSir T4 Pro, Android mode) is
+        // untouched, and still hides the touch pad while it is connected.
+        .filter(|d| !crate::pad::is_touchscreen(&d.name))
+        .map(|d| (d.id, d.name.clone(), c.held.get(&d.id).copied().unwrap_or_default()))
+        .collect();
     for (id, held) in &c.held {
-        if !c.listed.iter().any(|d| d.id == *id) && *id >= 0 {
+        // A held event from a filtered-out touchscreen must not bring it back as `Controller {id}`;
+        // one from a pad whose event arrived before the list still lists it, as before.
+        let filtered = c.listed.iter().any(|d| d.id == *id && crate::pad::is_touchscreen(&d.name));
+        if !filtered && !c.listed.iter().any(|d| d.id == *id) && *id >= 0 {
             out.push((*id, format!("Controller {id}"), *held));
         }
     }
@@ -300,7 +312,8 @@ struct Pad {
 }
 
 /// Every pad now, by its place: the controllers, then the touch pad while it is shown — whenever no
-/// controller is connected ([`crate::pad::touch_listed`]). The touch pad is read (its taps let go)
+/// controller is connected ([`crate::pad::touch_listed_for`]: a touchscreen listed as a gamepad
+/// does not count as one). The touch pad is read (its taps let go)
 /// only with `read`.
 fn snapshot(read: bool) -> Vec<(u32, Pad)> {
     let pads = controllers();
@@ -313,7 +326,10 @@ fn snapshot(read: bool) -> Vec<(u32, Pad)> {
         out.push((at as u32, Pad { buttons, axes }));
     }
     let mut touch = TOUCH.lock().unwrap_or_else(|e| e.into_inner());
-    let shown = crate::pad::touch_listed(pads.len());
+    // `pads` is already filtered to real controllers in [`controllers`]; counted by name, so a
+    // touchscreen listed as a gamepad cannot hide the touch pad here either.
+    let names: Vec<&str> = pads.iter().map(|p| p.1.as_str()).collect();
+    let shown = crate::pad::touch_listed_for(&names);
     if shown != touch.shown {
         touch.shown = shown;
         touch.reset();

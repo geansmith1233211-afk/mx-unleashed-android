@@ -3656,6 +3656,23 @@ fn the_device_that_presses_cross_is_1p_and_the_only_one_driving_the_main_menu() 
     assert_eq!(m.screen(), Some(Screen::Tracks));
 }
 
+/// The Android touch pad's Cross (its ✕ button, standard button 0, as `touch_pad.rs` lays it out)
+/// takes 1P on the splash, like any pad's: once the touchscreen is no longer counted as a
+/// controller and the touch pad is listed, its ✕ starts the game.
+#[test]
+fn the_touch_pad_s_cross_takes_1p_on_the_splash() {
+    let touch = pad("Touch pad");
+    let rest = [(Dev::Keys, Report::idle()), (touch.clone(), Report::idle())];
+    let (mut m, mut r) = on_the_splash();
+    devices(&mut m, &mut r, &rest);
+    assert_eq!(m.p1(), None);
+    let press = [(Dev::Keys, Report::idle()), (touch.clone(), cross())];
+    devices(&mut m, &mut r, &press);
+    assert_eq!(m.p1(), Some(&touch));
+    past_the_card(&mut m, &mut r, &rest);
+    assert_eq!(m.screen(), Some(Screen::Main));
+}
+
 #[test]
 fn the_keyboard_s_enter_or_space_takes_1p_and_then_no_pad_drives() {
     // Enter is the keyboard's Start and Space its Cross (pad.rs's bindings): both take 1P.
