@@ -154,8 +154,8 @@ vargs=()
 keystore=${MX_KEYSTORE:-$HOME/.config/mx-unleashed-android/release.keystore}
 passfile=${MX_KEYSTORE_PASS_FILE:-$HOME/workspace/games/mx-unleashed/work/keystore-credentials.txt}
 if [ -z "${MX_KEYSTORE_PASS:-}" ] && [ -f "$passfile" ]; then
-    MX_KEYSTORE_PASS=$(sed -n 's/^storepass=//p' "$passfile" | head -1)
-    [ -z "${MX_KEY_PASS:-}" ] && MX_KEY_PASS=$(sed -n 's/^keypass=//p' "$passfile" | head -1)
+    MX_KEYSTORE_PASS=$(sed -n 's/^storepass=\([^[:space:]#]*\).*/\1/p' "$passfile" | head -1)
+    [ -z "${MX_KEY_PASS:-}" ] && MX_KEY_PASS=$(sed -n 's/^keypass=\([^[:space:]#]*\).*/\1/p' "$passfile" | head -1)
 fi
 if [ -f "$keystore" ] && [ -n "${MX_KEYSTORE_PASS:-}" ]; then
     "$BT/apksigner" sign --ks "$keystore" --ks-pass "pass:$MX_KEYSTORE_PASS" \
