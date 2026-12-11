@@ -358,8 +358,6 @@ struct Args {
     mods: Option<std::path::PathBuf>,
     /// Whether `--mods DIR|off` was given, or the front end set [`Args::mods`] from its settings.
     mods_asked: bool,
-    /// `--mod-store URL` (P198): the mod store's address in place of Hugging Face's, a test's own.
-    mod_store: Option<String>,
     /// `--tricks original|mxvatv` (MD16): whose tricks the ride has. Unset, the front end's Tricks
     /// row says, and a ride outside it has the original's. `--online` is always the original's; a
     /// ride from the lobby is its room's ([`Args::room_tricks`]).

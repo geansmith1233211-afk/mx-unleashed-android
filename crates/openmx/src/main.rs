@@ -213,8 +213,6 @@ mod lobby_ride;
 // The join screen (P38's rules), which the front end's local game seats its players through (P43).
 mod join;
 mod menu;
-// The mod store (P198): Browse and Install from the public dataset.
-mod modstore;
 mod moment;
 mod net;
 mod online;
@@ -2707,7 +2705,7 @@ fn trace_pilot(p: usize, renderer: &str, model: &str, pilot: &Pilot, drawn: &[V3
 // C48: the rest of this module lives in `main/*.rs`, each file one area, pulled in here as text (so
 // private items and fields stay as they were): world_pass (World's pass), args and parse_args,
 // frame_timing, front (the front end), ride (the ride's setup and frame loop), ride_support,
-// machine_loading, flier_handling, mods_front (mods, store, physics), fx_loaders, and the tests.
+// machine_loading, flier_handling, mods_front (mods, physics), fx_loaders, and the tests.
 include!("main/world_pass.rs");
 
 include!("main/split_contact_tests.rs");
@@ -2730,12 +2728,6 @@ pub(crate) async fn run() -> Result<(), String> {
     }
     if argv.first().is_some_and(|a| a == "--machine-packs") {
         return machine_packs_report(&argv[1..]);
-    }
-    // P199: the store maintainer's card, index and uploads, on a thread of its own (its own runtime)
-    #[cfg(not(target_arch = "wasm32"))]
-    if argv.first().is_some_and(|a| a == "--mod-store-admin") {
-        let rest = argv[1..].to_vec();
-        return std::thread::spawn(move || modstore::up::admin(&rest)).join().map_err(|_| "the store admin stopped".to_string())?;
     }
     let Some(args) = parse_args()? else {
         return Ok(());

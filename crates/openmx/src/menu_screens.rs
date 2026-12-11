@@ -1639,7 +1639,6 @@ impl<'a> Pen<'a> {
 
 /// What the main menu's rows say beside the list.
 fn main_panel(menu: &Menu, at: usize) -> (&'static str, String, Vec<String>) {
-    let packs = menu.packs();
     match at {
         MAIN_FREE => ("Modo Livre", "Escolha uma pista e pilote sozinho. Primeiro as pistas do disco, depois tudo da pasta de mods.".into(), Vec::new()),
         MAIN_RACE => (
@@ -1656,23 +1655,7 @@ fn main_panel(menu: &Menu, at: usize) -> (&'static str, String, Vec<String>) {
                 n => vec![format!("*{n}* controles conectados")],
             },
         ),
-        MAIN_ONLINE => (
-            "Online",
-            "Pilote com amigos pela internet ou pela rede local. O Jogo Rápido acha uma pilotagem aberta; Criar Sala abre uma e te dá um código para compartilhar.".into(),
-            vec![if menu.lobby.lan { "Só rede local".into() } else { "Internet e rede local".into() }],
-        ),
         MAIN_GARAGE => ("Garagem", "Nome, número, moto e equipamento, por jogador.".into(), Vec::new()),
-        MAIN_MODS => {
-            let (on, all) = menu.packs_on();
-            let tracks: usize = packs.iter().map(|p| p.tracks).sum();
-            let mut chips = vec![format!("*{on}* de {all} pacotes ligados")];
-            if !menu.settings.mods {
-                chips = vec!["A pasta de mods está *Desligada*".into()];
-            } else if tracks > 0 {
-                chips.push(format!("{tracks} pistas"));
-            }
-            ("Mods", "Pistas, mapas e músicas da pasta de mods. Ligue e desligue pacotes inteiros.".into(), chips)
-        }
         MAIN_SETTINGS => ("Configurações", "Pilotagem, Tela, Áudio, Controles e Câmera, uma aba para cada.".into(), vec!["L1 / R1 entre as abas".into()]),
         MAIN_CONTROLLERS => (
             "Controles",
@@ -1706,9 +1689,7 @@ fn pause_panel(row: &str) -> (String, &'static str) {
         "Sair da Sessão" => "Você abre mão da sua vaga: sua moto sai e os outros continuam. O último a sair encerra a pilotagem.",
         QUIT if cfg!(target_arch = "wasm32") => "Encerra a pilotagem e volta para a página do launcher.",
         QUIT => "Encerra a pilotagem e fecha o jogo.",
-        "Sair da Sessão" => "Tira você da pilotagem online. Os outros continuam sem você.",
-        r if r.starts_with("Vagas") => "Quantas vagas a pilotagem online tem. Esquerda e direita mudam.",
-        _ => "Deixa jogadores online entrarem nesta pilotagem com as vagas que a sala escolheu por último. Sua vaga continua sua; o código aparece aqui, e as Vagas embaixo.",
+        _ => "",
     };
     (pause_label(row).0, about)
 }
@@ -1851,7 +1832,6 @@ impl Pen<'_> {
             Screen::Tracks => self.tracks(menu),
             Screen::Join => self.join(menu),
             Screen::Assign => self.assign(menu),
-            Screen::Store => self.store(menu),
             Screen::Split => self.split(menu),
             Screen::Race => self.race(menu),
             Screen::Shop => self.shop(menu),
@@ -1873,7 +1853,6 @@ impl Pen<'_> {
             self.corner();
             self.builds(menu);
         }
-        self.transfers(menu);
     }
 
     /// Which build this is (P189), small in the frame's top right corner, or the stage's when the frame is wider.
@@ -1946,7 +1925,7 @@ impl Pen<'_> {
             let y = self.para(&line, x, 11.6 + size * 1.05 + 0.6, 32.5, 1.25, 1.4, PAPER);
             self.chips(&chips, x, y + 1.0, w);
         } else {
-            let y = self.heading("openMX", h, &p, x, 10.0, w, 2.6);
+            let y = self.heading("MX Unleashed", h, &p, x, 10.0, w, 2.6);
             self.chips(&chips, x, y + 1.0, w);
         }
         if menu.newer.is_some() {
@@ -1998,10 +1977,6 @@ impl Pen<'_> {
         // The song playing is the player's to say (P174).
         if row == "Continuar" {
             chips.push(menu.settings.mix.label().to_string());
-        }
-        // Before opening the online row's chip is the only place the pause says the count (P211).
-        if row == "Abrir para o Online" || row.starts_with("Online") || row.starts_with("Vagas") {
-            chips.push(format!("Vagas *{}*", menu.pause_seats()));
         }
         // Another controller can ride in from here (P76). Spelt out (P171): the menu's type has no ✕.
         if menu.seats_open && menu.riders < crate::join::IN_RIDE {
@@ -2274,7 +2249,7 @@ impl Pen<'_> {
         self.list(&rows, at, 19.0, 10.4, 18.0);
         let (h, p) = online_panel(at);
         let (x, w) = (34.0, 40.0);
-        let mut y = self.heading("openMX", h, p, x, 10.0, w, 2.6);
+        let mut y = self.heading("MX Unleashed", h, p, x, 10.0, w, 2.6);
         if at == 2 {
             self.game_rows(menu, x, y + 1.0, w, None);
         } else if at == 1 {
@@ -2382,12 +2357,6 @@ impl Pen<'_> {
         } else {
             self.hints(&hints);
         }
-    }
-
-    /// The tabs between L1 and R1, the one on lit, their words made smaller where they would run
-    /// past the page's strip (Settings' six since P128).
-    fn tabs(&mut self, tabs: &[&str], on: usize, x: f32, top: f32) {
-        self.tabs_on(tabs, on, x, top, [Control::L1, Control::R1]);
     }
 
     /// The tabs with the shoulders that move them: L2/R2 on the Garage (P341), whose L1/R1 turn the livery.
@@ -2586,271 +2555,6 @@ impl Pen<'_> {
         }
     }
 
-    /// The mod store (P198): the lit tab's mods as a grid of cards ([`STORE_COLUMNS`] across, two
-    /// rows in view, the lit one kept there), each its preview, name, author and source game, size
-    /// and Verified, and Installed, Update or an install's bar.
-    fn store(&mut self, menu: &Menu) {
-        self.logo(true);
-        let shop = &menu.store;
-        let tabs: Vec<&str> = STORE_TABS.iter().chain(STORE_PAGES.iter()).copied().collect();
-        self.tabs(&tabs, shop.tab, 4.0, 7.6);
-        // MD66: the Tracks tab's category filter, at the tab row's end, lit while the cursor is on it;
-        // the note then stops short of it.
-        let filtered = shop.filtered() && shop.tab < PACKS_TAB;
-        let note_end = if filtered {
-            let cats = shop.categories();
-            self.filter_pill(&cats[shop.category_group()], 55.8, 7.6, 20.4, shop.filtering, None);
-            55.0
-        } else {
-            76.0
-        };
-        if let Some(note) = &shop.note {
-            let line = self.fit(Weight::Bold, note, 1.0, note_end - 42.0);
-            self.text(Weight::Bold, &line, note_end, Pen::mid(7.6 + 1.17, 1.0), 1.0, 0.0, NOTE, Align::Right);
-        }
-        if shop.tab >= PACKS_TAB {
-            self.store_page(menu);
-            return;
-        }
-        let shown = shop.shown();
-        let lit = menu.store_lit();
-        let (x0, top, w) = (3.8, 11.4, 72.4);
-        let gap = 0.8;
-        let cw = (w - gap * (STORE_COLUMNS - 1) as f32) / STORE_COLUMNS as f32;
-        let ph = (cw - 0.7) * 9.0 / 16.0;
-        let ch = ph + 4.25;
-        let say = |pen: &mut Pen, s: &str| {
-            let base = Pen::mid(top + 8.0, 1.4);
-            pen.text(Weight::Bold, s, STAGE.0 / 2.0, base, 1.4, 0.0, BONE, Align::Centre);
-        };
-        match &shop.listed {
-            _ if shop.off => say(self, "A pasta de mods está desligada (--mods off): nada para instalar nela"),
-            Listed::Asking if shown.is_empty() => say(self, "Lendo a loja de mods…"),
-            Listed::Failed(why) if shown.is_empty() => {
-                let why = self.fit(Weight::Bold, why, 1.2, w);
-                say(self, &why);
-            }
-            _ if shown.is_empty() => say(self, &format!("Ainda não há {} na loja", STORE_TABS[shop.tab].to_lowercase())),
-            _ => {}
-        }
-        let at = shown.iter().position(|&i| Some(i) == lit).unwrap_or(0);
-        let rows = shown.len().div_ceil(STORE_COLUMNS);
-        let first_row = (at / STORE_COLUMNS).saturating_sub(1).min(rows.saturating_sub(2));
-        if first_row > 0 {
-            self.arrow(STAGE.0 / 2.0, top - 0.6, [0.0, -1.0], 0.7, BONE);
-        }
-        for (k, &i) in shown.iter().enumerate().skip(first_row * STORE_COLUMNS).take(2 * STORE_COLUMNS) {
-            let c = &shop.cards[i];
-            let on = Some(i) == lit;
-            let (col, row) = (k % STORE_COLUMNS, k / STORE_COLUMNS - first_row);
-            let (x, y) = (x0 + col as f32 * (cw + gap), top + row as f32 * (ch + gap));
-            let b = [x, y, cw, ch];
-            let r = 0.7;
-            if on {
-                self.round([x + 0.25, y + 0.27, cw, ch], r, SHADOW, SHADOW);
-                self.round(b, r, LIT_TOP, LIT_BOTTOM);
-                self.ring(b, r, 0.13, CHALK);
-            } else {
-                self.round(b, r, GLASS, GLASS);
-                self.ring(b, r, 0.08, RIM);
-            }
-            let pb = [x + 0.35, y + 0.35, cw - 0.7, ph];
-            self.round(pb, 0.35, [0x22, 0x22, 0x22, 255], [0x22, 0x22, 0x22, 255]);
-            let image = self.art.track_image(&c.picture, 0);
-            let picture = image.and_then(|im| self.art.images().get(im).map(|t| (self.base + im, *t)));
-            if let Some((im, t)) = picture {
-                self.cover(im, t, pb, CHALK);
-            }
-            if let Some((share, _)) = c.progress {
-                let bar = [pb[0] + 0.5, pb[1] + pb[3] - 1.1, pb[2] - 1.0, 0.6];
-                self.round(bar, 0.3, [0, 0, 0, 170], [0, 0, 0, 170]);
-                self.round([bar[0], bar[1], (bar[2] * share.clamp(0.0, 1.0)).max(0.6), bar[3]], 0.3, PEACH, ORANGE);
-            }
-            self.ring(pb, 0.35, if on { 0.1 } else { 0.06 }, if on { CHALK } else { RIM });
-            let (tx, room) = (x + 0.6, cw - 1.2);
-            let (kw, kc, ks) = if on { (Weight::Heavy, CHALK, SLANT) } else { (Weight::Bold, BONE, 0.0) };
-            let name = self.fit(kw, &c.name, 1.2, room);
-            self.text(kw, &name, tx, pb[1] + ph + 1.45, 1.2, ks, kc, Align::Left);
-            let by = [c.author.as_str(), c.source.as_str()].iter().filter(|s| !s.is_empty()).copied().collect::<Vec<_>>().join(" · ");
-            let by = self.fit(Weight::Bold, &by, 0.85, room);
-            let dim = if on { PEACH } else { DUST };
-            self.text(Weight::Bold, &by, tx, pb[1] + ph + 2.55, 0.85, 0.0, dim, Align::Left);
-            let left = format!("{}{}{}", if c.world { "Mundo · " } else { "" }, size_words(c.size), if c.verified { " · Verificado" } else { " · Não revisado" });
-            self.text(Weight::Bold, &left, tx, pb[1] + ph + 3.6, 0.85, 0.0, dim, Align::Left);
-            let state = match (&c.progress, c.got) {
-                (Some((share, _)), _) => format!("{:.0}%", share * 100.0),
-                (None, Got::Installed) => "Instalado".into(),
-                (None, Got::Update) => "Atualizar".into(),
-                (None, Got::Own) => "Na sua pasta".into(),
-                (None, Got::No) => String::new(),
-            };
-            self.text(Weight::Heavy, &state, x + cw - 0.6, pb[1] + ph + 3.6, 0.85, 0.0, if on { CHALK } else { HEADING }, Align::Right);
-            let image = image;
-            self.parts.push(Part::Card { id: c.key.clone(), card: self.b(b), picture: self.b(pb), image, lit: on });
-        }
-        if first_row + 2 < rows {
-            self.arrow(STAGE.0 / 2.0, top + 2.0 * (ch + gap) - gap + 0.4, [0.0, 1.0], 0.7, BONE);
-        }
-        // P230: what a pack does online, under the grid
-        if shop.tab == TEXTURES_TAB && !shop.off {
-            let say = if shop.web { "Pacotes de textura desenham no jogo de computador; no navegador eles só ficam guardados" } else { PACKS_ONLINE };
-            let say = self.fit(Weight::Bold, say, 0.9, w);
-            self.text(Weight::Bold, &say, x0, Pen::mid(top + 2.0 * (ch + gap) + 1.4, 0.9), 0.9, 0.0, DUST, Align::Left);
-        }
-        // P241: the browser lists worlds and does not download them
-        if shop.tab == 0 && shop.web && shop.shown().iter().any(|&i| shop.cards[i].world) {
-            let say = self.fit(Weight::Bold, "Mundos pilotam nos jogos de computador e iPhone: o navegador lista, mas não baixa", 0.9, w);
-            self.text(Weight::Bold, &say, x0, Pen::mid(top + 2.0 * (ch + gap) + 1.4, 0.9), 0.9, 0.0, DUST, Align::Left);
-        }
-        self.title(Screen::Store.title());
-        let mut hints = vec![(Btn::Circle, "Voltar"), (Btn::L1R1, "Abas"), (Btn::Start, "Atualizar")];
-        if !shop.downloadable().is_empty() {
-            hints.push((Btn::Select, "Baixar Tudo"));
-        }
-        if filtered && shop.filtering {
-            hints.push((Btn::LeftRight, "Categoria"));
-        }
-        if let Some(c) = lit.map(|i| &shop.cards[i]) {
-            hints.push((Btn::Triangle, "Denunciar"));
-            if c.progress.is_none() && matches!(c.got, Got::Installed | Got::Update) {
-                hints.push((Btn::Square, "Remover"));
-            }
-            match (c.progress.is_some(), c.got) {
-                (false, Got::No) => hints.push((Btn::Cross, "Instalar")),
-                (false, Got::Update) => hints.push((Btn::Cross, "Atualizar")),
-                _ => {}
-            }
-        }
-        self.hints(&hints);
-    }
-
-    /// P230: Pack Order's list of texture packs, each On or Off. P199: the store's Upload and My Mods pages, under its tabs: the rules first, then the sign-in
-    /// (Hugging Face's token page, Paste token), then the account, Upload all and each of the player's
-    /// own mods with its state; My Mods their mods on the store, each Verified or its pull request.
-    fn store_page(&mut self, menu: &Menu) {
-        let shop = &menu.store;
-        let (x, top, w) = (4.0, 11.4, 72.0);
-        let line = |pen: &mut Pen, s: &str, y: f32, size: f32, colour: [u8; 4]| {
-            let s = pen.fit(Weight::Bold, s, size, w);
-            pen.text(Weight::Bold, &s, x, Pen::mid(y, size), size, 0.0, colour, Align::Left);
-        };
-        // (label, right-hand words, a second line, lit)
-        let mut rows: Vec<(String, String, String)> = Vec::new();
-        let mut hints = vec![(Btn::Circle, "Voltar"), (Btn::L1R1, "Abas")];
-        let c = menu.cursor(Screen::Store);
-        if shop.off {
-            line(self, "A pasta de mods está desligada (--mods off): nada para enviar ou tirar do ar", top + 2.0, 1.4, BONE);
-        } else if shop.tab == PACKS_TAB {
-            // P230: every pack in the mods folder, top first: the top one's texture is drawn where two
-            // replace the same one
-            for (k, r) in shop.packs.iter().enumerate() {
-                let place = if k == 0 { "no topo".to_string() } else { format!("{}º do topo", k + 1) };
-                rows.push((r.name.clone(), if r.on { "Ligado".into() } else { "Desligado".into() }, format!("{place} · {} texturas · mods/{}", r.textures, r.folder)));
-            }
-            if shop.packs.is_empty() {
-                line(self, "Nenhum pacote de textura na sua pasta de mods: instale um em Pacotes de Textura", top + 2.0, 1.4, BONE);
-            }
-            line(self, PACKS_ONLINE, top + 6.0 * (ROW_H + 1.4 + ROW_GAP) + 1.2, 0.9, DUST);
-            hints.push((Btn::Start, "Reescanear"));
-            if !shop.packs.is_empty() {
-                hints.push((Btn::LeftRight, "Mover"));
-                hints.push((Btn::Cross, "Ligar / Desligar"));
-            }
-        } else if shop.tab == UPLOAD_TAB && !shop.agreed {
-            self.text(Weight::Heavy, "Antes de enviar", x, Pen::mid(top + 1.0, 1.6), 1.6, SLANT, HEADING, Align::Left);
-            for (i, r) in STORE_RULES.iter().enumerate() {
-                line(self, &format!("•  {r}"), top + 4.0 + 2.4 * i as f32, 1.25, BONE);
-            }
-            hints.push((Btn::Cross, "Eu concordo"));
-        } else if shop.tab == UPLOAD_TAB {
-            for r in shop.upload_rows() {
-                rows.push(match r {
-                    UpRow::Tokens => ("Criar um token no Hugging Face".into(), String::new(), "Abre huggingface.co: crie um token com acesso de escrita e copie".into()),
-                    UpRow::Paste => ("Colar token".into(), if shop.signing { "Verificando…".into() } else { String::new() }, "Entra com o token da área de transferência; ele fica privado, junto das suas configurações".into()),
-                    UpRow::SignOut => (format!("Conectado como {}", shop.account.as_deref().unwrap_or("")), "Sair da conta".into(), "Esquece o token".into()),
-                    UpRow::All => (format!("Enviar tudo ({})", shop.uploadable().len()), String::new(), "Cada mod que pode subir, um depois do outro, em segundo plano".into()),
-                    UpRow::Mod(i) => {
-                        let l = &shop.locals[i];
-                        let (state, under) = match &l.status {
-                            Some((Phase::Busy, s)) => ("Enviando".to_string(), s.clone()),
-                            Some((Phase::Done, s)) => ("Concluído".into(), s.clone()),
-                            Some((Phase::Failed, s)) => ("Falhou".into(), s.clone()),
-                            None => ("Não enviado".into(), format!("{} · {}", l.kind, l.id)),
-                        };
-                        (l.name.clone(), state, under)
-                    }
-                });
-            }
-            if shop.account.is_some() && shop.locals.is_empty() {
-                let why = if shop.web { "O envio roda no jogo de computador: a pasta de mods do navegador só guarda os da loja" } else { "Nenhum mod seu na pasta de mods" };
-                line(self, why, top + 2.0 * (ROW_H + 1.4) + 1.2, 1.2, BONE);
-            }
-            hints.push((Btn::Start, "Reescanear"));
-            if !rows.is_empty() {
-                hints.push((Btn::Cross, if matches!(shop.upload_rows().get(c.min(rows.len() - 1)), Some(UpRow::Mod(_) | UpRow::All)) { "Enviar" } else { "Selecionar" }));
-            }
-        } else if shop.account.is_none() {
-            line(self, "Entre na aba Enviar para ver seus mods na loja", top + 2.0, 1.4, BONE);
-        } else {
-            match &shop.mine_listed {
-                Listed::Asking if shop.mine.is_empty() => line(self, "Lendo seus mods na loja…", top + 2.0, 1.4, BONE),
-                Listed::Failed(why) => line(self, why, top + 2.0, 1.4, BONE),
-                _ if shop.mine.is_empty() => line(self, "Nenhum mod seu está na loja ainda", top + 2.0, 1.4, BONE),
-                _ => {}
-            }
-            for m in &shop.mine {
-                let state = if m.busy {
-                    "Tirando do ar…".to_string()
-                } else if shop.arm.as_deref() == Some(m.key.as_str()) {
-                    "Xis de novo: tirar do ar".into()
-                } else {
-                    String::new()
-                };
-                let place = match m.pr {
-                    Some(n) => format!("pull request #{n}, não revisado"),
-                    None => "Verificado".into(),
-                };
-                rows.push((m.name.clone(), state, format!("{} · {} · {}", m.kind, size_words(m.size), place)));
-            }
-            hints.push((Btn::Start, "Atualizar"));
-            if !shop.mine.is_empty() {
-                hints.push((Btn::Cross, "Tirar do ar"));
-            }
-        }
-        // the rows, the lit one kept in view
-        let h = ROW_H + 1.4;
-        let most = 6;
-        let first = c.saturating_sub(most - 1).min(rows.len().saturating_sub(most));
-        if first > 0 {
-            self.arrow(STAGE.0 / 2.0, top - 0.6, [0.0, -1.0], 0.7, BONE);
-        }
-        for (k, (label, state, under)) in rows.iter().enumerate().skip(first).take(most) {
-            let y = top + (k - first) as f32 * (h + ROW_GAP);
-            let on = k == c.min(rows.len() - 1);
-            let b = [x - 0.4, y, w + 0.8, h];
-            if on {
-                self.round([b[0] + 0.25, b[1] + 0.27, b[2], b[3]], 0.6, SHADOW, SHADOW);
-                self.round(b, 0.6, LIT_TOP, LIT_BOTTOM);
-                self.ring(b, 0.6, 0.13, CHALK);
-            } else {
-                self.round(b, 0.6, GLASS, GLASS);
-            }
-            let (kw, kc, ks) = if on { (Weight::Heavy, CHALK, SLANT) } else { (Weight::Bold, BONE, 0.0) };
-            let label = self.fit(kw, label, 1.25, w - 16.0);
-            self.text(kw, &label, x + 0.6, Pen::mid(y + 1.3, 1.25), 1.25, ks, kc, Align::Left);
-            self.text(Weight::Heavy, state, x + w - 0.6, Pen::mid(y + 1.3, 1.0), 1.0, 0.0, if on { CHALK } else { HEADING }, Align::Right);
-            let under = self.fit(Weight::Bold, under, 0.85, w - 1.2);
-            self.text(Weight::Bold, &under, x + 0.6, Pen::mid(y + 2.85, 0.85), 0.85, 0.0, if on { PEACH } else { DUST }, Align::Left);
-        }
-        if first + most < rows.len() {
-            self.arrow(STAGE.0 / 2.0, top + most as f32 * (h + ROW_GAP) + 0.2, [0.0, 1.0], 0.7, BONE);
-        }
-        self.title(Screen::Store.title());
-        self.hints(&hints);
-    }
-
-    /// A ride loading (P127): the pick's still and name of its track over a bar the load's stages
-    /// fill, what it is doing under the bar, and Circle to cancel.
     fn loading(&mut self, menu: &Menu, l: &super::Loading) {
         self.backdrop();
         self.logo(true);
@@ -3113,7 +2817,7 @@ impl Pen<'_> {
         self.list(&rows, at, 19.0, 10.4, 18.0);
         if let Some(layout) = all.get(at) {
             let (x, y) = (34.0, 10.0);
-            let h = self.heading("openMX", layout_label(*layout), "Como a tela divide entre os pilotos.", x, y, 40.0, 2.6);
+            let h = self.heading("MX Unleashed", layout_label(*layout), "Como a tela divide entre os pilotos.", x, y, 40.0, 2.6);
             let (fw, fh) = (32.0, 18.0);
             let top = h + 1.2;
             self.round([x + 0.35, top + 0.4, fw, fh], 0.6, SHADOW, SHADOW);
@@ -3755,46 +3459,3 @@ impl Row {
     }
 }
 
-impl Pen<'_> {
-    /// P293 (opentennis's M136, M141): the store's downloads and uploads under way, a pill at the top
-    /// middle of any front-end screen, a part a direction with its batch's bar; once they are all
-    /// done with new mods waiting, the Reload Mods button in its place; and the reload popup over it
-    /// all. Neither over a ride's pause.
-    fn transfers(&mut self, menu: &Menu) {
-        if menu.stack.contains(&Screen::Pause) {
-            return;
-        }
-        let strips = menu.store.strips();
-        let top = self.top().max(0.0) + 0.4;
-        if !strips.is_empty() {
-            let b = [25.0, top, 30.0, 2.6];
-            self.round([b[0] + 0.25, b[1] + 0.3, b[2], b[3]], 1.0, SHADOW, SHADOW);
-            self.round(b, 1.0, [0x2a, 0x14, 0x08, 245], [0x12, 0x09, 0x04, 245]);
-            self.ring(b, 1.0, 0.1, RIM);
-            let part = (b[2] - 1.0) / strips.len() as f32;
-            for (k, s) in strips.iter().enumerate() {
-                let x = b[0] + 0.5 + part * k as f32 + 0.6;
-                let w = part - 1.2;
-                let line = self.fit(Weight::Bold, &s.line(), 1.0, w);
-                self.text(Weight::Bold, &line, x, Pen::mid(top + 1.0, 1.0), 1.0, 0.0, CHALK, Align::Left);
-                let bar = [x, top + 1.85, w, 0.3];
-                self.fill(bar, [255, 255, 255, 40]);
-                self.fill([bar[0], bar[1], bar[2] * s.share.clamp(0.0, 1.0), bar[3]], PEACH);
-            }
-        } else if menu.reload_button() {
-            let (size, word) = (1.1, "Recarregar Mods");
-            let d = 1.15 * size;
-            let bw = self.button_wide(Btn::Select, d);
-            let w = 1.0 + bw + 0.5 + self.wide(Weight::Heavy, word, size) + 1.0;
-            let b = [STAGE.0 / 2.0 - w / 2.0, top, w, 2.6];
-            self.pill(b, 0.25, 0.1);
-            self.button(Btn::Select, b[0] + 1.0 + bw / 2.0, top + 1.3, d);
-            self.text(Weight::Heavy, word, b[0] + 1.0 + bw + 0.5, Pen::mid(top + 1.3, size), size, 0.0, CHALK, Align::Left);
-        }
-        if let Some((ask, rows, row)) = menu.reload_asking() {
-            self.popup(ask, &rows, row);
-            let back = if rows == PLAY_ROWS { "Voltar" } else { "Depois" };
-            self.hints(&[(Btn::Circle, back), (Btn::Cross, "Selecionar")]);
-        }
-    }
-}

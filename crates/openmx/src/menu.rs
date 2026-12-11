@@ -60,10 +60,6 @@ pub use pages::physics;
 pub mod cameras;
 #[path = "menu_screens.rs"]
 mod screens;
-#[path = "menu_store.rs"]
-mod store;
-#[path = "menu_transfers.rs"]
-mod transfers;
 // P327: Race on the main menu — the race-track pick, the setup and the results.
 #[path = "menu_race.rs"]
 pub mod race;
@@ -74,11 +70,9 @@ pub mod results;
 // P334: the Hall of Fame — its tables made at boot, the name entry and the insertion.
 #[path = "menu_fame.rs"]
 pub mod fame;
-pub use transfers::{PLAY_ROWS, Transfers};
 // The pause's Tricks page (P259): the ride's tricks, their gestures and points.
 #[path = "menu_tricks.rs"]
 pub mod trick_list;
-pub use store::{Card, Got, Listed, PACKS_ONLINE, PACKS_TAB, PackRow, Phase, Posted, STORE_COLUMNS, STORE_PAGES, STORE_RULES, STORE_TABS, Shop, StoreAsk, TEXTURES_TAB, UPLOAD_TAB, UpRow, Upload, size_words};
 #[path = "menu_player.rs"]
 mod player;
 #[path = "menu_tiles.rs"]
@@ -127,7 +121,7 @@ pub struct Press {
     pub r2: bool,
     /// Triangle alone, which is also [`Press::back`]: the Free Ride pick's Favourite (P279).
     pub triangle: bool,
-    /// Select (Tab on the keyboard): the mod store's Download All.
+    /// Select (Tab on the keyboard).
     pub select: bool,
 }
 
@@ -697,9 +691,6 @@ pub struct Settings {
 
     /// How detailed the models are drawn (P223, [`video::Detail`]).
     pub detail: video::Detail,
-    /// Whether the player agreed to the mod store's rules ([`STORE_RULES`]) once, ever: the Upload
-    /// page shows them until then. Signing out keeps it.
-    pub store_rules: bool,
 }
 
 /// The Updates setting (P191, opentennis's M140): the main menu offers a newer build with Square
@@ -740,7 +731,7 @@ impl Updates {
 }
 
 /// Updates' row's help (P191).
-pub const UPDATES_HELP: &str = "Quando sai um openMX mais novo, ele aparece na tela inicial e no menu principal. Perguntar: o Quadrado atualiza o jogo e abre de novo. Sempre: atualiza sozinho. Nunca: o jogo nunca procura atualização no GitHub.";
+pub const UPDATES_HELP: &str = "Quando sai uma versão nova, ela aparece na tela inicial e no menu principal. Perguntar: o Quadrado atualiza o jogo e abre de novo. Sempre: atualiza sozinho. Nunca: o jogo nunca procura atualização no GitHub.";
 
 /// The desktop updater's hooks (P191, `update.rs`), which the shell hands the menu at start: a menu
 /// without them (the browser's, the tests') has no updater.
@@ -1707,7 +1698,6 @@ impl Default for Settings {
             video_auto: true,
 
             detail: video::Detail::default(),
-            store_rules: false,
         }
     }
 }
@@ -1966,7 +1956,6 @@ impl Settings {
                 "atv" => s.atv = if v == "off" { String::new() } else { v.to_string() },
                 "mxvatv_car" => s.mxvatv_car = if v == "off" { String::new() } else { v.to_string() },
                 "vibration" => s.vibration = v != "off",
-                "store_rules" => s.store_rules = v == "agreed",
                 "track" if v == OLD_SPLICED => s.track = "world_mxu_free".to_string(),
                 "track" if TRACKS.iter().any(|t| t.0 == v) || mod_id(v) => s.track = v.to_string(),
                 // The ride setup's machine a seat (P41), gone with Start On (P177): every ride starts
@@ -2152,7 +2141,6 @@ impl Settings {
             + &self.atv_text()
             + &self.mxvatv_car_text()
             + &self.vibration_text()
-            + if self.store_rules { "store_rules = agreed\n" } else { "" }
             + &self.hud_text()
             + &self.auto_photos_text()
             + if self.colour16 { "colour16 = on\n" } else { "" }
@@ -3050,8 +3038,6 @@ pub enum Screen {
     /// The Controllers screen (P210): every device plugged in on a seat or on none, from the main
     /// menu and the pause.
     Assign,
-    /// The mod store (P198), Mods' Browse the Store: its mods as a picture grid, a tab a kind.
-    Store,
     /// The pause's Tricks page (P259): every trick the ride has, how it is done and what it scores,
     /// the lit one performed in a small view.
     Tricks,
@@ -3079,7 +3065,7 @@ pub enum Screen {
 }
 
 impl Screen {
-    pub const ALL: [Screen; 30] = [
+    pub const ALL: [Screen; 29] = [
         Screen::Splash,
         Screen::Main,
         Screen::Tracks,
@@ -3100,7 +3086,6 @@ impl Screen {
         Screen::Graphics,
         Screen::Original,
         Screen::Assign,
-        Screen::Store,
         Screen::Tricks,
         Screen::Race,
         Screen::RaceSetup,
@@ -3139,7 +3124,6 @@ impl Screen {
             Screen::Graphics => "graphics",
             Screen::Original => "original",
             Screen::Assign => "controllers",
-            Screen::Store => "store",
             Screen::Tricks => "tricks",
             Screen::Race => "race",
             Screen::RaceSetup => "race-setup",
@@ -3153,7 +3137,8 @@ impl Screen {
     }
 
     pub fn from_word(w: &str) -> Option<Screen> {
-        Screen::ALL.into_iter().find(|s| s.word() == w)
+        // Screens no menu reaches are not `--screen` words either.
+        Screen::ALL.into_iter().find(|s| s.word() == w && !matches!(s, Screen::Online | Screen::Games | Screen::Lobby | Screen::Mods))
     }
 
     fn title(self) -> &'static str {
@@ -3178,7 +3163,6 @@ impl Screen {
             Screen::Graphics => "Gráficos",
             Screen::Original => "Jogo Original",
             Screen::Assign => "Controles",
-            Screen::Store => "Loja de Mods",
             Screen::Tricks => "Manobras",
             Screen::Race => "Corrida",
             Screen::RaceSetup => "Configurar Corrida",
@@ -3199,8 +3183,8 @@ impl Screen {
 /// name the sim (P267): the player builds are all native (P262), and the online build id keeps them apart.
 pub const BUILD_CORNER: &str = concat!("v", env!("OPENMX_VERSION"), " · ", env!("OPENMX_COMMIT"));
 
-/// What `--version` prints: `openmx v<version> · <commit>`, the corner's build after the name, with no sim (P267).
-pub const VERSION_LINE: &str = concat!("openmx v", env!("OPENMX_VERSION"), " · ", env!("OPENMX_COMMIT"));
+/// What `--version` prints: `MX Unleashed v<version> · <commit>`, the corner's build after the name, with no sim (P267).
+pub const VERSION_LINE: &str = concat!("MX Unleashed v", env!("OPENMX_VERSION"), " · ", env!("OPENMX_COMMIT"));
 
 /// The splash's corner (F14, opentennis's B660): a release build's tag (`v0.9.5`), else the commit a
 /// local build was made from.
@@ -3214,7 +3198,7 @@ pub fn update_card(n: &str) -> (String, Option<String>) {
     (n.to_string(), UPDATER.get().and_then(|u| (u.progress)()))
 }
 
-pub const MAIN: [&str; 9] = ["Modo Livre", "Corrida", "Jogo Local", "Online", "Garagem", "Mods", "Configurações", "Controles", QUIT];
+pub const MAIN: [&str; 7] = ["Modo Livre", "Corrida", "Jogo Local", "Garagem", "Configurações", "Controles", QUIT];
 /// The way out, last on the main menu and the pause: the desktop's Quit closes the game; the web's
 /// goes back to the site's launcher page (the page reloads into it on the shell's quit). The iPhone
 /// has none, as an iOS app is closed from the app switcher, so neither list has the row there and
@@ -3271,11 +3255,9 @@ const MAIN_FREE: usize = 0;
 /// P327's Race, beside Free Ride ([`race`]).
 const MAIN_RACE: usize = 1;
 const MAIN_LOCAL: usize = 2;
-const MAIN_ONLINE: usize = 3;
-const MAIN_GARAGE: usize = 4;
-const MAIN_MODS: usize = 5;
-const MAIN_SETTINGS: usize = 6;
-const MAIN_CONTROLLERS: usize = 7;
+const MAIN_GARAGE: usize = 3;
+const MAIN_SETTINGS: usize = 4;
+const MAIN_CONTROLLERS: usize = 5;
 /// The pause's rows. The third was the original pause menu's "Switch To Machine: %s"; since P341 it
 /// is the Garage, a grid of the player's machines over the ride ([`Screen::PauseGarage`]). "Game Modifiers" (P134) is the old front end's way in from the
 /// pause, put back: the host's page of every seat's, or the pausing player's own. "Controllers" is
@@ -3294,19 +3276,11 @@ const PAUSE_CONTROLLERS: usize = 4;
 const PAUSE_MODIFIERS: usize = 5;
 const PAUSE_TRICKS: usize = 6;
 const PAUSE_MAIN: usize = 7;
-/// The pause's "Open to Online" row (N10), on a ride that can be opened ([`Menu::opening`]); opened,
-/// the room code.
-const PAUSE_OPEN_ROW: &str = "Abrir para o Online";
 /// The pause's rows as they stand: [`PAUSE`]'s by index, and the ones that come and go.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PauseRow {
     /// One of [`PAUSE`]'s.
     Fixed(usize),
-    /// "Open to Online", or the room code once opened (N10).
-    Online,
-    /// The opened room's seats (N14): only once the ride is open (P211); until then the online row's
-    /// chip says how many it opens with.
-    Seats,
     /// "Leave Session" (N11, P76).
     Leave,
     /// "Photo Mode" (P385), over Tricks, which keeps its place counted up from Quit: on every ride
@@ -3884,8 +3858,6 @@ pub struct Menu {
     music_at: usize,
     /// What the song rows asked since [`Menu::take_tunes`] last took it.
     tunes: Vec<Tune>,
-    /// The mod store's screen (P198), as the shell fills it.
-    pub store: Shop,
     /// The sounds the presses made since [`Menu::take_cues`] last took them (P65).
     cues: Cues,
     /// The time the shell says has passed (P165), as the ticks the menu's own timers count.
@@ -4037,7 +4009,6 @@ impl Menu {
     pub fn new(settings: Settings, controls: Controls) -> Menu {
         let mut cursor = [0; Screen::ALL.len()];
         cursor[Screen::Tracks.index()] = settings.track_index();
-        let store_rules = settings.store_rules;
         Menu {
             settings,
             controls,
@@ -4141,7 +4112,6 @@ impl Menu {
             music_held: false,
             music_at: 0,
             tunes: Vec::new(),
-            store: Shop { agreed: store_rules, ..Shop::default() },
             cues: Cues::default(),
             pace: Pace::default(),
             sides: Vec::new(),
@@ -5072,20 +5042,13 @@ impl Menu {
     }
 
     /// The pause's rows in order (P211): [`PAUSE`]'s up to Game Modifiers, Photo Mode (P385) and
-    /// Tricks, then the online row, its
-    /// Seats once opened and Leave Session, then Main Menu and Quit, always the last two.
+    /// Tricks, then Leave Session where it applies, then Main Menu and Quit, always the last two.
     fn pause_layout(&self) -> Vec<PauseRow> {
         let mut rows: Vec<PauseRow> = (0..PAUSE_TRICKS).map(PauseRow::Fixed).collect();
         if self.photo_offered() {
             rows.push(PauseRow::Photo);
         }
         rows.extend((PAUSE_TRICKS..PAUSE_MAIN).map(PauseRow::Fixed));
-        if self.opening != Opening::No {
-            rows.push(PauseRow::Online);
-        }
-        if self.opening == Opening::Open {
-            rows.push(PauseRow::Seats);
-        }
         if self.session || self.seats_open {
             rows.push(PauseRow::Leave);
         }
@@ -5099,12 +5062,6 @@ impl Menu {
             .into_iter()
             .map(|row| match row {
                 PauseRow::Fixed(i) => PAUSE[i].to_string(),
-                PauseRow::Online => match self.opening {
-                    Opening::Open if self.lobby.code.is_empty() => "Online: abrindo...".into(),
-                    Opening::Open => format!("Online: {}", self.lobby.code),
-                    _ => PAUSE_OPEN_ROW.into(),
-                },
-                PauseRow::Seats => format!("Vagas: {}", self.pause_seats()),
                 PauseRow::Leave => PAUSE_LEAVE_ROW.into(),
                 PauseRow::Photo => PAUSE_PHOTO_ROW.into(),
             })
@@ -5225,29 +5182,6 @@ impl Menu {
         self.party = Some(Party { devices, split });
     }
 
-    /// The pause's seat count (N14): the opened room's once the network has said it, else the one it
-    /// opens (or is opening) with, the lobby's last pick.
-    fn pause_seats(&self) -> usize {
-        match (&self.lobby.room, self.opening) {
-            // not a lobby left over from before the ride
-            (Some(room), Opening::Open) if room.riding && room.drop_in => room.seats.len(),
-            _ => self.settings.lobby_seats,
-        }
-    }
-
-    /// The pause's Seats row stepped `by` one, round from the cap to two as the lobby's is. The row is
-    /// there once the ride is opened (P211), so the network is asked, and it refuses under the last
-    /// taken seat (its reason comes back as the status).
-    fn pause_seats_by(&mut self, by: i32) {
-        let span = (openmx_net::SEATS - 1) as i32;
-        let n = 2 + (self.pause_seats() as i32 - 2 + by).rem_euclid(span) as usize;
-        if self.opening == Opening::Open {
-            self.lobby.out.push(Cmd::Seats(n));
-        }
-        self.settings.lobby_seats = n;
-        self.changed = true;
-    }
-
     /// Open `screen` the way the pad would reach it, for `--screen`: over the main menu, or for the
     /// pause over a ride.
     pub fn open(&mut self, screen: Screen) {
@@ -5364,7 +5298,6 @@ impl Menu {
             Screen::Lobby => self.lobby.items().len(),
             Screen::Join => join::ON_SCREEN,
             Screen::Assign => join::MOST + 1,
-            Screen::Store => self.store.shown().len().max(1),
             Screen::Tricks => self.trick_rows.len().max(1),
             Screen::Split => layouts(self.riders).len(),
             Screen::Race | Screen::RaceSetup | Screen::Results | Screen::Shop => self.race_rows(screen),
@@ -5537,10 +5470,6 @@ impl Menu {
             return self.splash_step(&[(Dev::Keys, p)]);
         }
         self.tick = self.tick.wrapping_add(self.pace.step);
-        // P293: the reload popup takes the press, Select presses Reload Mods, a batch's end asks.
-        if let Some(act) = self.walk_transfers(p) {
-            return act;
-        }
         // A dropdown (P277) left open on a page gone some other way than its own presses.
         if self.listing.is_some_and(|(s, ..)| self.screen() != Some(s)) {
             self.listing = None;
@@ -5570,10 +5499,6 @@ impl Menu {
             // One press with no device to it ([`Menu::step`]): 1P's.
             let dev = self.p1.clone().unwrap_or(Dev::Keys);
             self.walk_assign(&dev, p);
-            return Act::Stay;
-        }
-        if screen == Screen::Store {
-            self.walk_store(p);
             return Act::Stay;
         }
         if screen == Screen::Pause && self.leaving.is_some() {
@@ -5637,8 +5562,6 @@ impl Menu {
             // P193: Square reloads the page into the newer build the main menu offers; P191: the
             // desktop's installs it, or opens its release page.
             Screen::Main if p.delete && self.newer.is_some() => self.update_now(),
-            // P293: new mods waiting, put off: Free Ride, Local Game and Online ask first.
-            Screen::Main if (p.ok || p.start) && matches!(at, MAIN_FREE | MAIN_RACE | MAIN_LOCAL | MAIN_ONLINE) && self.play_ask(at) => {}
             Screen::Main => match (p.ok || p.start, p.back, at) {
                 (true, _, MAIN_FREE) => {
                     if self.party.take().is_some() {
@@ -5655,12 +5578,7 @@ impl Menu {
                     self.open_race();
                 }
                 (true, _, MAIN_LOCAL) => self.open_join(),
-                (true, _, MAIN_ONLINE) => self.push(Screen::Online),
                 (true, _, MAIN_GARAGE) => self.open_garage(),
-                (true, _, MAIN_MODS) => {
-                    self.push(Screen::Mods);
-                    self.cursor[Screen::Mods.index()] = 0;
-                }
                 (true, _, MAIN_SETTINGS) => self.open_settings(self.tab(Screen::Settings)),
                 (true, _, MAIN_CONTROLLERS) => self.open_assign(),
                 (true, _, _) => return Act::Quit,
@@ -5735,12 +5653,6 @@ impl Menu {
                     return Act::Stay;
                 }
                 let row = self.pause_layout().get(at).copied();
-                if row == Some(PauseRow::Seats) {
-                    if p.ok || p.left || p.right {
-                        self.pause_seats_by(if p.left { -1 } else { 1 });
-                    }
-                    return Act::Stay;
-                }
                 if p.ok && row == Some(PauseRow::Leave) && self.session {
                     self.leaving = Some((Leaving::Session, 1));
                     return Act::Stay;
@@ -5775,10 +5687,6 @@ impl Menu {
                         Some(PauseRow::Photo) => self.open_photo(),
                         // Leaving asks first, on Stay (P110).
                         Some(PauseRow::Fixed(PAUSE_MAIN)) => self.leaving = Some((Leaving::Main, 1)),
-                        Some(PauseRow::Online) if self.opening == Opening::Can => {
-                            self.stack.clear();
-                            return Act::OpenOnline;
-                        }
                         Some(PauseRow::Fixed(_)) => self.leaving = Some((Leaving::Quit, 1)),
                         _ => {}
                     }
@@ -5807,7 +5715,7 @@ impl Menu {
             Screen::Online => self.online(p, at),
             Screen::Games => self.games(p, at),
             Screen::Lobby => self.in_lobby(p, at),
-            Screen::Keyboard | Screen::Splash | Screen::Join | Screen::Assign | Screen::Store | Screen::Settings | Screen::Garage | Screen::Modifiers | Screen::Mods | Screen::Original | Screen::Physics | Screen::PauseGarage => unreachable!(),
+            Screen::Keyboard | Screen::Splash | Screen::Join | Screen::Assign | Screen::Settings | Screen::Garage | Screen::Modifiers | Screen::Mods | Screen::Original | Screen::Physics | Screen::PauseGarage => unreachable!(),
         }
         Act::Stay
     }
@@ -6997,21 +6905,9 @@ impl Menu {
     }
 
     /// The trick packs in the mods folder (MD77), in the folder's order, for the Ride tab: a row
-    /// each. A store install lists at once, as the shell reads the folder again. B51b2: the first
-    /// new pack after a store install of one is turned on when the Tricks row is on Original and no
-    /// pack was ever on, which would leave its tricks out of every ride until the player found that
-    /// row.
+    /// each.
     pub fn set_trick_packs(&mut self, packs: Vec<TrickPack>) {
-        let new = packs.iter().find(|p| !self.trick_seen.iter().any(|q| q.id == p.id)).map(|p| p.id.clone());
         self.trick_seen = packs;
-        let Some(id) = new.filter(|_| self.store.trick_install) else { return };
-        self.store.trick_install = false;
-        // A kept list means the player had packs on and chose Original: that stays.
-        if self.settings.tricks == Tricks::Original && self.settings.trick_packs.is_empty() {
-            let ids = self.trick_pack_ids();
-            self.settings.toggle_trick_pack(&id, &ids);
-            self.changed = true;
-        }
     }
 
     /// The trick packs the Ride tab lists (MD77).

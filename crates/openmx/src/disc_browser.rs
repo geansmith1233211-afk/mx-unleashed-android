@@ -310,7 +310,7 @@ pub fn pad_moves(taps: u16) -> Vec<Move> {
 /// picked image is the game's disc; one that is not is said on the page and the walk goes on.
 pub fn browse(opens: impl Fn(&Path) -> Result<(), String>) -> Option<PathBuf> {
     use crate::window::key;
-    let mut window = match crate::gpuwin::GpuWindow::open(None, 1, "openMX: escolha seu disco", true) {
+    let mut window = match crate::gpuwin::GpuWindow::open(None, 1, "MX Unleashed: escolha seu disco", true) {
         Ok(w) => w,
         Err(e) => {
             eprintln!("no window for the disc browser: {e}");

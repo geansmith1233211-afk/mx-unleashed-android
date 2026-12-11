@@ -30,14 +30,12 @@ use openmx_web::{TRACK, rgba, start_line};
 
 /// The host calls `web/worker.js` supplies, on its global `openmx`: the disc, the picture and the
 /// log (N4); and the game's canvas size, keys, pointer, gamepads, sound, files and frame clock
-/// (P196, `src/web_host.rs`); and which GPU API draws and its first frame (P48, `src/web_gpu.rs`); and the mod
-/// store's downloads into OPFS, its unpacking and a page opened for Report (P198, `src/modstore.rs`); and the
-/// newer build the page saw, the last one started and a reload (P193); and its Hugging Face token kept by
-/// the page and what is pasted into it (P199, `src/modstore_up.rs`); and a folder of its files listed (P217).
-const HOST_CALLS: [&str; 35] = [
+/// (P196, `src/web_host.rs`); and which GPU API draws and its first frame (P48, `src/web_gpu.rs`); and a
+/// page opened in a new tab; and the newer build the page saw, the last one started and a reload
+/// (P193); and a folder of its files listed (P217).
+const HOST_CALLS: [&str; 26] = [
     "disc_size", "disc_read", "present", "log", "view", "keys", "clicks", "mouse", "gamepads", "gamepad_name", "play", "queued", "file_read", "file_write", "frame", "gpu", "drawn",
-    "store_fetch", "store_got", "store_read", "store_close", "store_put", "store_drop", "open_url", "latest", "last_build", "reload",
-    "token", "token_keep", "pasted",
+    "open_url", "latest", "last_build", "reload",
     // P223: the device as the page sees it, and the display's measured rate.
     "device", "refresh",
     // P217: the installed mods (OPFS `mods/`) listed for the shell's mods readers.
@@ -869,59 +867,6 @@ fn a_pad_without_the_standard_mapping_keeps_its_d_pad_and_triggers() {
     assert!(run.status.success(), "pads.mjs failed:\n{}{text}", String::from_utf8_lossy(&run.stderr));
 }
 
-/// The mod store in the page (P198, `tests/web/store.mjs`): headless chromium opens the page with
-/// `--screen store` pointed at a fake store on the page's own loopback server, the disc picked; one
-/// Space (Cross) on the store's only card downloads its mod.zip through the redirect to the "CDN" into
-/// OPFS, checks and unpacks it, and the track is in OPFS `mods/tracks/<id>/` with its store.json,
-/// the download gone. Then (P217) the shell lists it, out of OPFS, with its picture (P261), and the page opened again with
-/// `--track` on it rides it. The module is `tools/web.sh --check`'s. Skips without the disc, node or
-/// chromium.
-#[test]
-fn the_browser_installs_from_the_store() {
-    let iso = match Disc::open_configured() {
-        Ok(_) => configured_image().expect("the disc opened, so its path resolves"),
-        Err(e) => {
-            eprintln!("skipped: {e}");
-            return;
-        }
-    };
-    for tool in ["node", "chromium"] {
-        if Command::new(tool).arg("--version").output().is_err() {
-            eprintln!("skipped: no {tool}");
-            return;
-        }
-    }
-    let scratch = std::env::temp_dir().join(format!("openmx-web-store-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&scratch);
-    let drive = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/web/store.mjs");
-    let run = Command::new("node").arg(&drive).arg(repo().join("web")).arg(built()).arg(&iso).arg(scratch.join("profile")).output().expect("run node");
-    let _ = std::fs::remove_dir_all(&scratch);
-    let text = String::from_utf8_lossy(&run.stdout).into_owned();
-    println!("{}{text}", String::from_utf8_lossy(&run.stderr));
-    assert!(run.status.success(), "store.mjs failed");
-
-    let field = |key: &str| -> String { text.split(&format!("\"{key}\":")).nth(1).unwrap_or("").split([',', '}']).next().unwrap_or("").trim_matches('"').to_string() };
-    let list = |key: &str| -> String { text.split(&format!("\"{key}\":[")).nth(1).unwrap_or("").split(']').next().unwrap_or("").to_string() };
-    assert_eq!(field("state"), "started", "{text}");
-    assert_eq!(
-        list("files"),
-        r#""tracks/web_store_track/Col/mdwall.col","tracks/web_store_track/Env/MDFLAT/MDFLAT.ps2.trn","tracks/web_store_track/Env/MDFLAT/MDFLAT.scn","tracks/web_store_track/filler.dat","tracks/web_store_track/mod.json","tracks/web_store_track/previews/0.png","tracks/web_store_track/store.json""#,
-        "the mod's files, and its store.json, in OPFS mods/: {text}"
-    );
-    assert_eq!(field("stamp"), field("sha"), "store.json names the zip it came from: {text}");
-    assert_eq!(list("left"), "", "the download is gone from OPFS store/: {text}");
-    // one GET at the store and one at the CDN it sends to, neither asking a Range (B242)
-    assert_eq!((field("zips").as_str(), field("ranges").as_str()), ("2", "0"), "{text}");
-    // P217: the install read OPFS mods/ again, so Free Ride's list has the track; and the page rides it
-    assert!(field("listed").starts_with("mods: 1 tracks"), "the shell's track list did not see the install: {text}");
-    // P261: and its card has the zip's own picture, read out of OPFS (no still: the page has no binary to take one)
-    assert_eq!(field("pictured"), "mods: pictures of web_store_track", "the track's card has no picture: {text}");
-    assert!(field("rode").starts_with("mods: web_store_track (Web Store Track) from"), "the ride did not load the installed track: {text}");
-    assert_eq!(field("ride"), "started", "the ride on the installed track failed: {text}");
-    let frames: f64 = field("frames").parse().unwrap_or(0.0);
-    assert!(frames > 0.0, "the ride on the installed track drew nothing: {text}");
-}
-
 /// The in-game update notice (P193, `tests/web/update.mjs`): with a ride on the canvas a changed
 /// `version.txt` puts up neither the page's Reload banner nor anything of the game's; on the next
 /// visit, with another build stored as the last one started, the game's main menu offers the newer
@@ -968,41 +913,4 @@ fn a_new_build_shows_on_the_menu_not_the_ride() {
     assert!(menu.contains(&format!("the main menu says Updated to {}", concat!("v", env!("OPENMX_VERSION"), " · ", env!("OPENMX_COMMIT")))), "no \"Updated to\" on a new build's first start: {text}");
     assert!(menu.contains(&format!("\"stored\":\"{}\"", env!("OPENMX_COMMIT"))), "the page did not keep this build as the last started: {text}");
     assert!(menu.contains("\"reloaded\":\"Build v0.0.2 2222222.\""), "Square on the main menu did not reload into the newer build: {text}");
-}
-
-/// The mod store in the page against huggingface.co itself (P218, `tests/web/store_live.mjs`): no
-/// fake, the store is FIZL0/openmx-mods. Cross installs the listing's first card into OPFS through the
-/// worker's cross-origin fetches (API, resolve, CDN redirect), Triangle opens Report's
-/// discussions/new in a new tab, Square removes the mod. Ignored: it needs the network and a mod on
-/// the store — `cargo test -p openmx --test web the_browser_uses_the_live_store -- --ignored`.
-#[test]
-#[ignore]
-fn the_browser_uses_the_live_store() {
-    let iso = match Disc::open_configured() {
-        Ok(_) => configured_image().expect("the disc opened, so its path resolves"),
-        Err(e) => {
-            eprintln!("skipped: {e}");
-            return;
-        }
-    };
-    let scratch = std::env::temp_dir().join(format!("openmx-web-store-live-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&scratch);
-    let drive = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/web/store_live.mjs");
-    let run = Command::new("node").arg(&drive).arg(repo().join("web")).arg(built()).arg(&iso).arg(scratch.join("profile")).output().expect("run node");
-    let _ = std::fs::remove_dir_all(&scratch);
-    let text = String::from_utf8_lossy(&run.stdout).into_owned();
-    assert!(run.status.success(), "store_live.mjs failed:\n{}", String::from_utf8_lossy(&run.stderr));
-    let field = |key: &str| -> String { text.split(&format!("\"{key}\":")).nth(1).unwrap_or("").split([',', '}']).next().unwrap_or("").trim_matches('"').to_string() };
-    let list = |key: &str| -> String { text.split(&format!("\"{key}\":[")).nth(1).unwrap_or("").split(']').next().unwrap_or("").to_string() };
-    assert_eq!(field("state"), "started", "{text}");
-    assert!(list("files").contains("/store.json\""), "nothing installed into OPFS mods/: {text}");
-    assert_eq!(field("stamp").len(), 64, "{text}");
-    assert_eq!(list("left"), "", "the download is still in OPFS store/: {text}");
-    // signed out, Hugging Face sends Report's tab to its sign-in, the prefilled page its next=
-    assert!(field("report").starts_with("https://huggingface.co/") && field("report").contains("discussions%2Fnew%3Ftitle%3DReport"), "Report opened no prefilled tab: {text}");
-    assert_eq!(list("removed"), "", "Remove left files in OPFS mods/: {text}");
-    // the only failed requests the store's own 404s: no index.json yet, no mods/ on main
-    for f in list("failed").split("\",\"").filter(|f| !f.is_empty()) {
-        assert!(f.contains("index.json") || f.contains("/tree/main/mods"), "a store request failed: {f}\n{text}");
-    }
 }

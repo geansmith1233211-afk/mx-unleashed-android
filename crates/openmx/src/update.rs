@@ -358,8 +358,26 @@ fn apk(
 }
 
 fn page(url: &str) {
-    if let Err(e) = crate::modstore::open(url) {
+    if let Err(e) = open(url) {
         println!("update: {e}");
+    }
+}
+
+/// A page in the player's browser: the release page Download opens.
+fn open(url: &str) -> Result<(), String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        crate::web_host::open_url(url);
+        Ok(())
+    }
+    #[cfg(target_os = "ios")]
+    return openmx_ios::open_url(url);
+    #[cfg(target_os = "android")]
+    return openmx_android::open_url(url);
+    #[cfg(not(any(target_arch = "wasm32", target_os = "ios", target_os = "android")))]
+    {
+        let opener = if cfg!(target_os = "macos") { "open" } else if cfg!(windows) { "explorer" } else { "xdg-open" };
+        std::process::Command::new(opener).arg(url).spawn().map(|_| ()).map_err(|e| format!("{opener}: {e}"))
     }
 }
 

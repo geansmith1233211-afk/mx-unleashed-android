@@ -96,7 +96,7 @@ impl State {
 impl ApplicationHandler for State {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_none() {
-            match event_loop.create_window(Window::default_attributes().with_title("openMX")) {
+            match event_loop.create_window(Window::default_attributes().with_title("MX Unleashed")) {
                 Ok(w) => self.window = Some(Arc::new(w)),
                 Err(e) => {
                     self.failed = Some(format!("no window: {e}"));

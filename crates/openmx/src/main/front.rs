@@ -356,10 +356,6 @@ async fn front_end(args: Args) -> Result<(), String> {
     let listed = mod_kinds::read(&mut front.menu, &folders, &rider_stunts);
     // And each one's picture on its card (P70), the stills that are missing taken off this thread.
     let mut stills = mod_pictures(&mut front.art, folders.listed.as_deref(), &listed);
-    // The mod store (P198): into the mods folder beside the settings, or `--mods DIR`'s; none under
-    // `--mods off`.
-    let mut store = StoreFront::new(&args, &front.dir);
-    front.menu.store.off = store.is_none();
     // Online, this machine's player rides the freeride's bike set unless the lobby changes it, as
     // the rider the command line names.
     front.menu.lobby.bikes = lobby::bikes();
@@ -369,7 +365,7 @@ async fn front_end(args: Args) -> Result<(), String> {
     // And on the bike model this machine draws its own as, which every other machine draws (N16).
     front.menu.lobby.pick.model = args.bike.clone();
     front.menu.lobby.lan = front.network.online().relay == openmx_net::Relay::Off;
-    let window = Screen::open(args.renderer, &args.display, args.size, args.scale, "openmx")?;
+    let window = Screen::open(args.renderer, &args.display, args.size, args.scale, "MX Unleashed")?;
     let seats = open_seats(&args, pad.as_deref(), front.wiring());
     // The Controls screen lists the keyboard under each layout (P54), as the bindings file has it.
     // And the original's on each of its controller presets (P79), in `menu::keyboard_at`'s order.
@@ -401,12 +397,6 @@ async fn front_end(args: Args) -> Result<(), String> {
     if args.open_list {
         front.menu.open_list();
     }
-    // `--screen store` (P198's browser check) opens the store without Browse's ask for its listing.
-    if front.menu.screen() == Some(menu::Screen::Store) {
-        front.menu.ask_store_listing();
-    }
-    // P293's shots: `OPENMX_TRANSFERS` puts made-up downloads and uploads, or the reload, over it.
-    front.menu.transfers_sample();
     let mut shell = Shell { window: Some(window), seats: Some(seats), front };
 
     let frame_size = |window: &Screen| match args.size {
@@ -877,25 +867,13 @@ async fn front_end(args: Args) -> Result<(), String> {
                 }
             }
         }
-        // The store's asks and what it did; a removal reads the mods folder again, and so does a
-        // batch of installs once it is in and the player says Reload (P293).
-        let (rescan, art) = store.as_mut().map_or((false, false), |s| s.frame(&mut shell.front.menu, &mut shell.front.art));
-        if art {
-            (shown_look, menu_images) = (None, false);
-        }
-        if shell.front.menu.settings.mods != mods_on || rescan {
+        if shell.front.menu.settings.mods != mods_on {
             mods_on = shell.front.menu.settings.mods;
             // B51: every kind again, through start-up's own reader: the tracks and worlds, music
             // packs, trick packs (MD77), and the machine packs' fliers and machines
             let folders = mod_kinds::Folders::of(&args, &shell.front.dir, mods_on);
             let listed = mod_kinds::reload(&mut shell.front.menu, &folders, &rider_stunts);
             stills = mod_pictures(&mut shell.front.art, folders.listed.as_deref(), &listed);
-            // And their songs (MD7): a pack the store installed plays at once.
-            if rescan {
-                shell.front.sound.set_source(std::sync::Arc::new(read_music_packs(mods_folder(&args, &shell.front.dir, true).as_deref())));
-                shell.front.menu.music_choices = shell.front.sound.choices();
-                shell.front.menu.music_games = music_games(&shell.front.sound);
-            }
             (shown_look, menu_images) = (None, false);
         }
         // A still the job took is the card's picture from the next frame on.

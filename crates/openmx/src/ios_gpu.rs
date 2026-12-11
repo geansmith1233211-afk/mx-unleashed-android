@@ -177,7 +177,7 @@ impl ApplicationHandler for Host {
             // the first swipe up leave mid-ride in 0.10.3 (P305), as it ignores the bottom edge's
             // deferral while the indicator is hidden.
             let attributes = Window::default_attributes()
-                .with_title("openMX")
+                .with_title("MX Unleashed")
                 .with_prefers_home_indicator_hidden(false)
                 .with_preferred_screen_edges_deferring_system_gestures(ScreenEdge::ALL);
             match event_loop.create_window(attributes) {

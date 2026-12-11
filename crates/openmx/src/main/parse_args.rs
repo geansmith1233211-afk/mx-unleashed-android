@@ -124,7 +124,6 @@ fn parse_args() -> Result<Option<Args>, String> {
         video_asked: false,
         mods: None,
         mods_asked: false,
-        mod_store: None,
         tricks: None,
         handling: None,
         fliers: None,
@@ -224,7 +223,6 @@ fn parse_args() -> Result<Option<Args>, String> {
                 args.mods_asked = true;
                 args.mods = (v != "off").then(|| std::path::PathBuf::from(v));
             }
-            "--mod-store" => args.mod_store = Some(next("the mod store's address, like http://127.0.0.1:8000")?),
             "--bike" => args.bike = next("a bike name, like 125sx")?,
             "--rider" => args.rider = next("a rider name, like thq1, or none")?,
             "--pad" => args.pad = Some(next("a device, like /dev/input/js0")?),
@@ -732,12 +730,12 @@ fn parse_args() -> Result<Option<Args>, String> {
             }
             "--help" | "-h" => {
                 println!(
-                    "openmx [DISC.iso] [--where] [--no-update-check] [--version]\n\
+                    "MX Unleashed [DISC.iso] [--where] [--no-update-check] [--version]\n\
                      \x20      (the disc: this, else kit.toml's above the working directory, else the one\n\
                      \x20      remembered in the data folder, else a picker asks; --where says which, and\n\
                      \x20      where settings.txt, controls.txt and mods/ are; --no-update-check: the main\n\
                      \x20      menu doesn't ask GitHub for a newer build this run)\n\
-                     openmx [--menu [--screen main|tracks|settings|controls|keyboard|pause|TAB [--menu-row TEXT] [--open-list]]]\n\
+                     MX Unleashed [--menu [--screen main|tracks|settings|controls|keyboard|pause|TAB [--menu-row TEXT] [--open-list]]]\n\
                             [--ride] [--track free06] [--bike 125sx] [--rider thq1] [--size 640x448]\n\
                             [--scale 1]\n\
                             [--pad /dev/input/js0] [--display :0] [--seconds N] [--shot PATH]\n\
@@ -759,7 +757,7 @@ fn parse_args() -> Result<Option<Args>, String> {
                             [--render-scale auto|0.5..1]\n\
                             [--video-preset high|medium|low|deck|phone] [--shadows off|on|all]\n\
                             [--shadow-quality original|low|high] [--detail full|reduced]\n\
-                            [--no-sound] [--mods DIR|off] [--mod-store URL]\n\
+                            [--no-sound] [--mods DIR|off]\n\
                      \n\
                      Opens the front end, or with --track (or --ride, --play, --record, --trace...)\n\
                      rides the freeride area from the disc named in kit.toml straight away.\n\
@@ -899,10 +897,8 @@ fn parse_args() -> Result<Option<Args>, String> {
                      picked in Settings. --no-sound turns it off; a headless ride has none.\n\
                      \n\
                      Track mods: a --track not on the disc is looked for in mods/tracks/<id>/\n\
-                     beside the settings (openmx-mods' standard), or in --mods DIR; --mods off,\n\
-                     or Settings' Mods Off, reads nothing there. A mod rides as a freeride.\n\
-                     Mods' Browse the Store installs from the openmx-mods store on Hugging\n\
-                     Face (P198), or from --mod-store URL's.\n\
+                     beside the settings, or in --mods DIR; --mods off reads nothing\n\
+                     there. A mod rides as a freeride.\n\
                      \n\
                      Textures (V84): --dump-textures [OUT] [--from DIR] writes every disc\n\
                      texture (or a mod folder's) as <name>-<key>.png to mods/textures-src/;\n\

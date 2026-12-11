@@ -25,11 +25,10 @@ do motor é o openMX, licenciado sob GPL-3.0.
 
 ## Estado atual
 
-O jogo está em Free Ride: escolha uma pista e uma moto e ande à vontade.
-Carreira, corridas contra adversários (Supercross/Nationals) e outros
-veículos pilotáveis ainda não estão no motor openMX — o que existe hoje é o
-Free Ride, com tela dividida e multijogador local/online em andamento no
-projeto original.
+O jogo está em Free Ride: escolha uma pista e uma moto e ande à vontade,
+sozinho ou em tela dividida no mesmo aparelho. Carreira, corridas contra
+adversários (Supercross/Nationals) e outros veículos pilotáveis ainda não
+estão no motor.
 
 ## O motor
 

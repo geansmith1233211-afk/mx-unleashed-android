@@ -19,18 +19,16 @@ const TRICKS_HELP: &str = "Original são as manobras do MX Unleashed. Pacotes de
      manobras extras no Xis e no Quadrado (os botões livres do esquema da moto), sozinhos, juntos e com Círculo, Triângulo e R1, \
      e, segurando o R1, um toque para o lado ao sair da rampa \
      para um 360 e um para frente para um mortal para frente. O mortal para frente é próprio desta versão, não está em nenhum dos jogos, e mostra a pose do \
-     mortal para trás. Online é sempre Original.";
+     mortal para trás.";
 /// The Garage's Handling row's help (MD40, P315d).
 const HANDLING_HELP: &str = "Como a moto deste jogador se comporta. Original são as motos do MX Unleashed. MX vs. ATV usa os arquivos de moto daquele jogo, \
      de um pacote de manobras na pasta de mods, e o mortal para trás dele, que só arma segurando o R1 ao puxar para trás na rampa. Untamed usa os mesmos \
-     arquivos com as etapas que o MX vs. ATV Untamed refez, até onde foram portadas. Num lobby que você hospeda, vale a do 1P \
-     (a do Untamed como a do MX vs. ATV), e só jogadores com o mesmo pacote de manobras podem entrar.";
+     arquivos com as etapas que o MX vs. ATV Untamed refez, até onde foram portadas.";
 /// The Brake Gyro row's help (P226).
-const BRAKE_GYRO_HELP: &str = "Opção do MX vs. ATV: segurar o freio no ar gira a moto com a frente para cima. Ligado é o padrão daquele jogo. \
-     Online e no lobby as motos mantêm o padrão.";
+const BRAKE_GYRO_HELP: &str = "Opção do MX vs. ATV: segurar o freio no ar gira a moto com a frente para cima. Ligado é o padrão daquele jogo.";
 /// The Gas Gyro row's help (P226).
 const GAS_GYRO_HELP: &str = "Opção do MX vs. ATV: segurar o acelerador no ar gira a moto com a frente para baixo, quando o Giro no Freio não está \
-     girando ela. Desligado é o padrão daquele jogo. Online e no lobby as motos mantêm o padrão.";
+     girando ela. Desligado é o padrão daquele jogo.";
 /// The Air Wrecks row's help (P138). The nose-down landing is S325's: off, a bike nosed past straight
 /// down reads its pitch folded back under the ground's limit, so it touches down on its front wheel
 /// and rides on where the original throws the rider in the air.
@@ -43,7 +41,7 @@ const BACKWARDS_BAIL_HELP: &str = "Se pousar com a moto virada contra o sentido 
      segue e gira de volta. Desligado é o jogo original.";
 /// The Props Put Back row's help (S475).
 const PROPS_PUT_BACK_HELP: &str = "Se os objetos derrubados voltam ao lugar quando você respawna ou cruza a linha de largada numa corrida. \
-     O jogo original deixa eles onde caíram até cada um voltar sozinho. Desligado é o jogo original. Não vale online.";
+     O jogo original deixa eles onde caíram até cada um voltar sozinho. Desligado é o jogo original.";
 pub const TAB_DISPLAY: usize = 1;
 pub const TAB_GRAPHICS: usize = 2;
 pub const TAB_AUDIO: usize = 3;
@@ -233,10 +231,6 @@ pub enum Key {
     DeletePreset,
     ResetMods,
     ModsFolder,
-    /// Browse the Store (P198).
-    Store,
-    /// Upload to the Store (P199): the store screen's Upload page.
-    Upload,
     /// A mod pack by its place in [`Menu::packs`].
     Pack(usize),
     /// A music pack by its place in [`Menu::music_packs`] (P122).
@@ -647,7 +641,7 @@ impl Menu {
             Key::OriginalPage,
             Kind::Opens,
             "Jogo original",
-            "O jogo como foi lançado, ou as melhorias do openmx: o interruptor geral e os dos controles, câmeras e marcadores. O Xis abre.",
+            "O jogo como foi lançado, ou as melhorias desta versão: o interruptor geral e os dos controles, câmeras e marcadores. O Xis abre.",
         );
         original.value = self.original().label().into();
         // P191: only where there is an updater (the desktop's)
@@ -770,7 +764,7 @@ impl Menu {
         let speed = Speedometer::ALL.map(Speedometer::label);
         let speed_off = (s.overlay == Overlay::None).then_some("O HUD está desligado");
         vec![
-            Row::choice(Key::Hud, "HUD", &hud, at(&Overlay::CHOICES, s.overlay), "O que a pilotagem desenha sobre a imagem. O HUD é próprio do openmx, nítido em qualquer tamanho; Nenhum deixa a imagem limpa.")
+            Row::choice(Key::Hud, "HUD", &hud, at(&Overlay::CHOICES, s.overlay), "O que a pilotagem desenha sobre a imagem. O HUD é próprio desta versão, nítido em qualquer tamanho; Nenhum deixa a imagem limpa.")
                 .tips(&["Nítido em qualquer tamanho", "Nada sobre a pilotagem"]),
             Row::choice(Key::Speedometer, "Velocímetro", &speed, at(&Speedometer::ALL, s.speedometer), "Como o HUD mostra sua velocidade: o número ou o mostrador.")
                 .off_if(speed_off.is_some(), speed_off.unwrap_or("")),
@@ -903,7 +897,7 @@ impl Menu {
             "Jogo original",
             &["Desligado", "Ligado"],
             0,
-            "Ligado volta tudo ao jogo original: controles, câmeras, névoa, folhas, proporção da tela, filtragem de texturas e sombras; o HUD continua o do openmx. Cada interruptor abaixo pode ser definido sozinho, a névoa, as folhas, a filtragem e as sombras na aba Gráficos, e a proporção na aba Tela. A pilotagem em si é a original de qualquer jeito; os Modificadores do jogo mudam ela.",
+            "Ligado volta tudo ao jogo original: controles, câmeras, névoa, folhas, proporção da tela, filtragem de texturas e sombras; o HUD continua o desta versão. Cada interruptor abaixo pode ser definido sozinho, a névoa, as folhas, a filtragem e as sombras na aba Gráficos, e a proporção na aba Tela. A pilotagem em si é a original de qualquer jeito; os Modificadores do jogo mudam ela.",
         )
         .tips(&["Todas as melhorias ligadas", "O jogo como foi lançado"]);
         match self.original() {
@@ -1208,7 +1202,7 @@ impl Menu {
             &names,
             now,
             "Experimental. Quanto o analógico se move antes de o piloto responder. Desligado é o jogo original: os primeiros 0,30 do curso não fazem nada. \
-             Uma zona menor deixa passar correções pequenas. Muda a pilotagem, então a gravação registra, e online a de cada jogador vai para todas as máquinas.",
+             Uma zona menor deixa passar correções pequenas. Muda a pilotagem, então a gravação registra.",
         )
         .off_if(lock.is_some(), lock.as_deref().unwrap_or(""))
     }
@@ -1420,7 +1414,7 @@ impl Menu {
         let mut rows = vec![self.player_row("De quem são este piloto e esta moto. Cada jogador num jogo local tem os seus.")];
         match self.tab(Screen::Garage) {
             0 => {
-                let mut name = Row::new(Key::Garage(G::Name), Kind::Opens, "Nome", "Pintado nas costas da camisa e mostrado aos outros jogadores online. Abre o teclado na tela.");
+                let mut name = Row::new(Key::Garage(G::Name), Kind::Opens, "Nome", "Pintado nas costas da camisa e mostrado aos outros jogadores. Abre o teclado na tela.");
                 name.value = self.rider_name(seat);
                 rows.push(name);
                 let mut number = row(G::Number, "Número", "O número na placa e na camisa.");
@@ -1827,8 +1821,6 @@ impl Menu {
 
     fn mods_rows(&self) -> Vec<Row> {
         let mut rows = vec![Row::on_off(Key::ModsFolder, "Ler a pasta de mods", self.settings.mods, "Desligado, nada é lido de mods/ ao lado do disco e toda escolha é só do disco.")];
-        rows.push(Row::new(Key::Store, Kind::Opens, "Explorar a loja", "Pistas, pacotes de manobras e música da loja de mods do openMX, conferidos e instalados na pasta de mods."));
-        rows.push(Row::new(Key::Upload, Kind::Opens, "Enviar para a loja", "Compartilhe mods que você fez na loja de mods do openMX, conectado com um token do Hugging Face; e retire os seus."));
         rows.push(Row::heading("Instalados"));
         let packs = self.packs();
         if packs.is_empty() && self.music_seen.is_empty() {
@@ -2024,14 +2016,6 @@ impl Menu {
             }
             Key::OriginalPage if p.ok => {
                 self.open_original();
-                return;
-            }
-            Key::Store if p.ok => {
-                self.open_store();
-                return;
-            }
-            Key::Upload if p.ok => {
-                self.open_store_upload();
                 return;
             }
             Key::Hud => s.overlay = Overlay::CHOICES[next(row)],

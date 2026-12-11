@@ -314,9 +314,10 @@ fn every_screen_is_reachable_from_the_main_menu_by_pad_input_alone() {
     // is the shell's after a race is left (P327), `race_from_the_main_menu_rides_its_setup_and_shows_results`'s.
     // Physics opens only once its switch is on (P387), `the_physics_editor_is_off_by_default_and_asks_the_shell`'s.
     // Photo mode is a row deeper in the pause than this walk's seven taps (P385), `the_pause_opens_photo_mode`'s.
+    // Online, Games, Lobby and Mods are no main-menu row's: nothing on the pad reaches them.
     let wanted: Vec<Screen> = Screen::ALL
         .into_iter()
-        .filter(|s| !matches!(s, Screen::Controls | Screen::Audio | Screen::Camera | Screen::Graphics | Screen::Results | Screen::Physics | Screen::Photo))
+        .filter(|s| !matches!(s, Screen::Controls | Screen::Audio | Screen::Camera | Screen::Graphics | Screen::Results | Screen::Physics | Screen::Photo | Screen::Online | Screen::Games | Screen::Lobby | Screen::Mods))
         .collect();
     // Breadth first over single button taps, so each screen is found by its shortest path.
     let mut found: Vec<(Screen, Vec<Control>)> = vec![(Screen::Main, vec![])];
@@ -679,8 +680,6 @@ fn the_settings_file_reads_back_as_it_was_written() {
         // Rows set by hand and coarser models (P223).
         video_auto: false,
         detail: menu::video::Detail::Reduced,
-        // The mod store's rules agreed to once (P199).
-        store_rules: true,
         // A world's sky taken from the map below (MD9).
         world_sky: menu::WorldSky::PerMap,
         // The disc's textures, and two texture packs ordered and one off (V84).
@@ -4070,11 +4069,11 @@ fn backing_out_of_a_local_game_walks_its_screens_back_to_the_main_menu() {
     tap_device(&mut m, &mut rd, &all, 0, Control::Cross);
     assert_eq!(m.screen(), Some(Screen::Join));
     assert_eq!(m.join.views(), vec![0]);
-    // Online sits beside it: N3's online screen.
+    // Beside it sits the Garage: the main menu has no Online row.
     tap_device(&mut m, &mut rd, &all, 1, Control::Circle);
     tap_device(&mut m, &mut rd, &all, 0, Control::Down);
     tap_device(&mut m, &mut rd, &all, 0, Control::Cross);
-    assert_eq!(m.screen(), Some(Screen::Online));
+    assert_eq!(m.screen(), Some(Screen::Garage));
 }
 
 /// P42's sound rows, on the Audio tab since P118: Music Plays steps Shuffle, In Order, One Song and
@@ -5748,10 +5747,10 @@ fn the_pick_lists_mod_tracks_after_the_discs_and_the_mods_row_is_saved() {
     assert_eq!(next.cursor(Screen::Tracks), 0);
     assert_eq!(Settings::parse("track = ../free06\n").track, Settings::default().track);
 
-    // The Mods page, the main menu's: its first row is the folder.
+    // The Mods page: its first row is the folder.
     let (mut m, mut r) = fresh();
     m.set_mod_tracks(vec![("md2_flat".into(), "MD2 Flat".into()), ("mxvatv_nat13".into(), "Nat 13".into())]);
-    main_to(&mut m, &mut r, "Mods");
+    m.open(Screen::Mods);
     assert_eq!(m.screen(), Some(Screen::Mods));
     assert_eq!(m.page()[m.cursor(Screen::Mods)].key, Key::ModsFolder);
     // One pack off: its track leaves the pick, and the file says which.
@@ -5789,10 +5788,10 @@ fn the_mods_page_lists_music_packs_beside_the_track_packs() {
     let (mut m, mut r) = fresh();
     m.set_mod_tracks(vec![("mxvatv_nat13".into(), "Nat 13".into())]);
     m.set_music_packs(vec![("mxvatv_music".into(), "Unleashed music".into(), 30), ("untamed_music".into(), "Untamed music".into(), 1)]);
-    main_to(&mut m, &mut r, "Mods");
+    m.open(Screen::Mods);
     let rows = m.page();
     let keys: Vec<&Key> = rows.iter().filter(|r| r.selectable()).map(|r| &r.key).collect();
-    assert_eq!(keys, [&Key::ModsFolder, &Key::Store, &Key::Upload, &Key::Pack(0), &Key::MusicPack(0), &Key::MusicPack(1)]);
+    assert_eq!(keys, [&Key::ModsFolder, &Key::Pack(0), &Key::MusicPack(0), &Key::MusicPack(1)]);
     let music = rows.iter().find(|r| r.key == Key::MusicPack(1)).unwrap();
     assert_eq!((music.label.as_str(), music.value.as_str()), ("Untamed music", "Ligado"));
     assert!(music.about.contains("1 música,"), "{}", music.about);
@@ -5820,7 +5819,7 @@ fn the_mods_page_lists_music_packs_beside_the_track_packs() {
     down_to(&mut m, &mut r, Key::MusicPack(0));
     tap(&mut m, &mut r, Control::Right);
     assert_eq!(m.settings.mods_off, ["mxvatv"]);
-    assert_eq!(m.packs_on(), (2, 3), "the main menu counts the music packs");
+    assert_eq!(m.packs_on(), (2, 3), "the packs count has the music packs");
 
     // The folder off: the music packs dim and say why, and stay listed though the shell reads none.
     down_to(&mut m, &mut r, Key::ModsFolder);
@@ -5834,7 +5833,7 @@ fn the_mods_page_lists_music_packs_beside_the_track_packs() {
     // Music packs alone are not "nothing in the folder".
     let (mut m, mut r) = fresh();
     m.set_music_packs(vec![("untamed_music".into(), "Untamed music".into(), 22)]);
-    main_to(&mut m, &mut r, "Mods");
+    m.open(Screen::Mods);
     assert!(m.page().iter().all(|r| r.label != "Nada na pasta de mods"));
 }
 
@@ -6170,7 +6169,7 @@ fn every_row_of_every_settings_tab_and_page_changes_by_pad() {
     every_row_changes(
         &|| {
             let (mut m, mut r) = shell();
-            main_to(&mut m, &mut r, "Mods");
+            m.open(Screen::Mods);
             assert_eq!(m.screen(), Some(Screen::Mods));
             (m, r)
         },
@@ -6187,30 +6186,40 @@ fn every_row_of_every_settings_tab_and_page_changes_by_pad() {
     );
 }
 
-/// P211: a local freeride's pause has no Audio (Settings' tab is the way) and no Clear Markers, and no
-/// Seats until the ride is opened; Main Menu and Quit are always the last two.
+/// P211: a local freeride's pause has no Audio (Settings' tab is the way) and no Clear Markers;
+/// Main Menu and Quit are always the last two, and no row opens the ride to anyone else, whatever
+/// the shell says about opening.
 #[test]
 fn the_pauses_rows_are_trimmed_and_main_menu_sits_above_quit() {
     let (mut m, mut r) = fresh();
-    m.opening = menu::Opening::Can;
-    m.pause();
-    let rows = m.pause_rows();
-    assert_eq!(rows[0..2], ["Continuar", "Reiniciar"]);
-    assert_eq!(rows[2], "Garagem");
-    // Photo Mode over Tricks since P385.
-    assert_eq!(rows[3..], ["Configurações", "Controles", "Modificadores", "Modo Foto", "Manobras", "Abrir para o Online", "Menu Principal", "Sair"]);
+    for opening in [menu::Opening::No, menu::Opening::Can, menu::Opening::Open] {
+        m.opening = opening;
+        m.pause();
+        let rows = m.pause_rows();
+        assert_eq!(rows[0..2], ["Continuar", "Reiniciar"]);
+        assert_eq!(rows[2], "Garagem");
+        // Photo Mode over Tricks since P385.
+        assert_eq!(rows[3..], ["Configurações", "Controles", "Modificadores", "Modo Foto", "Manobras", "Menu Principal", "Sair"], "{opening:?}");
+        assert!(!rows.iter().any(|row| row.contains("Online") || row.starts_with("Vagas")), "{rows:?}");
+    }
     // The cursor walks exactly those rows: Up from Resume is Quit.
+    let rows = m.pause_rows();
     tap(&mut m, &mut r, Control::Up);
     assert_eq!(m.cursor(Screen::Pause), rows.len() - 1);
     tap(&mut m, &mut r, Control::Down);
-    // Opened, Seats sits under the online row, and Main Menu and Quit stay last.
-    m.opening = menu::Opening::Open;
-    let rows = m.pause_rows();
-    assert_eq!(rows[8..], ["Online: abrindo...", &format!("Vagas: {}", m.settings.lobby_seats), "Menu Principal", "Sair"]);
-    // Main Menu from its new place still asks first, and Quit under it too.
+    // Main Menu from its place still asks first.
     tap_until(&mut m, &mut r, Control::Down, |m| m.pause_rows()[m.cursor(Screen::Pause)] == "Menu Principal");
     tap(&mut m, &mut r, Control::Cross);
     assert!(m.confirming().is_some(), "Main Menu asks first");
+}
+
+/// The main menu's rows are the local game's alone: no Online, no Mods.
+#[test]
+fn the_main_menu_has_no_online_or_mods_row() {
+    assert_eq!(menu::MAIN, ["Modo Livre", "Corrida", "Jogo Local", "Garagem", "Configurações", "Controles", menu::QUIT]);
+    assert_eq!(menu::Screen::from_word("online"), None);
+    assert_eq!(menu::Screen::from_word("mods"), None);
+    assert_eq!(menu::Screen::from_word("store"), None);
 }
 
 /// P118 renamed rows and moved them, but every key of the two files is read as it was: a
@@ -6407,9 +6416,9 @@ fn a_label_at_1080p_and_4k_has_edges_no_wider_than_a_pixel() {
 
 // ---- P109: one push, one row -----------------------------------------------------------------------
 
-/// Every screen and tab a pad's d-pad walks (P109), each as the pad reaches it from the main menu:
-/// the main menu itself, the Free Ride pick, every tab of Settings and the Garage (P118's L1/R1
-/// tabs), Mods, Online, the modifiers, the on-screen keyboard and the pause.
+/// Every screen and tab a pad's d-pad walks (P109): the main menu itself, the Free Ride pick,
+/// every tab of Settings and the Garage (P118's L1/R1 tabs), Mods, Online, the modifiers, the
+/// on-screen keyboard and the pause.
 fn every_walked_screen() -> Vec<(String, Menu, Reader)> {
     let mut out = Vec::new();
     let (m, r) = fresh();
@@ -6425,9 +6434,9 @@ fn every_walked_screen() -> Vec<(String, Menu, Reader)> {
             out.push((format!("{row}: {tab}"), m, r));
         }
     }
-    for row in ["Mods", "Online"] {
-        let (mut m, mut r) = fresh();
-        main_to(&mut m, &mut r, row);
+    for (row, screen) in [("Mods", Screen::Mods), ("Online", Screen::Online)] {
+        let (mut m, r) = fresh();
+        m.open(screen);
         out.push((row.to_string(), m, r));
     }
     let (mut m, mut r) = fresh();
@@ -7213,7 +7222,7 @@ fn original_game_on_still_rides_openmxs_hud() {
     let (mut m, mut r) = fresh();
     settings_at(&mut m, &mut r, "Original");
     let row = m.page().into_iter().find(|row| row.key == Key::Original).unwrap();
-    assert!(row.about.contains("o HUD continua o do openmx"), "{}", row.about);
+    assert!(row.about.contains("o HUD continua o desta versão"), "{}", row.about);
     tap(&mut m, &mut r, Control::Cross);
     assert_eq!(m.original(), Original::On);
     let s = &m.settings;
@@ -9811,7 +9820,7 @@ fn the_main_menus_corner_names_the_build() {
 /// F15, P267: `--version` is the corner's build after the name, and neither names the sim (the online build id does).
 #[test]
 fn the_version_line_does_not_name_the_simulation() {
-    assert_eq!(menu::VERSION_LINE, format!("openmx {}", menu::BUILD_CORNER));
+    assert_eq!(menu::VERSION_LINE, format!("MX Unleashed {}", menu::BUILD_CORNER));
     assert!(!menu::VERSION_LINE.contains("sim"), "{}", menu::VERSION_LINE);
     assert!(!include_str!("../build.rs").contains("OPENMX_SIM_TAG"), "build.rs stamps a sim tag again");
 }
@@ -10703,106 +10712,6 @@ fn the_pick_lists_the_mx_unleashed_worlds_in_every_filter_that_has_worlds() {
             tap(&mut m, &mut r, Control::Down);
         }
     }
-}
-
-/// P293 (opentennis's M136, M141): the store's downloads under way show their pill over a screen
-/// that is not the store's, and the batch's end asks to reload on the next calm screen — not while
-/// one is still queued, nor over the track pick. Later leaves the Reload Mods button up, and Free
-/// Ride asks again; Reload now reads the mods in and carries on to the pick.
-#[test]
-fn store_downloads_show_on_every_screen_and_end_in_the_reload_popup() {
-    use menu::{Card, Got, Listed, StoreAsk};
-    let (mut m, mut r) = fresh();
-    m.open(Screen::Store);
-    let card = |key: &str| Card { key: key.into(), name: key.into(), got: Got::No, ..Card::default() };
-    m.store.cards = vec![card("a/nat01"), card("a/nat02")];
-    m.store.listed = Listed::Shown;
-    tap(&mut m, &mut r, Control::Select);
-    assert_eq!(m.take_store_asks(), [StoreAsk::Install("a/nat01".into()), StoreAsk::Install("a/nat02".into())]);
-    // the shell's first bar, and out to the main menu
-    m.store.cards[0].progress = Some((0.5, "Downloading 1 / 2 MB".into()));
-    tap(&mut m, &mut r, Control::Circle);
-    assert_eq!(m.screen(), Some(Screen::Main));
-    let lines = |m: &Menu| m.store.strips().iter().map(|s| s.line()).collect::<Vec<_>>();
-    assert_eq!(lines(&m), ["Baixando 1/2: a/nat01"]);
-    assert!((m.store.strips()[0].share - 0.25).abs() < 1e-6);
-    // drawn there: the same main menu without the batch draws less
-    if let Some(art) = game_render::Disc::open_configured().ok().and_then(|mut d| menu::Art::load(&mut d).ok()) {
-        let count = |m: &Menu| {
-            let mut out = Vec::new();
-            art.sprites(m, (1280, 720), 0, &mut out);
-            out.len()
-        };
-        let mut idle = m.clone();
-        idle.store.cards.iter_mut().for_each(|c| c.progress = None);
-        assert!(count(&m) > count(&idle), "the pill over the main menu");
-    }
-    // the first one in: no ask while the second is queued, and Free Ride does not ask
-    m.store_installed("a/nat01", true);
-    m.store.cards[1].progress = Some((0.1, "Downloading 0 / 2 MB".into()));
-    assert_eq!(lines(&m), ["Baixando 2/2: a/nat02"]);
-    tap(&mut m, &mut r, Control::Cross);
-    assert_eq!((m.screen(), m.reload_asking()), (Some(Screen::Tracks), None), "not while queued");
-    // the last one in over the track pick: not there, but back on the main menu
-    m.store_installed("a/nat02", true);
-    assert!(m.store.strips().is_empty());
-    m.step(r.read(&Report::idle()));
-    assert_eq!(m.reload_asking(), None, "not over the pick");
-    tap(&mut m, &mut r, Control::Circle);
-    assert_eq!(m.screen(), Some(Screen::Main));
-    assert_eq!(m.reload_asking(), Some(("Carregar os novos mods?", ["Recarregar", "Depois"], 0)));
-    assert!(!m.reload_button(), "not under the popup");
-    // Later: the button, and Free Ride asks again
-    tap(&mut m, &mut r, Control::Down);
-    tap(&mut m, &mut r, Control::Cross);
-    assert_eq!(m.reload_asking(), None);
-    assert!(m.mods_waiting() && m.reload_button());
-    assert!(!m.take_store_asks().contains(&StoreAsk::Reload));
-    tap(&mut m, &mut r, Control::Cross);
-    assert_eq!(m.screen(), Some(Screen::Main));
-    assert_eq!(m.reload_asking(), Some(("Carregar os novos mods?", ["Recarregar agora", "Jogar sem eles"], 0)));
-    // Reload now: the shell reads the folder, and the pick opens
-    tap(&mut m, &mut r, Control::Cross);
-    assert_eq!(m.take_store_asks(), [StoreAsk::Reload]);
-    assert_eq!((m.screen(), m.mods_waiting(), m.reload_asking()), (Some(Screen::Tracks), false, None));
-}
-
-/// P293: the Reload Mods button is Select's, and Play without them carries on and asks no more
-/// until the mods change again.
-#[test]
-fn reload_mods_waits_on_select_and_play_without_them_asks_once() {
-    use menu::{Card, StoreAsk};
-    let (mut m, mut r) = fresh();
-    let install = |m: &mut Menu, key: &str| {
-        m.store.cards.push(Card { key: key.into(), name: key.into(), progress: Some((0.0, "Aguardando para baixar".into())), ..Card::default() });
-        m.store_installed(key, true);
-    };
-    install(&mut m, "a/x");
-    m.step(r.read(&Report::idle()));
-    assert!(m.reload_asking().is_some());
-    tap(&mut m, &mut r, Control::Circle);
-    assert_eq!((m.screen(), m.reload_asking()), (Some(Screen::Main), None), "Circle is Later");
-    // Settings is calm: the button is up there too, and Select reloads
-    m.open(Screen::Settings);
-    assert!(m.reload_button());
-    tap(&mut m, &mut r, Control::Select);
-    assert_eq!(m.take_store_asks(), [StoreAsk::Reload]);
-    assert!(!m.mods_waiting() && !m.reload_button());
-    // another in, put off; Free Ride's Play without them goes on to the pick, once
-    m.open(Screen::Main);
-    install(&mut m, "a/y");
-    m.step(r.read(&Report::idle()));
-    tap(&mut m, &mut r, Control::Down);
-    tap(&mut m, &mut r, Control::Cross);
-    assert!(m.mods_waiting() && m.reload_asking().is_none());
-    tap(&mut m, &mut r, Control::Cross);
-    tap(&mut m, &mut r, Control::Down);
-    tap(&mut m, &mut r, Control::Cross);
-    assert_eq!((m.screen(), m.reload_asking()), (Some(Screen::Tracks), None));
-    assert!(m.mods_waiting() && m.take_store_asks().is_empty());
-    tap(&mut m, &mut r, Control::Circle);
-    tap(&mut m, &mut r, Control::Cross);
-    assert_eq!((m.screen(), m.reload_asking()), (Some(Screen::Tracks), None), "once per change");
 }
 
 /// P295: past the splash 1P's pad and the keyboard drive the menus as one (P109), and the hints

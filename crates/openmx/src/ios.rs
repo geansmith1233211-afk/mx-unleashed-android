@@ -117,7 +117,7 @@ fn wait_for_disc(docs: &Path) -> Result<(), String> {
         );
     }
     println!("disc: none in {}, waiting", docs.display());
-    let mut window = crate::gpuwin::GpuWindow::open(None, 1, "openMX", true)?;
+    let mut window = crate::gpuwin::GpuWindow::open(None, 1, "MX Unleashed", true)?;
     let mut last = std::time::Instant::now() - std::time::Duration::from_secs(1);
     loop {
         window.poll();

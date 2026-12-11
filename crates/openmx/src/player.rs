@@ -171,16 +171,16 @@ fn restart() {
 /// The disc from a file dialog, if there is one to show and a file was picked; else from the
 /// terminal, if the shell was started in one.
 pub fn ask() -> Option<PathBuf> {
-    let title = "openMX: pick your MX Unleashed disc image (SLUS-20767)";
+    let title = "MX Unleashed: pick your disc image (SLUS-20767)";
     let tries: Vec<(&str, Vec<&str>)> = if cfg!(windows) {
         let script = "Add-Type -AssemblyName System.Windows.Forms; \
                       $d = New-Object System.Windows.Forms.OpenFileDialog; \
-                      $d.Title = 'openMX: pick your MX Unleashed disc image (SLUS-20767)'; \
+                      $d.Title = 'MX Unleashed: pick your disc image (SLUS-20767)'; \
                       $d.Filter = 'Disc images (*.iso)|*.iso|All files (*.*)|*.*'; \
                       if ($d.ShowDialog() -eq 'OK') { $d.FileName }";
         vec![("powershell", vec!["-NoProfile", "-STA", "-Command", script])]
     } else if cfg!(target_os = "macos") {
-        let script = "POSIX path of (choose file with prompt \"openMX: pick your MX Unleashed disc image (SLUS-20767)\")";
+        let script = "POSIX path of (choose file with prompt \"MX Unleashed: pick your disc image (SLUS-20767)\")";
         vec![("osascript", vec!["-e", script])]
     } else {
         vec![

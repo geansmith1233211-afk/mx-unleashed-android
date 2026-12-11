@@ -101,9 +101,9 @@ fn type_text(menu: &mut Menu, reader: &mut Reader, text: &str) {
     tap(menu, reader, Control::Start);
 }
 
-/// Main menu → Online, under Free Ride, Race (P327) and Local Play.
-fn to_online(menu: &mut Menu, reader: &mut Reader) {
-    taps(menu, reader, &[Control::Down, Control::Down, Control::Down, Control::Cross]);
+/// The online screen, opened directly: no main-menu row reaches it.
+fn to_online(menu: &mut Menu, _reader: &mut Reader) {
+    menu.open(Screen::Online);
     assert_eq!(menu.screen(), Some(Screen::Online));
 }
 
@@ -931,45 +931,37 @@ fn the_lobby_s_ride_goes_over_the_lobby_s_connection_in_step_and_a_leaver_lets_t
     until((&mut h, &hn), (&mut g, &gn), "the host's room with one seat", |h, _, _, _| h.lobby.room.as_ref().is_some_and(|r| r.riding && r.taken() == 1));
 }
 
-/// N10, the menu's side: a local freeride's pause offers "Open to Online" above Main Menu and Quit
-/// (P211), which asks the shell to open the ride, and then shows the room code with Seats under it; a
-/// ride that cannot be opened has no such row. A guest's join that lands in a ride under way is the lobby's ride with
-/// [`menu::Lobby::drop_in`] set, and Find says a listing is a ride to drop in on.
+/// N10, the menu's side: a local freeride's pause has no row that opens the ride to anyone else,
+/// whatever the shell says about opening, and no press on it asks the shell to. A guest's join that
+/// lands in a ride under way is the lobby's ride with [`menu::Lobby::drop_in`] set, and Find says a
+/// listing is a ride to drop in on.
 #[test]
-fn a_freerides_pause_opens_it_online() {
+fn a_freerides_pause_offers_no_online_row() {
     use menu::Opening;
     let (mut m, mut r) = fresh("Hosty", "thq1");
-    m.pause();
-    assert!(!m.pause_rows().iter().any(|row| row.contains("Online")), "{:?}", m.pause_rows());
-    m.opening = Opening::Can;
-    let rows = m.pause_rows();
-    assert_eq!(rows[rows.len() - 3..], ["Abrir para o Online", "Menu Principal", "Sair"]);
-    // no Seats before the ride is opened (P211)
-    assert!(!rows.iter().any(|row| row.starts_with("Vagas")), "{rows:?}");
-    let online = rows.len() - 3;
-    // five rows down from Resume: Open to Online, and the pause closes over a ride that goes on
-    let mut acts = Vec::new();
-    for _ in 0..online {
-        acts.extend(tap(&mut m, &mut r, Control::Down));
+    for opening in [Opening::No, Opening::Can, Opening::Open] {
+        m.opening = opening;
+        m.pause();
+        let rows = m.pause_rows();
+        assert!(!rows.iter().any(|row| row.contains("Online") || row.starts_with("Vagas")), "{opening:?}: {rows:?}");
+        assert_eq!(rows[rows.len() - 2..], ["Menu Principal", "Sair"]);
+        // Walking every row and pressing Cross on each asks for no opening.
+        let mut acts = Vec::new();
+        for _ in 0..rows.len() {
+            acts.extend(tap(&mut m, &mut r, Control::Down));
+            if m.screen() == Some(Screen::Pause) && m.confirming().is_none() {
+                acts.extend(tap(&mut m, &mut r, Control::Cross));
+            }
+            if m.confirming().is_some() {
+                acts.extend(tap(&mut m, &mut r, Control::Circle));
+            }
+            if m.screen() != Some(Screen::Pause) {
+                m.pause();
+            }
+        }
+        assert!(!acts.contains(&Act::OpenOnline), "{opening:?}: {acts:?}");
+        assert!(m.lobby.out.is_empty(), "{opening:?}: {:?}", m.lobby.out);
     }
-    acts.extend(tap(&mut m, &mut r, Control::Cross));
-    assert_eq!(acts.last(), Some(&Act::Stay));
-    assert!(acts.contains(&Act::OpenOnline), "{acts:?}");
-    assert!(m.riding());
-    // opened: the row is the code once the network says it, and pressing it does nothing
-    m.opening = Opening::Open;
-    m.pause();
-    assert_eq!(m.pause_rows()[online], "Online: abrindo...");
-    m.heard(Event::Short("QKX4".into()));
-    assert_eq!(m.pause_rows()[online], "Online: QKX4");
-    assert_eq!(m.pause_rows()[online + 1..], [format!("Vagas: {LOBBY_SEATS}"), "Menu Principal".into(), "Sair".into()]);
-    taps(&mut m, &mut r, &vec![Control::Down; online]);
-    let acts = tap(&mut m, &mut r, Control::Cross);
-    assert!(acts.iter().all(|a| *a == Act::Stay) && m.screen() == Some(Screen::Pause), "{acts:?}");
-    // the last row is still Quit, under Seats (N14) and Main Menu
-    // (which asks first since P110: Up off Stay onto Quit)
-    let acts = taps_acts(&mut m, &mut r, &[Control::Down, Control::Down, Control::Down, Control::Cross, Control::Up, Control::Cross]);
-    assert!(acts.contains(&Act::Quit), "{acts:?}");
 
     // a guest dropping in
     let (mut g, _) = fresh("Guesty", "thq2");
@@ -985,50 +977,8 @@ fn a_freerides_pause_opens_it_online() {
     assert!(!g.lobby.drop_in, "a ride that starts is not a drop-in");
 }
 
-/// N14: the pause of an opened ride has a Seats row under the online row (only once opened, P211:
-/// before that the lobby's pick the room opens with is the online row's chip). It asks the network,
-/// keeps the pick as the lobby's, and shows the room's count once the network says it.
-#[test]
-fn an_opened_rides_pause_has_a_seats_row() {
-    use menu::Opening;
-    let (mut m, mut r) = fresh("Hosty", "thq1");
-    m.opening = Opening::Can;
-    m.pause();
-    assert!(!m.pause_rows().iter().any(|row| row.starts_with("Vagas")), "{:?}", m.pause_rows());
-    m.opening = Opening::Open;
-    let seats = m.pause_rows().len() - 3;
-    assert_eq!(m.pause_rows()[seats], format!("Vagas: {LOBBY_SEATS}"));
-    taps(&mut m, &mut r, &vec![Control::Down; seats]);
-    let acts = taps_acts(&mut m, &mut r, &[Control::Right, Control::Right, Control::Left, Control::Cross]);
-    assert!(acts.iter().all(|a| *a == Act::Stay) && m.screen() == Some(Screen::Pause), "{acts:?}");
-    assert_eq!(m.settings.lobby_seats, LOBBY_SEATS + 2);
-    assert_eq!(m.pause_rows()[seats], format!("Vagas: {}", LOBBY_SEATS + 2));
-    assert_eq!(m.lobby.out.last(), Some(&Cmd::Seats(LOBBY_SEATS + 2)), "each step is asked of the room");
-    assert!(m.changed(), "the pick is saved as the lobby's is");
-    // round from two to the cap
-    m.settings.lobby_seats = 2;
-    tap(&mut m, &mut r, Control::Left);
-    assert_eq!(m.settings.lobby_seats, openmx_net::SEATS);
-    m.lobby.out.clear();
-
-    // the room's own count, once the network says it
-    let mut room = Room::new("Hosty", "free06", 5);
-    room.take(HOST, &[Pick::new("thq1", "race125p")]);
-    (room.riding, room.drop_in) = (true, true);
-    m.heard(Event::Room(room.clone()));
-    assert_eq!(m.pause_rows()[seats], "Vagas: 5");
-    tap(&mut m, &mut r, Control::Right);
-    assert_eq!(m.lobby.out.pop(), Some(Cmd::Seats(6)));
-    assert_eq!(m.pause_rows()[seats], "Vagas: 5", "the room's count until the network says otherwise");
-    room.seats.resize(6, None);
-    m.heard(Event::Room(room));
-    assert_eq!(m.pause_rows()[seats], "Vagas: 6");
-    assert_eq!(m.settings.lobby_seats, 6);
-    assert_eq!(m.screen(), Some(Screen::Pause));
-}
-
-/// N11, the menu's side: an online ride's pause has "Leave Session" just above Main Menu and Quit
-/// (under an opened ride's online rows, P211), which asks first and then hands the shell the pausing player's seat to let
+/// N11, the menu's side: an online ride's pause has "Leave Session" just above Main Menu and Quit,
+/// which asks first and then hands the shell the pausing player's seat to let
 /// go, the ride back on under it. A guest the room is handed to hosts the lobby from there.
 #[test]
 fn an_online_rides_pause_leaves_the_session() {
@@ -1060,10 +1010,10 @@ fn an_online_rides_pause_leaves_the_session() {
     taps(&mut m, &mut r, &vec![Control::Down; leave]);
     let acts = taps_acts(&mut m, &mut r, &[Control::Cross, Control::Cross]);
     assert!(!acts.iter().any(|a| matches!(a, Act::LeaveSession(_))) && m.screen() == Some(Screen::Pause), "{acts:?}");
-    // an opened ride: under its online rows
+    // an opened ride: Leave Session still sits above Main Menu and Quit, with no online rows
     m.opening = Opening::Open;
     let rows = m.pause_rows();
-    assert_eq!(rows[rows.len() - 5..], ["Online: abrindo...", &format!("Vagas: {LOBBY_SEATS}"), "Sair da Sessão", "Menu Principal", "Sair"]);
+    assert_eq!(rows[rows.len() - 3..], ["Sair da Sessão", "Menu Principal", "Sair"]);
 
     // the host gone, the room handed to this machine: it hosts the lobby
     m.heard(Event::Me("guest-id".into()));

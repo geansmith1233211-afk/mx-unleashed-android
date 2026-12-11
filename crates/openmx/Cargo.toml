@@ -60,14 +60,10 @@ ggrs = { path = "../../third_party/ggrs" }
 bincode = "1.3"
 serde = { version = "1.0", features = ["derive"] }
 openmx-net = { path = "../openmx-net" }
-# The mod store (P198, `src/modstore.rs`): its listing and meta.json as JSON, the download's sha256,
-# the zip's deflate, and the store's preview.webp pictures. Every one already built for iroh or png
-# but the WebP decoder, image-rs' own pure-Rust one. reqwest is openmx-net's: rustls natively, the
-# page's fetch in the browser.
+# JSON for the updater's release check and the online fliers' packs, sha256 for the disc worlds'
+# stamps. reqwest is openmx-net's: rustls natively, the page's fetch in the browser.
 serde_json = "1"
 sha2 = "0.11"
-miniz_oxide = "0.8"
-image-webp = "0.2"
 reqwest = { version = "0.13", default-features = false }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
