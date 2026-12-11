@@ -305,6 +305,7 @@ async fn download_chunk(url: &str, to: &Path, chunk: &Chunk, got: &mut u64, tota
             return Err(format!("{}: changed under the download", part.display()));
         }
     }
+    let _ = rustls::crypto::ring::default_provider().install_default();
     let client = reqwest::Client::builder()
         .connect_timeout(std::time::Duration::from_secs(20))
         .read_timeout(std::time::Duration::from_secs(120))
@@ -562,7 +563,7 @@ mod tests {
                     if r.read_line(&mut h).map_or(true, |n| n == 0) || h.trim().is_empty() {
                         break;
                     }
-                    if let Some(v) = h.trim().strip_prefix("Range: bytes=") {
+                    if let Some(v) = h.trim().to_ascii_lowercase().strip_prefix("range: bytes=") {
                         range = v.trim_end_matches('-').parse().ok();
                     }
                 }
