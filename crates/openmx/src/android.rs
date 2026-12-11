@@ -125,7 +125,7 @@ fn write_kit_toml(dir: &Path) -> Result<(), String> {
     let path = dir.join("kit.toml");
     if let Ok(text) = std::fs::read_to_string(&path)
         && text.lines().any(|l| l.trim_start().starts_with("data_dir"))
-        && game_render::disc::configured_path().is_ok_and(|p| p.is_dir())
+        && game_render::disc::Disc::configured_path().is_ok_and(|p| p.is_dir())
     {
         return Ok(());
     }

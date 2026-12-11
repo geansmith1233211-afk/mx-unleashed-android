@@ -632,21 +632,30 @@ fn read_manifest_entries(path: &Path) -> Result<Vec<Entry>, String> {
 }
 
 fn parse_manifest_entries(text: &str) -> Option<Vec<Entry>> {
+    // only the top-level `files` array is the directory: the manifest's later sections (chunks,
+    // duplicate entries) name paths too, and must not become members
+    let at = find_json_key(text, "files")?;
+    let mut rest = text.get(at..)?.strip_prefix('[')?;
     let mut entries = Vec::new();
     let mut seen = std::collections::HashMap::new();
-    let mut rest = text;
-    while let Some(at) = find_json_key(rest, "path") {
-        let (path, after) = json_string(&rest[at..])?;
+    loop {
+        rest = rest.trim_start();
+        if rest.starts_with(']') {
+            break;
+        }
+        rest = rest.strip_prefix(',').unwrap_or(rest).trim_start();
+        let obj = rest.strip_prefix('{')?;
+        let (path, after) = json_string(&obj[find_json_key(obj, "path")?..])?;
         let size_at = find_json_key(after, "size")?;
         let (size, after_size) = json_number(&after[size_at..])?;
         let name = path.replace('/', "\\");
-        if let Some(was) = seen.insert(normalise(&name), name.clone()) {
+        if seen.insert(normalise(&name), name.clone()).is_some() {
             // two members the lookups cannot tell apart: refuse, as Res::folder does
-            let _ = was;
             return None;
         }
         entries.push(Entry { name, at: entries.len() as u64, size });
-        rest = after_size;
+        let end = after_size.find('}')?;
+        rest = &after_size[end + 1..];
     }
     (!entries.is_empty()).then_some(entries)
 }
@@ -898,6 +907,56 @@ mod tests {
         assert_eq!(disc.member("tracks/sx01.res").unwrap(), b"new track");
         assert_eq!(disc.member_part("tracks/sx01.res", 4, 5).unwrap(), b"track");
         assert_eq!(disc.member("appstart.res").unwrap(), b"menu");
+        let _ = std::fs::remove_dir_all(root.parent().unwrap());
+    }
+
+    #[test]
+    fn the_real_pack_opens_as_a_disc() {
+        let Ok(pack) = std::env::var("OPENMX_DATA_PACK") else {
+            println!("no OPENMX_DATA_PACK: skipping the real pack");
+            return;
+        };
+        let pack = PathBuf::from(pack);
+        let text = std::fs::read_to_string(pack.join("manifest.json")).unwrap();
+        let entries = parse_manifest_entries(&text).unwrap();
+        assert_eq!(entries.len(), 630);
+        // the phone's layout: the manifest beside the files, so link the pack's files/ in flat
+        let root = scratch("realpack-disc").join("data");
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("manifest.json"), &text).unwrap();
+        for e in &entries {
+            let to = root.join(e.path());
+            if let Some(parent) = to.parent() {
+                std::fs::create_dir_all(parent).unwrap();
+            }
+            std::os::unix::fs::symlink(pack.join("files").join(e.path()), &to).unwrap();
+        }
+        let mut disc = Disc::open_folder(&root).unwrap();
+        assert_eq!(disc.entries().len(), 630);
+        let audio = disc.member("Aud\\audio.res").unwrap();
+        let want = entries.iter().find(|e| e.name == "Aud\\audio.res").unwrap().size as usize;
+        assert_eq!(audio.len(), want);
+        assert_eq!(disc.member_part("Aud\\audio.res", 0, 64).unwrap(), audio[..64]);
+        let _ = std::fs::remove_dir_all(root.parent().unwrap());
+    }
+
+    #[test]
+    fn a_manifests_trailing_sections_are_not_members() {
+        // the real pack's manifest lists duplicate entries after `files`, with paths of their own:
+        // they are records, not members, and must not join the directory (nor trip the duplicate check)
+        let root = scratch("trailing").join("data");
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("a.txt"), b"a").unwrap();
+        std::fs::write(
+            root.join(MANIFEST),
+            "{\"package\": \"mx-data-v1\", \"files\": [{\"index\": 0, \"path\": \"a.txt\", \"size\": 1}], \
+             \"duplicate_entries\": [{\"index\": 1, \"path\": \"a.txt\", \"size\": 1, \"same_as_index\": 0}], \
+             \"chunks\": [{\"name\": \"chunk-01.tar\", \"files\": [\"a.txt\"]}]}",
+        )
+        .unwrap();
+        let disc = Disc::open_folder(&root).unwrap();
+        assert_eq!(disc.entries().len(), 1);
+        assert_eq!(disc.entries()[0].name, "a.txt");
         let _ = std::fs::remove_dir_all(root.parent().unwrap());
     }
 

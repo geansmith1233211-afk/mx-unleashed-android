@@ -20,10 +20,10 @@
 //! update fetches the new manifest, compares it with the local one and downloads only the chunks
 //! whose sha256 moved; files of unchanged chunks are copied out of the old `data/`.
 //!
-//! A chunk is a small container of its own, written by the packager (see `tools/make_datapack.py`,
-//! when it lands): the magic [`CHUNK_MAGIC`], then per file a u32 name length, the name (`/`-separated,
-//! UTF-8), a u64 size and the raw bytes. The files are already deflate-compressed inside their `.res`,
-//! so the container adds no compression of its own.
+//! A chunk is an uncompressed tar, as the packager writes it
+//! (`work/data-pack/chunk_pack.py`, outside this repository): each file a regular entry, pax
+//! extended headers skipped. The files are already deflate-compressed inside their `.res`, so the
+//! tar adds no compression of its own.
 //!
 //! The manifest's home — where the app fetches `manifest.json` and the chunks — is
 //! [`DEFAULT_DATA_BASE`], overridden by `OPENMX_DATA_BASE` (a local test server, or a new host).
@@ -47,8 +47,6 @@ pub const PATCH_DIR: &str = "data-patch";
 const CHUNK_DIR: &str = "chunks";
 /// The pack being built, renamed to [`DATA_DIR`] whole once it verifies.
 const TMP_DIR: &str = "data.tmp";
-/// A chunk's magic, the first 8 bytes of every chunk file.
-pub const CHUNK_MAGIC: &[u8; 8] = b"MXCHUNK1";
 
 /// Where the app fetches the pack: the `mx-data-v1` release's files on this repository, until the
 /// pack's hosting is decided (then this moves, and `OPENMX_DATA_BASE` moves with it).
@@ -412,55 +410,105 @@ fn activate(dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// A chunk's bytes, built by the packager: the magic, then per file its name, its size and its
-/// bytes. The tests build their chunks with this, and the packager will too.
-pub fn chunk_bytes(files: &[(String, Vec<u8>)]) -> Vec<u8> {
-    let mut out = Vec::from(&CHUNK_MAGIC[..]);
-    for (name, bytes) in files {
-        out.extend_from_slice(&(name.len() as u32).to_le_bytes());
-        out.extend_from_slice(name.as_bytes());
-        out.extend_from_slice(&(bytes.len() as u64).to_le_bytes());
-        out.extend_from_slice(bytes);
-    }
-    out
-}
-
-/// A chunk's files written under `to`, creating folders as needed. Returns the names written.
+/// A chunk's files written under `to`, creating folders as needed. A chunk is an uncompressed tar:
+/// regular files are written, directories and pax extended headers are skipped, and a GNU longname
+/// (`L`) or a pax `path=` record names the file that follows. Returns the names written.
 pub fn extract_chunk(bytes: &[u8], to: &Path) -> Result<Vec<String>, String> {
-    if bytes.len() < 8 || &bytes[..8] != CHUNK_MAGIC {
+    let mut at = 0usize;
+    let mut out = Vec::new();
+    let mut longname: Option<String> = None;
+    let first = bytes.get(..512).ok_or("not a data chunk")?;
+    if &first[257..262] != b"ustar" {
         return Err("not a data chunk".into());
     }
-    let mut at = 8usize;
-    let mut out = Vec::new();
-    while at < bytes.len() {
-        let name_len = u32_at(bytes, at).ok_or("a data chunk cut short")? as usize;
-        at += 4;
-        let name = bytes.get(at..at + name_len).ok_or("a data chunk cut short")?;
-        let name = std::str::from_utf8(name).map_err(|_| "a data chunk's name is not text")?.to_string();
-        at += name_len;
-        let size = u64_at(bytes, at).ok_or("a data chunk cut short")? as usize;
-        at += 8;
-        let data = bytes.get(at..at + size).ok_or("a data chunk cut short")?;
-        at += size;
-        if name.contains("..") || name.starts_with('/') {
-            return Err(format!("a data chunk names {name}, outside its folder"));
+    while at + 512 <= bytes.len() {
+        let h = &bytes[at..at + 512];
+        if h.iter().all(|b| *b == 0) {
+            break;
         }
-        let path = to.join(&name);
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+        let name = header_str(h, 0, 100).ok_or("a data chunk's name is not text")?;
+        let size = octal(h, 124, 12).ok_or("a data chunk's size is not a number")? as usize;
+        let ty = h[156];
+        let prefix = header_str(h, 345, 155).unwrap_or_default();
+        let data_start = at + 512;
+        let data_end = data_start.checked_add(size).ok_or("a data chunk cut short")?;
+        let data = bytes.get(data_start..data_end).ok_or("a data chunk cut short")?;
+        at = data_end + (512 - size % 512) % 512;
+        match ty {
+            b'x' | b'g' => {
+                // a pax extended header: metadata for the next entry, not a file. A `path=` record
+                // renames it (the packager only needs this past 100 characters, which no member is).
+                if ty == b'x'
+                    && let Some(p) = pax_path(data)
+                {
+                    longname = Some(p);
+                }
+            }
+            b'L' => {
+                longname = Some(
+                    std::str::from_utf8(data)
+                        .map_err(|_| "a data chunk's long name is not text")?
+                        .trim_end_matches('\0')
+                        .to_string(),
+                );
+            }
+            b'0' | 0 => {
+                let mut name = if !prefix.is_empty() { format!("{prefix}/{name}") } else { name };
+                if let Some(long) = longname.take() {
+                    name = long;
+                }
+                let name = name.strip_prefix("./").unwrap_or(&name).to_string();
+                if name.contains("..") || name.starts_with('/') || name.is_empty() {
+                    return Err(format!("a data chunk names {name}, outside its folder"));
+                }
+                let path = to.join(&name);
+                if let Some(parent) = path.parent() {
+                    std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+                }
+                std::fs::write(&path, data).map_err(|e| format!("{}: {e}", path.display()))?;
+                out.push(name);
+            }
+            _ => {
+                // directories and anything else: nothing to write
+                longname = None;
+            }
         }
-        std::fs::write(&path, data).map_err(|e| format!("{}: {e}", path.display()))?;
-        out.push(name);
+    }
+    if at > bytes.len() || bytes[at..].iter().any(|b| *b != 0) {
+        return Err("a data chunk cut short".into());
     }
     Ok(out)
 }
 
-fn u32_at(b: &[u8], at: usize) -> Option<u32> {
-    Some(u32::from_le_bytes(b.get(at..at + 4)?.try_into().ok()?))
+/// A header's string field, up to its NUL.
+fn header_str(h: &[u8], at: usize, len: usize) -> Option<String> {
+    let raw = h.get(at..at + len)?;
+    let end = raw.iter().position(|b| *b == 0).unwrap_or(raw.len());
+    std::str::from_utf8(&raw[..end]).ok().map(str::to_string)
 }
 
-fn u64_at(b: &[u8], at: usize) -> Option<u64> {
-    Some(u64::from_le_bytes(b.get(at..at + 8)?.try_into().ok()?))
+/// A header's octal number field.
+fn octal(h: &[u8], at: usize, len: usize) -> Option<u64> {
+    let raw = h.get(at..at + len)?;
+    let s: String = raw
+        .iter()
+        .take_while(|b| **b != 0 && **b != b' ')
+        .map(|b| *b as char)
+        .collect();
+    u64::from_str_radix(s.trim(), 8).ok()
+}
+
+/// A pax extended header's `path=` record, if it has one (`"<len> path=<value>\n"`, repeated).
+fn pax_path(data: &[u8]) -> Option<String> {
+    let text = std::str::from_utf8(data).ok()?;
+    for line in text.split('\n') {
+        if let Some((_, rest)) = line.split_once(' ')
+            && let Some(path) = rest.strip_prefix("path=")
+        {
+            return Some(path.to_string());
+        }
+    }
+    None
 }
 
 #[cfg(test)]
@@ -491,19 +539,80 @@ mod tests {
         assert!(m.chunk_of("nope.res").is_none());
     }
 
+    /// A minimal ustar tar holding `files`, as the packager writes its chunks (without the pax
+    /// header Python's tarfile adds; [`tar_bytes_pax`] adds one).
+    fn tar_bytes(files: &[(String, Vec<u8>)]) -> Vec<u8> {
+        fn header(name: &str, size: u64, ty: u8) -> [u8; 512] {
+            let mut h = [0u8; 512];
+            h[0..name.len()].copy_from_slice(name.as_bytes());
+            let oct = |h: &mut [u8; 512], at: usize, len: usize, v: u64| {
+                let s = format!("{:0>width$o}", v, width = len - 1);
+                h[at..at + len - 1].copy_from_slice(s.as_bytes());
+            };
+            oct(&mut h, 100, 8, 0o644);
+            oct(&mut h, 108, 8, 0);
+            oct(&mut h, 116, 8, 0);
+            oct(&mut h, 124, 12, size);
+            oct(&mut h, 136, 12, 0);
+            h[156] = ty;
+            h[257..263].copy_from_slice(b"ustar\0");
+            h[148..156].copy_from_slice(b"        ");
+            let sum: u32 = h.iter().map(|b| *b as u32).sum();
+            let s = format!("{sum:06o}\0 ");
+            h[148..156].copy_from_slice(s.as_bytes());
+            h
+        }
+        let mut out = Vec::new();
+        for (name, bytes) in files {
+            out.extend_from_slice(&header(name, bytes.len() as u64, b'0'));
+            out.extend_from_slice(bytes);
+            out.extend(std::iter::repeat(0u8).take((512 - bytes.len() % 512) % 512));
+        }
+        out.extend(std::iter::repeat(0u8).take(1024));
+        out
+    }
+
+    /// The same, with a pax extended header first, as Python's tarfile writes.
+    fn tar_bytes_pax(files: &[(String, Vec<u8>)]) -> Vec<u8> {
+        let mut out = Vec::new();
+        let pax = b"30 path=Tracks/sx01.res\n";
+        let mut h = [0u8; 512];
+        h[0..14].copy_from_slice(b"././@PaxHeader");
+        let oct = |h: &mut [u8; 512], at: usize, len: usize, v: u64| {
+            let s = format!("{:0>width$o}", v, width = len - 1);
+            h[at..at + len - 1].copy_from_slice(s.as_bytes());
+        };
+        oct(&mut h, 100, 8, 0o644);
+        oct(&mut h, 124, 12, pax.len() as u64);
+        h[156] = b'x';
+        h[257..263].copy_from_slice(b"ustar\0");
+        h[148..156].copy_from_slice(b"        ");
+        let sum: u32 = h.iter().map(|b| *b as u32).sum();
+        let s = format!("{sum:06o}\0 ");
+        h[148..156].copy_from_slice(s.as_bytes());
+        out.extend_from_slice(&h);
+        out.extend_from_slice(pax);
+        out.extend(std::iter::repeat(0u8).take(512 - pax.len()));
+        out.extend_from_slice(&tar_bytes(files));
+        out
+    }
+
     #[test]
     fn a_chunk_round_trips_and_a_cut_one_is_refused() {
         let files = [("Tracks/sx01.res".to_string(), b"track one".to_vec()), ("appstart.res".to_string(), b"menu".to_vec())];
-        let bytes = chunk_bytes(&files);
-        let dir = std::env::temp_dir().join(format!("openmx-data-chunk-{}", std::process::id()));
+        let bytes = tar_bytes(&files);
+        let dir = std::env::temp_dir().join(format!("openmx-data-roundtrip-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let names = extract_chunk(&bytes, &dir).unwrap();
         assert_eq!(names, ["Tracks/sx01.res", "appstart.res"]);
         assert_eq!(std::fs::read(dir.join("Tracks/sx01.res")).unwrap(), b"track one");
         assert_eq!(std::fs::read(dir.join("appstart.res")).unwrap(), b"menu");
+        // a pax header first, as the real chunks have: skipped, the files still land
+        let names = extract_chunk(&tar_bytes_pax(&files), &dir).unwrap();
+        assert_eq!(names, ["Tracks/sx01.res", "appstart.res"]);
         assert!(extract_chunk(b"nope", &dir).is_err());
-        assert!(extract_chunk(&bytes[..bytes.len() - 2], &dir).is_err(), "cut short");
-        assert!(extract_chunk(&chunk_bytes(&[("../escape".to_string(), b"x".to_vec())]), &dir).is_err());
+        assert!(extract_chunk(&bytes[..600], &dir).is_err(), "cut short in the first file");
+        assert!(extract_chunk(&tar_bytes(&[("../escape".to_string(), b"x".to_vec())]), &dir).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -512,7 +621,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("openmx-data-needed-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let cached = chunk_bytes(&[("a".to_string(), b"0123456789".to_vec())]);
+        let cached = tar_bytes(&[("a".to_string(), b"0123456789".to_vec())]);
         let old = Manifest {
             package: "mx-data-v1".into(),
             serial: "SLUS-20767".into(),
@@ -589,7 +698,7 @@ mod tests {
     fn a_chunk_downloads_and_resumes() {
         let rt = rt();
         let dir = scratch("chunk");
-        let bytes = chunk_bytes(&[("Tracks/sx01.res".to_string(), b"track one".to_vec())]);
+        let bytes = tar_bytes(&[("Tracks/sx01.res".to_string(), b"track one".to_vec())]);
         let chunk = Chunk { name: "chunk-00.bin".into(), bytes: bytes.len() as u64, sha256: sha(&bytes), files: vec!["Tracks/sx01.res".into()] };
         let base = serve([("/chunk-00.bin".to_string(), bytes.clone())].into());
         let to = dir.join("chunk-00.bin");
@@ -612,6 +721,38 @@ mod tests {
         let e = rt.block_on(download_chunk(&format!("{base}/chunk-00.bin"), &dir.join("bad.bin"), &bad, &mut 0, bad.bytes, &|_, _| {})).unwrap_err();
         assert!(e.contains("checksum"), "{e}");
         assert!(!dir.join("bad.bin").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The real pack, when `OPENMX_DATA_PACK` points at it (a checkout of the built pack, never in
+    /// CI): its manifest parses with this module's structs, and a real chunk extracts with the
+    /// files the manifest promises, hashes matching. Without the variable, a skip, as the
+    /// disc-needing tests skip.
+    #[test]
+    fn the_real_pack_parses_and_extracts() {
+        let Ok(pack) = std::env::var("OPENMX_DATA_PACK") else {
+            println!("no OPENMX_DATA_PACK: skipping the real pack");
+            return;
+        };
+        let pack = PathBuf::from(pack);
+        let text = std::fs::read_to_string(pack.join(MANIFEST)).unwrap();
+        let m: Manifest = serde_json::from_str(&text).unwrap();
+        assert_eq!((m.package.as_str(), m.serial.as_str()), ("mx-data-v1", "SLUS-20767"));
+        assert_eq!(m.files.len(), 630);
+        assert_eq!(m.chunks.len(), 39);
+        let first = &m.chunks[0];
+        assert_eq!(first.name, "chunk-01.tar");
+        let dir = scratch("realpack");
+        let bytes = std::fs::read(pack.join("chunks").join(&first.name)).unwrap();
+        assert_eq!(bytes.len() as u64, first.bytes);
+        assert_eq!(sha(&bytes), first.sha256);
+        let names = extract_chunk(&bytes, &dir).unwrap();
+        assert_eq!(names.len(), first.files.len());
+        for name in &names {
+            let f = m.file(name).expect("a chunk file the manifest lists");
+            assert_eq!(std::fs::metadata(dir.join(name)).unwrap().len(), f.size);
+            assert_eq!(sha256_file(&dir.join(name)).unwrap(), f.sha256);
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 
