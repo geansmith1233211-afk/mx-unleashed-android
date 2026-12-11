@@ -108,7 +108,7 @@ rm -f "$out/res.zip"; "$BT/aapt2" compile --dir "$res" -o "$out/res.zip"
 cat >"$out/AndroidManifest.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="${PKG}"
-    android:versionCode="2" android:versionName="0.2">
+    android:versionCode="3" android:versionName="0.3">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
   <uses-feature android:glEsVersion="0x00030000"/>
   <uses-permission android:name="android.permission.INTERNET"/>
