@@ -6,8 +6,8 @@
 # and apksigner with the project's release keystore do the rest. --install puts it on the phone (or emulator) adb sees.
 # OPENMX_ABIS="arm64-v8a x86_64" adds the emulator's ABI (default: phones only, arm64-v8a). OPENMX_VERSION=v1.2.3
 # (tools/release.sh) names the version, and its versionCode keeps each release an upgrade.
-# Needs ~/Android/Sdk (build-tools, platforms/android-36, ndk), a JDK 17 or newer, rsvg-convert and magick, and
-# `rustup target add aarch64-linux-android x86_64-linux-android`.
+# Needs ~/Android/Sdk (build-tools, platforms/android-36, ndk), a JDK 17 or newer, python3 with Pillow
+# (the launcher icon), and `rustup target add aarch64-linux-android x86_64-linux-android`.
 # The game data: downloaded inside the app on first start; nothing to push by hand. No game data goes into the .apk.
 # Signing: the release keystore at ${MX_KEYSTORE:-~/.config/mx-unleashed-android/release.keystore}, its passwords
 # from MX_KEYSTORE_PASS / MX_KEY_PASS, or from ${MX_KEYSTORE_PASS_FILE:-~/workspace/games/mx-unleashed/work/keystore-credentials.txt}.
@@ -40,7 +40,7 @@ for j in ${JAVA_HOME:-} "$HOME"/.local/share/mise/installs/java/temurin-2[1-9]* 
     [ "${v:-0}" -ge 17 ] 2>/dev/null && { jdk=$b; break; }
 done
 [ "$jdk" != none ] || { echo "tools/apk.sh needs a JDK 17 or newer (set JAVA_HOME)" >&2; exit 1; }
-for t in rsvg-convert magick; do command -v $t >/dev/null || { echo "$t missing: sudo pacman -S librsvg imagemagick" >&2; exit 1; }; done
+python3 -c 'import PIL' 2>/dev/null || { echo "python3 with Pillow missing (the launcher icon)" >&2; exit 1; }
 if [ -z "${OPENMX_COMMIT:-}" ]; then
     OPENMX_COMMIT=$(git rev-parse HEAD | cut -c1-7)
     [ -z "$(git status --porcelain --untracked-files=no)" ] || OPENMX_COMMIT=$OPENMX_COMMIT+
@@ -56,28 +56,34 @@ for abi in ${OPENMX_ABIS:-arm64-v8a}; do
     mkdir -p "$out/lib/$abi"
     "$T/llvm-strip" -o "$out/lib/$abi/libopenmx.so" target/android/$t/release/examples/libopenmx.so
 done
-# Launcher icon: the app's (web/icon.svg, P225: the rider on the dirt bike, cream on the dark red). Its 64 frame maps
-# onto 58dp of the adaptive icon's 108, so the wheels stay inside the 66dp the round masks keep; the legacy icons are
-# the whole rounded frame at 48dp, and a round one the rider on a disc of the red.
-bg='#8e0f17'; res=$out/res; rm -rf "$res"; mkdir -p "$res/mipmap-anydpi-v26" "$res/values"
-sed '/<rect /d' web/icon.svg | rsvg-convert -w 1024 >"$out/badge.png"
-rsvg-convert -w 1024 web/icon.svg >"$out/whole.png"
-# Themed (Android 13+) monochrome layer: the launcher tints its alpha, which is the rider already (the frame dropped).
-cp "$out/badge.png" "$out/mono.png"
-dp() { awk "BEGIN{print int($1*$s+.5)}"; }
-for d in mdpi:1 hdpi:1.5 xhdpi:2 xxhdpi:3 xxxhdpi:4; do
-    s=${d#*:}; dir=$res/mipmap-${d%:*}; mkdir -p "$dir"; a=$(dp 108); l=$(dp 48); r=$(awk "BEGIN{print 24*$s}")
-    magick -size ${a}x$a xc:none \( "$out/badge.png" -resize "$(dp 58)x" \) -gravity center -composite "$dir/ic_launcher_foreground.png"
-    magick -size ${a}x$a xc:none \( "$out/mono.png" -resize "$(dp 58)x" \) -gravity center -composite "$dir/ic_launcher_monochrome.png"
-    magick "$out/whole.png" -resize "${l}x$l" "$dir/ic_launcher.png"
-    magick -size ${l}x$l xc:none -fill "$bg" -draw "circle $r,$r $r,0" \
-        \( "$out/badge.png" -resize "$(dp 40)x" \) -gravity center -composite "$dir/ic_launcher_round.png"
-done
+# Launcher icon: assets/icon.jpg (the rider and the logo, a rounded square on black). The whole
+# picture sits in the adaptive icon's visible 72dp of 108, on black, so no mask shape crops the
+# logo at its foot; the legacy icons are the whole picture at 48dp, the round one inscribed in a
+# black disc.
+bg='#000000'; res=$out/res; rm -rf "$res"; mkdir -p "$res/mipmap-anydpi-v26" "$res/values"
+python3 - "$res" <<'PY'
+import os, sys
+from PIL import Image, ImageDraw
+res = sys.argv[1]
+src = Image.open("assets/icon.jpg").convert("RGB")
+for name, s in [("mdpi", 1), ("hdpi", 1.5), ("xhdpi", 2), ("xxhdpi", 3), ("xxxhdpi", 4)]:
+    d = os.path.join(res, f"mipmap-{name}"); os.makedirs(d, exist_ok=True)
+    dp = lambda v: int(v * s + 0.5)
+    fg = Image.new("RGBA", (dp(108), dp(108)), (0, 0, 0, 0))
+    pic = src.resize((dp(72), dp(72)), Image.LANCZOS)
+    fg.paste(pic, ((dp(108) - dp(72)) // 2, (dp(108) - dp(72)) // 2))
+    fg.save(os.path.join(d, "ic_launcher_foreground.png"))
+    src.resize((dp(48), dp(48)), Image.LANCZOS).save(os.path.join(d, "ic_launcher.png"))
+    rnd = Image.new("RGBA", (dp(48), dp(48)), (0, 0, 0, 0))
+    ImageDraw.Draw(rnd).ellipse([0, 0, dp(48) - 1, dp(48) - 1], fill=(0, 0, 0, 255))
+    pic = src.resize((dp(34), dp(34)), Image.LANCZOS)
+    rnd.paste(pic, ((dp(48) - dp(34)) // 2, (dp(48) - dp(34)) // 2))
+    rnd.save(os.path.join(d, "ic_launcher_round.png"))
+PY
 echo "<resources><color name=\"ic_launcher_background\">$bg</color></resources>" >"$res/values/ic_launcher.xml"
 for n in ic_launcher ic_launcher_round; do
     echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
   <background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-  <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
 </adaptive-icon>' >"$res/mipmap-anydpi-v26/$n.xml"
 done
 # opentennis's B418: rustls-platform-verifier's Java side (the store's, the updater's and the short codes' HTTPS check
@@ -108,7 +114,7 @@ rm -f "$out/res.zip"; "$BT/aapt2" compile --dir "$res" -o "$out/res.zip"
 cat >"$out/AndroidManifest.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="${PKG}"
-    android:versionCode="3" android:versionName="0.3">
+    android:versionCode="4" android:versionName="0.4">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
   <uses-feature android:glEsVersion="0x00030000"/>
   <uses-permission android:name="android.permission.INTERNET"/>
